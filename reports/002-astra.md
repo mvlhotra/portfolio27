@@ -136,3 +136,9 @@ None.
 - R-35 and C-5 PASS. The full command exited successfully and the output above includes the warnings.
 - Copywriting checklist PASS. The README gives setup and rerun instructions in the same direct tone as the local run section.
 - Untouched blocks outside the documentation edit are N/A.
+
+## Follow-up fix
+
+CI now runs `npx playwright install --with-deps chromium` to install Chromium and its system libraries. I verified the command and step order in the workflow YAML. GitHub Actions has yet to run.
+
+`npm run check` exited with code 1. TypeScript, lint and the production build passed. The test server failed to start with `listen EPERM: operation not permitted 127.0.0.1:3102`, so no Playwright tests ran.

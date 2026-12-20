@@ -90,3 +90,27 @@ Route (app)
 ## Open questions / [Nik to fill] items
 - **Quiet Layer (`src/content/projects.ts`):** `[Nik to fill]` optional sections left omitted for now: `problem`, `approach`, `architecture`, `decisions`, `whatBroke`, `results`, `links`, and `stack`.
 - **Trading Command Center (`src/content/projects.ts`):** `[Nik to fill]` optional sections left omitted for now: `problem`, `approach`, `architecture`, `decisions`, `whatBroke`, `results`, `next`, `links`, and `stack`.
+
+## Follow-up fixes
+
+### Finding 1: Server HTML on `/projects/does-not-exist` (not changed; framework limit within allowed files)
+- **Why this happens in Next.js 16.5.0:**
+  1. `next.config.ts` (outside Brief 001's allowed files) enables `cacheComponents: true` and `partialPrefetching: true`. Under `cacheComponents: true`, `export const dynamicParams = false` is unsupported (`node_modules/next/dist/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams.md` and `guides/migrating-to-cache-components.md`), so unknown slugs cannot be rejected at routing time to serve the static `/_not-found` HTML. They always route into `src/app/projects/[slug]/page.tsx` and call `notFound()`.
+  2. Keeping `export const ensureStatic = "navigation"` ensures the first request to an unlisted slug waits for prerendering (`route-segment-config/ensureStatic.md`, `guides/incremental-static-regeneration-cache-components.md`) so `notFound()` runs before streaming starts and preserves HTTP 404 (`file-conventions/loading.md#status-codes`). Removing it makes the first request return HTTP 200 while still caching the same empty shell.
+  3. `not-found.tsx` is wired into the component tree through `HTTPAccessFallbackBoundary`, a React class Error Boundary (`getting-started/project-structure.md#component-hierarchy`, `node_modules/next/dist/client/components/http-access-fallback/error-boundary.js`). React's server HTML renderer does not run Error Boundaries (`getDerivedStateFromError`) during SSR or prerendering. When `notFound()` throws `NEXT_HTTP_ERROR_FALLBACK;404`, the HTML prerender aborts into Next.js's recovery path (`node_modules/next/dist/server/app-render/app-render.js:6087-6365`), which sets HTTP 404 and builds `getErrorRSCPayload(..., shouldRenderMetadataAndViewport = false)` (`app-render.js:1313, 6194`). That recovery shell is `<html id="__next_error__"><head>...<meta name="robots" content="noindex"/></head><body><script>...Flight...</script></body></html>` with header `x-next-prelude-metadata: 0`, so `"Project not found"`, `<title>`, `lang="en"`, and the viewport meta tag only appear once client JavaScript hydrates the inlined Flight stream.
+- **How to resolve cleanly outside Brief 001's allowed files:**
+  - Keep `cacheComponents: true` and add `src/proxy.ts` (as documented in `file-conventions/loading.md#status-codes` and `file-conventions/proxy.md`) to check `/projects/:slug` against known slugs and rewrite unknown slugs to a static 404 route (or `/_not-found` with a styled `src/app/not-found.tsx`); or
+  - Disable `cacheComponents` in `next.config.ts`, export `dynamicParams = false` on `/projects/[slug]`, and style `src/app/not-found.tsx` so unknown slugs serve the static `/_not-found` HTML directly with HTTP 404.
+- **Not hacked around:** No changes were made to `src/app/projects/[slug]/page.tsx` or `not-found.tsx`.
+
+### Finding 2: Project link underline style (`src/app/globals.css`)
+- Updated only the scoped project classes added in Brief 001 (`.page a.project-link`, `.page a.project-back-link`, `.page a.project-ext-link`, `.project-links`, and removed `.project-item .status`). No existing rules were modified.
+- Removed the `border-bottom: none` and `text-decoration: underline` overrides so project links inherit `.page a`'s `border-bottom: 1px solid var(--muted)` and hover `border-color: var(--accent)`, with matching `:active` styling and `cursor: pointer`.
+- Added an invisible `::after` touch area (`inset: -9px 0`) on `.project-back-link` and `.project-ext-link` (with `gap: 18px 24px` on `.project-links`) so standalone links keep a >= 44px touch target without detaching `border-bottom` from the text.
+
+### Follow-up checks run and results
+- `npx tsc --noEmit`: exit 0, no output.
+- `npm run lint`: exit 0, no warnings.
+- `npm run build`: exit 0, 9/9 static pages generated cleanly.
+- `curl` against `next start`: `/` 200, `/projects` 200, `/projects/quiet-layer` 200, `/projects/trading-command-center` 200, `/projects/does-not-exist` 404 (`x-nextjs-cache: MISS`, `x-next-prelude-metadata: 0`, `<html id="__next_error__">` with inlined Flight payload).
+- Headless Chrome at 390px: `/cv`, `/projects`, `/projects/quiet-layer`, `/projects/trading-command-center`, and `/projects/does-not-exist` all reported `overflow: false`, matching `borderBottom: "1px solid rgb(156, 150, 142)"` and `textDecorationLine: "none"`, `::after` height `45.8906px` on `.project-back-link`, zero console errors, and working navigation between `/projects`, `/projects/quiet-layer`, and `/projects/trading-command-center`.

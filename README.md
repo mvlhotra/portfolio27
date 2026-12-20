@@ -11,6 +11,14 @@ npm run dev
 
 Then open http://localhost:3000.
 
+## Checks
+
+On a fresh checkout, run `npm ci` and `npx playwright install chromium`.
+
+Run `npm run check` to type-check, lint, build for production and run the Chromium smoke tests at desktop (1440×900) and phone (390×844) sizes. Playwright starts and stops the production server on port 3102.
+
+To rerun just the browser tests against the last build, use `npm run test:e2e`.
+
 ## Where things live
 
 - `src/app/` holds the pages: home, projects, CV and contact.

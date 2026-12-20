@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 const port = 3102;
 const baseURL = `http://127.0.0.1:${port}`;
+const singleProcess = process.env.CODEX_SANDBOX === "seatbelt";
 
 export default defineConfig({
   testDir: "./tests",
@@ -12,7 +13,12 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
   },
-  use: { baseURL, browserName: "chromium" },
+  use: {
+    baseURL,
+    browserName: "chromium",
+    launchOptions: { args: singleProcess ? ["--single-process"] : [] },
+    reuseContext: singleProcess,
+  },
   projects: [
     {
       name: "desktop",

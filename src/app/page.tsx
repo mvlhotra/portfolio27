@@ -13,7 +13,9 @@ export default function Home() {
       </p>
       <p className="now">
         Currently building:{" "}
-        <Link href="/projects">a support agent for Shopify stores</Link>
+        <Link href="/projects/quiet-layer">
+          Quiet Layer, a K-beauty store with an AI support agent
+        </Link>
       </p>
     </section>
   );

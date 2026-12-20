@@ -208,3 +208,127 @@ main {
     transition: none !important;
   }
 }
+
+.project-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-item + .project-item {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(242, 238, 232, 0.14);
+}
+
+.page a.project-link,
+.page a.project-back-link,
+.page a.project-ext-link {
+  cursor: pointer;
+}
+
+.page a.project-back-link,
+.page a.project-ext-link {
+  position: relative;
+  display: inline-block;
+}
+
+.page a.project-back-link::after,
+.page a.project-ext-link::after {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+
+.page a.project-link:active,
+.page a.project-back-link:active,
+.page a.project-ext-link:active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.project-empty {
+  color: var(--muted);
+}
+
+.project-detail {
+  overflow-wrap: break-word;
+}
+
+.project-detail h1 {
+  margin-bottom: 12px;
+}
+
+.project-detail .status {
+  margin: 0 0 24px;
+}
+
+.project-summary {
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.5;
+  max-width: 56ch;
+}
+
+.project-sections {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(242, 238, 232, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.project-section h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+
+.project-section p + p {
+  margin-top: 12px;
+}
+
+.project-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+}
+
+.project-stack {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--muted);
+}
+
+.project-back {
+  margin-top: 48px;
+}
+
+.project-not-found .status {
+  margin: 0 0 8px;
+}
+
+.project-not-found h1 {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 560px) {
+  .project-item + .project-item {
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+
+  .project-sections {
+    margin-top: 32px;
+    padding-top: 24px;
+    gap: 28px;
+  }
+
+  .project-back {
+    margin-top: 36px;
+  }
+}

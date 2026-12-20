@@ -221,43 +221,30 @@ main {
   border-top: 1px solid rgba(242, 238, 232, 0.14);
 }
 
-.project-item .status {
-  margin-top: 0;
-}
-
 .page a.project-link,
 .page a.project-back-link,
 .page a.project-ext-link {
   cursor: pointer;
-  border-bottom: none;
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: color 120ms ease, text-decoration-color 120ms ease;
-}
-
-.page a.project-link {
-  display: inline-block;
-  padding: 7px 0;
 }
 
 .page a.project-back-link,
 .page a.project-ext-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 0;
+  position: relative;
+  display: inline-block;
 }
 
-.page a.project-link:hover,
+.page a.project-back-link::after,
+.page a.project-ext-link::after {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+
 .page a.project-link:active,
-.page a.project-back-link:hover,
 .page a.project-back-link:active,
-.page a.project-ext-link:hover,
 .page a.project-ext-link:active {
   color: var(--accent);
-  text-decoration-color: var(--accent);
+  border-color: var(--accent);
 }
 
 .project-empty {
@@ -306,7 +293,7 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 18px 24px;
 }
 
 .project-stack {

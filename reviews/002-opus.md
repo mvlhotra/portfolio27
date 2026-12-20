@@ -65,3 +65,26 @@ Extra checks I ran in a scratch folder in `/tmp` (deleted afterwards; no git ref
 2. Decide whether to keep the `CODEX_SANDBOX` branch in `playwright.config.ts` (finding 2).
 3. Note that this branch commits `package-lock.json`. Every worktree, this one included, currently has it as an untracked file. Once merged, other branches will see it as tracked, and their untracked copies may need deleting before they rebase or merge.
 4. After merging both branches, run `npm run check` on main once. My scratch run of the combined tree passed, but main itself hasn't been tested.
+
+## Re-review: follow-up at `1cfc674`
+**Compared:** `git diff 8a9399a..astra/002` (one commit, `1cfc674`)
+
+### What changed
+- `.github/workflows/checks.yml:22` now runs `npx playwright install --with-deps chromium`. That is the only code change, and it is exactly what finding 1 asked for. Still Chromium only, step order unchanged (`npm ci`, install, `npm run check`).
+- `reports/002-astra.md` gains a "Follow-up fix" section. It says Astra's own `npm run check` exited 1 because the test server could not listen in the Codex sandbox (`listen EPERM ... 127.0.0.1:3102`), so no tests ran on their side. That is reported honestly.
+
+### Findings (most severe first)
+1. **Low (unverified until GitHub):** finding 1 is fixed in the file, but the workflow has still never run. The first CI run on GitHub is the real test.
+2. Findings 2 (`CODEX_SANDBOX` branch in `playwright.config.ts`) and 3 (Node 24 in CI vs 26 locally) are unchanged. They were Nik's calls and were not part of this follow-up.
+
+No new problems found.
+
+### Checks run and results
+Run in `../portfolio-astra-002` at `1cfc674` without editing anything; `git status` was clean before and after.
+
+| Command | Result |
+|---|---|
+| `npm run check` (Node v26.5.0) | **exit 0.** typecheck and lint passed, build produced `/`, `/_not-found`, `/contact`, `/cv`, `/projects`, then **12 passed (2.1s)** in Playwright. The local server started without any permission problem here. |
+
+### Verdict
+Ready to merge: the follow-up does exactly what was asked and the full check passes locally.

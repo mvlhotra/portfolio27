@@ -59,3 +59,46 @@ Extra checks I ran:
 2. Choose between the underline style on project links and the `border-bottom` style used elsewhere (finding 2).
 3. Confirm the first-person Trading Command Center summary (finding 3).
 4. Fill the `[Nik to fill]` sections Neon lists in the report (problem, approach, results and so on) when there is real content. Until then the detail pages are short on purpose.
+
+## Re-review: follow-up at `5481102`
+**Compared:** `git diff 78e6c00..neon/001` (commits `1f86bb8`, `5481102`)
+
+### What changed
+- `src/app/globals.css`: project links (`.project-link`, `.project-back-link`, `.project-ext-link`) drop the `text-decoration` underline and now inherit `.page a`'s `border-bottom: 1px solid var(--muted)` and hover colour. `.project-back-link` and `.project-ext-link` get an invisible `::after` (`inset: -9px 0`) to keep a 44px touch area. `.project-links` row gap goes from 8px to 18px. The `.project-link` padding and `inline-block`, and the `.project-item .status { margin-top: 0 }` rule, are removed.
+- `reports/001-neon.md`: a "Follow-up fixes" section explaining finding 1 and listing the CSS change. No change to `page.tsx` or `not-found.tsx`.
+
+### Findings (most severe first)
+
+#### 1. Low: the project titles on `/projects` lost their 44px tap target
+- **Where:** `src/app/globals.css:224-234`. The `::after` hit area was added only to `.project-back-link` and `.project-ext-link`. `.project-link` lost its `padding: 7px 0; display: inline-block` and got nothing in its place.
+- **Evidence:** in Chromium at 390px and 1440px, each `.project-link` is now 27px tall with no `::after`. At `78e6c00` it was 45px (I reproduced that by re-adding the old two rules on the current build). The back link's `::after` measures 45.9px, as Neon's report says.
+- **Why it matters:** the antislop mobile rule asks for 44 x 44px touch areas, and these are the main links on the page. Neon's report covers the touch area for the other two link types but doesn't mention this one. Note that the site's existing plain `.page a` links (CV, Contact) are also about 21px, so this is in line with the rest of the site, not worse than it.
+
+#### 2. Info: removing `.project-item .status { margin-top: 0 }` is correct, and the layout change is small
+- That rule only offset the old 7px padding under `.project-link`. With the padding gone, keeping it would put the status line 0px under the title text. Removing it restores the site's default `.status` margin (`4px 0 12px`).
+- **Measured change on `/projects`:** the gap from the title text to the status line goes from about 7.5px to 4px, and each project item is about 11px shorter (390px: 219.7 to 208.7 and 188.9 to 177.9; 1440px: 163.9 to 152.9 and 169.0 to 158.0). No overflow at either width. It was not asked for but follows from the asked-for change, and Neon lists it in the report.
+
+#### 3. Info: the 404 explanation holds up
+I checked Neon's claims against `node_modules/next/dist/docs/` and the cited source in `../portfolio-neon-001`:
+- `route-segment-config/dynamicParams.md` ("With Cache Components") and `guides/migrating-to-cache-components.md` both say `dynamicParams` is not available with `cacheComponents`, and unlisted paths are handled at request time with `notFound()`. `next.config.ts` sets `cacheComponents: true`, and that file is outside brief 001's allowed list.
+- `file-conventions/loading.md#status-codes` says a 404 needs the check to run before streaming starts and names Proxy as the way to do it ("you can check the slug in Proxy, then rewrite it to a not-found route or return a 404 response"). Proxy means a new `src/proxy.ts`, also outside the allowed list.
+- The source references are accurate: `getErrorRSCPayload(..., shouldRenderMetadataAndViewport)` is at `app-render.js:1275`, the empty `<html id="__next_error__">` shell is built at `:1313-1314`, and the recovery path calls it with `false` near `:6194`. That matches what I saw in review 1: a 404 status with an empty body until JavaScript runs.
+- One step is Neon's inference, not documented: "React's server HTML renderer does not run Error Boundaries" is true of React, but the docs don't say this is why the not-found UI is missing from the HTML. The conclusion doesn't depend on it, because the docs alone show the clean fix needs `next.config.ts` or `src/proxy.ts`.
+- So: it can't be fixed properly inside brief 001's files. Both of Neon's proposed fixes match the docs. This needs a small follow-up brief if Nik wants server-rendered 404 HTML.
+
+#### 4. Resolved
+- Review 1 finding 2 (two link styles): fixed. All project links now compute to `border-bottom: 1px solid` with `text-decoration-line: none`, the same as the CV page link.
+
+### Checks run and results
+Run in `../portfolio-neon-001` at `5481102` without editing tracked files. `git status` afterwards showed only the pre-existing `?? package-lock.json`.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0, no output |
+| `npm run lint` | exit 0, no warnings |
+| `npm run build` | exit 0. 9/9 static pages. `/projects/quiet-layer` and `/projects/trading-command-center` static, `/projects/[slug]` partial prerender |
+
+Extra checks: `next start` on that build, then curl: `/`, `/projects`, both project pages 200; `/projects/does-not-exist` 404. Chromium (Playwright 1.66.1 from the astra worktree) at 390px and 1440px on `/projects`, both detail pages and `/cv`: horizontal overflow 0 everywhere, no console errors. I stopped the server afterwards.
+
+### Verdict
+Mergeable. Finding 1 is a small regression Nik can accept or send back as a one-rule fix. The JavaScript-only 404 needs its own brief.

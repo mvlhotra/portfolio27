@@ -1,3 +1,40 @@
+# AGENTS.md
+
+## The team
+
+This repo is worked on by three AI engineers and one owner.
+
+| Who | Tool | Usual role |
+|---|---|---|
+| Nik (owner) | | Decides what gets built. The only one who merges to `main` or pushes. |
+| Gemini 4 Neon | Antigravity CLI | Senior engineer: the hardest builds |
+| GPT-6.3 Astra | Codex | Engineer: fast builds, tests, fixes |
+| Claude Opus 5.5 | Claude Code | Engineer and reviewer: reviews the others' work |
+
+Briefs are written in a separate product conversation and saved in `briefs/`. Roles can change per brief; the brief's header says who owns it.
+
+## What this project is
+
+Nik Malhotra's personal portfolio: a developer moving into forward deployed engineering. The audience is hiring managers and engineers at AI and e-commerce software companies, who skim fast and care about real, shipped work. Every claim on the site must be true. Never invent results, numbers, clients or testimonials. If content is missing, leave the section out or mark it `[Nik to fill]` and say so in your report.
+
+## How to work a brief
+
+1. Read the whole brief in `briefs/`, plus `DESIGN.md`.
+2. Work only on your own branch, in your own worktree (created with `scripts/start-task.sh`). Never work on `main`.
+3. Touch only the files the brief allows. If you need to go outside that, stop and say so in your report.
+4. Do not add dependencies unless the brief allows them.
+5. Run every check listed in the brief before you finish.
+6. Write your report to `reports/<brief-id>-<engineer>.md` using `reports/TEMPLATE.md`, and commit it on your branch with your work.
+7. Never merge, rebase `main`, push, deploy, or change git config.
+
+## House rules
+
+- Stack: Next.js (App Router) + TypeScript, plain CSS in `src/app/globals.css`. See the Next.js notes below before writing code: this Next.js version differs from older ones.
+- UI and copy follow `DESIGN.md` and the antislop rules (`antislop.md`, `.claude/skills/`). The owner's antislop mode for this repo is **during**.
+- No em dashes in any text you write.
+- No secrets, tokens or personal data in code, commits or reports.
+- Keep commits small, with clear messages.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

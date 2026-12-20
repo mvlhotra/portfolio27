@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Read `AGENTS.md` for Next.js notes. This file holds the antislop pointer for Claude Code.
+Read `AGENTS.md` first: it has the team workflow, house rules and Next.js notes. This file also holds the antislop pointer for Claude Code.
 
 <!-- antislop:start -->
 ## antislop

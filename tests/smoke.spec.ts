@@ -113,6 +113,24 @@ test.describe("Portfolio pages", () => {
 });
 
 test.describe("Pages without JavaScript @nojs", () => {
+  test("Head links to the SVG, fallback and Apple icons and each returns 200", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    for (const [rel, path] of [
+      ["icon", "/favicon.ico"],
+      ["icon", "/icon.svg"],
+      ["apple-touch-icon", "/apple-icon.png"],
+    ]) {
+      const link = page.locator(`head link[rel="${rel}"][href^="${path}"]`);
+      await expect(link).toHaveCount(1);
+      const href = await link.evaluate((el: HTMLLinkElement) => el.href);
+      const response = await request.get(href);
+      expect(response.status(), href).toBe(200);
+    }
+  });
+
   for (const route of routes) {
     test(`${route.path} shows full content with JavaScript disabled`, async ({
       page,

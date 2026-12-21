@@ -1082,3 +1082,425 @@ Error: Failed to launch the browser process! [1221/000740.509163:ERROR:base/powe
 ## Open questions / [Nik to fill] items
 
 No missing content or builder questions. Neon has the code review and Opus has the visual verdict. Nik owns the merge.
+
+## Fix round
+
+**Branch** `astra/006`
+**Status** Done. Ready for Opus to recheck the tablet screenshots and Neon to review the tests.
+
+### Changes
+
+- Applied Opus's wrap correction in `src/app/page.tsx`. AI-powered and problem-solving use the existing `.nw` rule alongside e-commerce. Copy and CSS are unchanged.
+- In `tests/home.spec.ts`, the normal load test compares the full rendered intro with the approved text and waits for Reveal before checking opacity. Tab must show the theme's 2px solid outline with a 3px offset on both actions. Every Home test checks console and page errors.
+- The signature test seeks to 500ms and 1200ms to check each stroke in progress with the dot hidden, then waits for completion. The final checks cover path visibility, both stroke offsets and the dot's opacity and fill, including reduced motion and no JS. The geometry test compares the transformed loop endpoint to the line, the line to the dot center, and the endpoint to the content edge with the specified 8px inset.
+
+### Screenshots and measurements
+
+At 768 both [dark](screens/006/home-dark-768.png) and [light](screens/006/home-light-768.png) keep all three words intact. The intro still occupies seven lines and the actions end at y=847. All six captures have zero horizontal overflow.
+
+I captured all three review widths in each theme on the production build with reduced motion, after fonts loaded and the mockup's 300ms settling interval. The 390 images were byte-identical. My first comparison assumed byte equality at 1440 too. It stopped at dark 1440 with `false !== true`. I reran all six scans and measured the screenshot differences against `docs/mockups/screens/`. At 1440 the changes were confined to part of the second intro line in both themes. The intro kept six lines and the actions still ended at y=848. I included the current [dark](screens/006/home-dark-1440.png) and [light](screens/006/home-light-1440.png) images so every linked capture matches this build.
+
+
+```text
+home-dark-390.png 0 changed pixels
+home-dark-768.png 21077 changed pixels x=32..589 y=586..756
+home-dark-1440.png 113 changed pixels x=496..721 y=610..626
+home-light-390.png 0 changed pixels
+home-light-768.png 21154 changed pixels x=32..590 y=586..756
+home-light-1440.png 113 changed pixels x=496..721 y=610..626
+```
+
+### Checks and results
+
+`npm run check` exited 0. Type generation, typecheck, lint and production build passed. All 140 Playwright cases passed, including 32 Home cases. There were no Home console or page errors. Node printed terminal color warnings. The output below has terminal line endings and trailing whitespace normalized.
+
+<details>
+<summary>npm run check, exit 0</summary>
+
+
+```text
+
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+
+> portfolio@0.1.0 lint
+> eslint
+
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 20ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 288ms
+  Running TypeScript ...
+  Finished TypeScript in 1030ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/6) ...
+  Generating static pages using 7 workers (1/6)
+  Generating static pages using 7 workers (2/6)
+  Generating static pages using 7 workers (4/6)
+✓ Generating static pages using 7 workers (6/6) in 135ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /contact
+├ ○ /cv
+└ ○ /work
+
+
+○  (Static)  prerendered as static content
+
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:91058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 140 tests using 5 workers
+
+(node:91098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    5 [desktop-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects answers 307 to /work without following (35ms)
+  ✓    6 [desktop-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects/anything answers 307 to /work without following (4ms)
+  ✓    7 [desktop-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects/nested/path answers 307 to /work without following (3ms)
+  ✓    2 [desktop-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › / loads and fits the viewport (266ms)
+  ✓    4 [desktop-dark] › tests/home.spec.ts:11:1 › Home shows the greeting, tagline and approved intro on load (317ms)
+  ✓    8 [desktop-dark] › tests/routes.spec.ts:22:3 › Not found (404) › unknown path answers 404 and marks no nav link as current (384ms)
+  ✓    9 [desktop-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /work loads and fits the viewport (217ms)
+  ✓   11 [desktop-dark] › tests/theme.spec.ts:43:3 › Theme system and toggle › follows the system theme by default and responds to live OS changes (220ms)
+  ✓   12 [desktop-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /cv loads and fits the viewport (139ms)
+  ✓   14 [desktop-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /contact loads and fits the viewport (78ms)
+  ✓   10 [desktop-dark] › tests/home.spec.ts:33:1 › Tab shows a focus ring on both Home actions (503ms)
+  ✓   16 [desktop-dark] › tests/home.spec.ts:49:1 › the signature joins the loops to the dot at the content edge (94ms)
+  ✓   13 [desktop-dark] › tests/theme.spec.ts:76:3 › Theme system and toggle › flipping switches theme, updates label, and survives reload (368ms)
+  ✓   17 [desktop-dark] › tests/home.spec.ts:91:3 › Home link "Read my CV" opens /cv (160ms)
+  ✓   19 [desktop-dark] › tests/home.spec.ts:91:3 › Home link "Contact" opens /contact (126ms)
+  ✓   15 [desktop-dark] › tests/smoke.spec.ts:46:3 › Portfolio pages › Main navigation follows each link and updates the current page (529ms)
+  ✓   21 [desktop-dark] › tests/smoke.spec.ts:56:3 › Portfolio pages › Work page shows only the coming soon panel (71ms)
+  ✓    3 [desktop-dark] › tests/reveal.spec.ts:44:3 › Section reveal › offscreen boundary hides only below-fold blocks and scroll reveals them (1.4s)
+  ✓   22 [desktop-dark] › tests/smoke.spec.ts:64:3 › Portfolio pages › Footer has only GitHub and LinkedIn links and no mailto (81ms)
+  ✓   18 [desktop-dark] › tests/theme.spec.ts:121:3 › Theme system and toggle › first paint already has the saved theme background before hydration (428ms)
+  ✓   24 [desktop-dark] › tests/smoke.spec.ts:84:3 › Portfolio pages › Reduced motion disables reveals and animations (93ms)
+(node:91150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   23 [desktop-dark] › tests/reveal.spec.ts:109:3 › Section reveal › focus reveals hidden and mid-fade blocks immediately with no transition (423ms)
+  ✓   20 [desktop-dark] › tests/home.spec.ts:120:1 › the signature draws once and stays drawn (751ms)
+  ✓   27 [desktop-dark] › tests/reveal.spec.ts:227:3 › Section reveal › turning on reduced motion live reveals hidden blocks and clears rv-on (172ms)
+  ✓   25 [desktop-light] › tests/home.spec.ts:11:1 › Home shows the greeting, tagline and approved intro on load (170ms)
+  ✓   28 [desktop-dark] › tests/home.spec.ts:165:1 › reduced motion shows the complete Home without animations (145ms)
+  ✓   29 [desktop-dark] › tests/reveal.spec.ts:252:3 › Section reveal › fails open when IntersectionObserver is missing or observe throws (285ms)
+(node:91211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   30 [desktop-light] › tests/home.spec.ts:33:1 › Tab shows a focus ring on both Home actions (461ms)
+  ✓   33 [desktop-light] › tests/home.spec.ts:49:1 › the signature joins the loops to the dot at the content edge (108ms)
+  ✓   34 [desktop-light] › tests/home.spec.ts:91:3 › Home link "Read my CV" opens /cv (174ms)
+  ✓   35 [desktop-light] › tests/home.spec.ts:91:3 › Home link "Contact" opens /contact (136ms)
+  ✓    1 [desktop-dark] › tests/privacy.spec.ts:53:3 › Privacy › no mailto or private address appears in HTML, RSC payload, DOM, or emitted client JS (3.2s)
+(node:91320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   37 [desktop-light] › tests/routes.spec.ts:11:5 › Redirects › /projects answers 307 to /work without following (31ms)
+  ✓   38 [desktop-light] › tests/routes.spec.ts:11:5 › Redirects › /projects/anything answers 307 to /work without following (5ms)
+  ✓   39 [desktop-light] › tests/routes.spec.ts:11:5 › Redirects › /projects/nested/path answers 307 to /work without following (3ms)
+  ✓   31 [desktop-dark] › tests/reveal.spec.ts:308:3 › Section reveal › client navigation cleans up old targets and re-observes on return (1.3s)
+  ✓   41 [desktop-dark] › tests/reveal.spec.ts:365:3 › Section reveal › navigating to a route with zero reveal targets clears rv-on (194ms)
+  ✓   36 [desktop-light] › tests/home.spec.ts:120:1 › the signature draws once and stays drawn (786ms)
+  ✓   32 [desktop-light] › tests/reveal.spec.ts:44:3 › Section reveal › offscreen boundary hides only below-fold blocks and scroll reveals them (1.1s)
+  ✓   40 [desktop-light] › tests/routes.spec.ts:22:3 › Not found (404) › unknown path answers 404 and marks no nav link as current (144ms)
+  ✓   42 [desktop-light] › tests/home.spec.ts:165:1 › reduced motion shows the complete Home without animations (202ms)
+  ✓   44 [desktop-light] › tests/theme.spec.ts:43:3 › Theme system and toggle › follows the system theme by default and responds to live OS changes (248ms)
+(node:91338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   43 [desktop-light] › tests/reveal.spec.ts:109:3 › Section reveal › focus reveals hidden and mid-fade blocks immediately with no transition (504ms)
+(node:91360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   47 [desktop-light] › tests/reveal.spec.ts:227:3 › Section reveal › turning on reduced motion live reveals hidden blocks and clears rv-on (152ms)
+  ✓   46 [desktop-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › / loads and fits the viewport (126ms)
+  ✓   45 [desktop-light] › tests/theme.spec.ts:76:3 › Theme system and toggle › flipping switches theme, updates label, and survives reload (399ms)
+  ✓   50 [desktop-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /work loads and fits the viewport (123ms)
+  ✓   48 [phone-dark] › tests/home.spec.ts:11:1 › Home shows the greeting, tagline and approved intro on load (138ms)
+  ✓   49 [desktop-light] › tests/reveal.spec.ts:252:3 › Section reveal › fails open when IntersectionObserver is missing or observe throws (188ms)
+  ✓   52 [desktop-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /cv loads and fits the viewport (87ms)
+  ✓   55 [desktop-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /contact loads and fits the viewport (71ms)
+  ✓   53 [phone-dark] › tests/home.spec.ts:33:1 › Tab shows a focus ring on both Home actions (317ms)
+  ✓   51 [desktop-light] › tests/theme.spec.ts:121:3 › Theme system and toggle › first paint already has the saved theme background before hydration (461ms)
+  ✓   57 [phone-dark] › tests/home.spec.ts:49:1 › the signature joins the loops to the dot at the content edge (74ms)
+  ✓   26 [desktop-light] › tests/privacy.spec.ts:53:3 › Privacy › no mailto or private address appears in HTML, RSC payload, DOM, or emitted client JS (3.0s)
+  ✓   58 [phone-dark] › tests/home.spec.ts:91:3 › Home link "Read my CV" opens /cv (135ms)
+(node:91365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   59 [phone-dark] › tests/home.spec.ts:91:3 › Home link "Contact" opens /contact (131ms)
+  ✓   56 [desktop-light] › tests/smoke.spec.ts:46:3 › Portfolio pages › Main navigation follows each link and updates the current page (502ms)
+(node:91366) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   62 [desktop-light] › tests/smoke.spec.ts:56:3 › Portfolio pages › Work page shows only the coming soon panel (89ms)
+  ✓   63 [desktop-light] › tests/smoke.spec.ts:64:3 › Portfolio pages › Footer has only GitHub and LinkedIn links and no mailto (64ms)
+  ✓   65 [desktop-light] › tests/smoke.spec.ts:84:3 › Portfolio pages › Reduced motion disables reveals and animations (59ms)
+(node:91370) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   66 [phone-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects answers 307 to /work without following (29ms)
+  ✓   67 [phone-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects/anything answers 307 to /work without following (3ms)
+  ✓   68 [phone-dark] › tests/routes.spec.ts:11:5 › Redirects › /projects/nested/path answers 307 to /work without following (3ms)
+  ✓   54 [desktop-light] › tests/reveal.spec.ts:308:3 › Section reveal › client navigation cleans up old targets and re-observes on return (1.2s)
+  ✓   70 [desktop-light] › tests/reveal.spec.ts:365:3 › Section reveal › navigating to a route with zero reveal targets clears rv-on (173ms)
+  ✓   61 [phone-dark] › tests/home.spec.ts:120:1 › the signature draws once and stays drawn (786ms)
+  ✓   69 [phone-dark] › tests/routes.spec.ts:22:3 › Not found (404) › unknown path answers 404 and marks no nav link as current (93ms)
+  ✓   71 [phone-dark] › tests/home.spec.ts:165:1 › reduced motion shows the complete Home without animations (107ms)
+  ✓   72 [phone-dark] › tests/theme.spec.ts:43:3 › Theme system and toggle › follows the system theme by default and responds to live OS changes (125ms)
+(node:91373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91375) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   73 [phone-dark] › tests/theme.spec.ts:76:3 › Theme system and toggle › flipping switches theme, updates label, and survives reload (330ms)
+  ✓   64 [phone-dark] › tests/reveal.spec.ts:44:3 › Section reveal › offscreen boundary hides only below-fold blocks and scroll reveals them (1.1s)
+  ✓   74 [phone-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › / loads and fits the viewport (170ms)
+  ✓   75 [phone-light] › tests/home.spec.ts:11:1 › Home shows the greeting, tagline and approved intro on load (160ms)
+  ✓   78 [phone-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /work loads and fits the viewport (110ms)
+  ✓   80 [phone-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /cv loads and fits the viewport (91ms)
+  ✓   81 [phone-dark] › tests/smoke.spec.ts:32:5 › Portfolio pages › /contact loads and fits the viewport (85ms)
+  ✓   76 [phone-dark] › tests/theme.spec.ts:121:3 › Theme system and toggle › first paint already has the saved theme background before hydration (474ms)
+  ✓   77 [phone-dark] › tests/reveal.spec.ts:109:3 › Section reveal › focus reveals hidden and mid-fade blocks immediately with no transition (502ms)
+  ✓   79 [phone-light] › tests/home.spec.ts:33:1 › Tab shows a focus ring on both Home actions (566ms)
+  ✓   83 [phone-dark] › tests/reveal.spec.ts:227:3 › Section reveal › turning on reduced motion live reveals hidden blocks and clears rv-on (311ms)
+  ✓   84 [phone-light] › tests/home.spec.ts:49:1 › the signature joins the loops to the dot at the content edge (100ms)
+(node:91403) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   86 [phone-light] › tests/home.spec.ts:91:3 › Home link "Read my CV" opens /cv (135ms)
+  ✓   85 [phone-dark] › tests/reveal.spec.ts:252:3 › Section reveal › fails open when IntersectionObserver is missing or observe throws (181ms)
+  ✓   88 [phone-light] › tests/home.spec.ts:91:3 › Home link "Contact" opens /contact (124ms)
+  ✓   82 [phone-dark] › tests/smoke.spec.ts:46:3 › Portfolio pages › Main navigation follows each link and updates the current page (758ms)
+  ✓   91 [phone-dark] › tests/smoke.spec.ts:56:3 › Portfolio pages › Work page shows only the coming soon panel (94ms)
+  ✓   92 [phone-dark] › tests/smoke.spec.ts:64:3 › Portfolio pages › Footer has only GitHub and LinkedIn links and no mailto (92ms)
+  ✓   93 [phone-dark] › tests/smoke.spec.ts:84:3 › Portfolio pages › Reduced motion disables reveals and animations (57ms)
+(node:91442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   60 [phone-dark] › tests/privacy.spec.ts:53:3 › Privacy › no mailto or private address appears in HTML, RSC payload, DOM, or emitted client JS (3.0s)
+  ✓   90 [phone-light] › tests/home.spec.ts:120:1 › the signature draws once and stays drawn (752ms)
+  ✓   95 [phone-light] › tests/home.spec.ts:165:1 › reduced motion shows the complete Home without animations (106ms)
+(node:91444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   96 [phone-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › / loads and fits the viewport (78ms)
+  ✓   98 [phone-light] › tests/routes.spec.ts:11:5 › Redirects › /projects answers 307 to /work without following (35ms)
+  ✓   99 [phone-light] › tests/routes.spec.ts:11:5 › Redirects › /projects/anything answers 307 to /work without following (3ms)
+  ✓  100 [phone-light] › tests/routes.spec.ts:11:5 › Redirects › /projects/nested/path answers 307 to /work without following (5ms)
+  ✓   97 [phone-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /work loads and fits the viewport (79ms)
+  ✓   89 [phone-dark] › tests/reveal.spec.ts:308:3 › Section reveal › client navigation cleans up old targets and re-observes on return (1.2s)
+  ✓  102 [phone-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /cv loads and fits the viewport (74ms)
+  ✓  104 [phone-light] › tests/smoke.spec.ts:32:5 › Portfolio pages › /contact loads and fits the viewport (90ms)
+  ✓  103 [phone-dark] › tests/reveal.spec.ts:365:3 › Section reveal › navigating to a route with zero reveal targets clears rv-on (206ms)
+  ✓  101 [phone-light] › tests/routes.spec.ts:22:3 › Not found (404) › unknown path answers 404 and marks no nav link as current (134ms)
+  ✓  105 [phone-light] › tests/smoke.spec.ts:46:3 › Portfolio pages › Main navigation follows each link and updates the current page (335ms)
+(node:91462) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  106 [phone-light] › tests/smoke.spec.ts:56:3 › Portfolio pages › Work page shows only the coming soon panel (105ms)
+  ✓  109 [phone-light] › tests/smoke.spec.ts:64:3 › Portfolio pages › Footer has only GitHub and LinkedIn links and no mailto (78ms)
+  ✓  110 [phone-light] › tests/smoke.spec.ts:84:3 › Portfolio pages › Reduced motion disables reveals and animations (82ms)
+  ✓   94 [phone-light] › tests/reveal.spec.ts:44:3 › Section reveal › offscreen boundary hides only below-fold blocks and scroll reveals them (1.1s)
+  ✓  108 [desktop-dark-nojs] › tests/home.spec.ts:174:1 › Home stays drawn without JavaScript @nojs (146ms)
+  ✓  107 [phone-light] › tests/theme.spec.ts:43:3 › Theme system and toggle › follows the system theme by default and responds to live OS changes (188ms)
+  ✓  112 [desktop-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › / shows full content with JavaScript disabled (122ms)
+(node:91521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  114 [desktop-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /work shows full content with JavaScript disabled (117ms)
+  ✓  116 [desktop-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /cv shows full content with JavaScript disabled (131ms)
+  ✓  111 [phone-light] › tests/reveal.spec.ts:109:3 › Section reveal › focus reveals hidden and mid-fade blocks immediately with no transition (597ms)
+  ✓  117 [desktop-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /contact shows full content with JavaScript disabled (67ms)
+  ✓  115 [desktop-dark-nojs] › tests/routes.spec.ts:44:5 › Not found (404) › with JavaScript disabled @nojs › /missing answers 404 with heading and links in server HTML (102ms)
+  ✓  113 [phone-light] › tests/theme.spec.ts:76:3 › Theme system and toggle › flipping switches theme, updates label, and survives reload (499ms)
+  ✓  118 [phone-light] › tests/reveal.spec.ts:227:3 › Section reveal › turning on reduced motion live reveals hidden blocks and clears rv-on (137ms)
+  ✓  120 [phone-light] › tests/reveal.spec.ts:252:3 › Section reveal › fails open when IntersectionObserver is missing or observe throws (152ms)
+(node:91556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   87 [phone-light] › tests/privacy.spec.ts:53:3 › Privacy › no mailto or private address appears in HTML, RSC payload, DOM, or emitted client JS (2.9s)
+  ✓  119 [phone-light] › tests/theme.spec.ts:121:3 › Theme system and toggle › first paint already has the saved theme background before hydration (498ms)
+  ✓  123 [desktop-light-nojs] › tests/routes.spec.ts:44:5 › Not found (404) › with JavaScript disabled @nojs › /missing answers 404 with heading and links in server HTML (172ms)
+  ✓  122 [desktop-light-nojs] › tests/home.spec.ts:174:1 › Home stays drawn without JavaScript @nojs (233ms)
+(node:91570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91590) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91602) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  124 [desktop-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › / shows full content with JavaScript disabled (157ms)
+  ✓  128 [desktop-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /work shows full content with JavaScript disabled (176ms)
+  ✓  125 [phone-dark-nojs] › tests/home.spec.ts:174:1 › Home stays drawn without JavaScript @nojs (183ms)
+  ✓  126 [phone-dark-nojs] › tests/routes.spec.ts:44:5 › Not found (404) › with JavaScript disabled @nojs › /missing answers 404 with heading and links in server HTML (116ms)
+  ✓  129 [desktop-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /cv shows full content with JavaScript disabled (115ms)
+  ✓  127 [phone-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › / shows full content with JavaScript disabled (151ms)
+  ✓  130 [desktop-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /contact shows full content with JavaScript disabled (124ms)
+  ✓  131 [phone-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /work shows full content with JavaScript disabled (130ms)
+  ✓  121 [phone-light] › tests/reveal.spec.ts:308:3 › Section reveal › client navigation cleans up old targets and re-observes on return (1.4s)
+(node:91639) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  132 [phone-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /cv shows full content with JavaScript disabled (123ms)
+(node:91642) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  135 [phone-dark-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /contact shows full content with JavaScript disabled (172ms)
+  ✓  133 [phone-light] › tests/reveal.spec.ts:365:3 › Section reveal › navigating to a route with zero reveal targets clears rv-on (351ms)
+  ✓  136 [phone-light-nojs] › tests/routes.spec.ts:44:5 › Not found (404) › with JavaScript disabled @nojs › /missing answers 404 with heading and links in server HTML (162ms)
+  ✓  134 [phone-light-nojs] › tests/home.spec.ts:174:1 › Home stays drawn without JavaScript @nojs (207ms)
+  ✓  137 [phone-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › / shows full content with JavaScript disabled (94ms)
+  ✓  138 [phone-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /work shows full content with JavaScript disabled (81ms)
+  ✓  139 [phone-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /cv shows full content with JavaScript disabled (55ms)
+  ✓  140 [phone-light-nojs] › tests/smoke.spec.ts:117:5 › Pages without JavaScript @nojs › /contact shows full content with JavaScript disabled (79ms)
+
+  140 passed (13.8s)
+```
+
+</details>
+
+The pinned type scan `.agents/skills/impeccable/scripts/impeccable detect --json --scope type 'src/app/page.tsx'` returned `[]` before and after the markup edit. Both source commands below exited 0. For npx I put the repository launcher directory first on PATH and used `npx -c` to run the same pinned scanner.
+
+
+```text
+$ npm run detect -- src/
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect src/
+
+
+14 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+
+$ npx -c 'impeccable detect src/'
+
+14 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+
+Rendered scans used `npm run start -- --hostname 127.0.0.1 --port 3166` and Playwright Chromium in single-process mode. For each viewport I set the browser color scheme, captured the measurements above, then reloaded with normal motion and waited for the animations to finish before scanning over CDP. All six theme and width combinations returned empty findings with both commands. Each wrap count below is the number of client rectangles for that word.
+
+<details>
+<summary>Rendered Home scans and screenshot measurements, exit 0</summary>
+
+
+```text
+home-dark-390.png {"bg":"rgb(14, 14, 18)","lines":10,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":871,"overflow":0} matches original mockup: true
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+home-dark-768.png {"bg":"rgb(14, 14, 18)","lines":7,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":847,"overflow":0} matches original mockup: false
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+home-dark-1440.png {"bg":"rgb(14, 14, 18)","lines":6,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":848,"overflow":0} matches original mockup: false
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+home-light-390.png {"bg":"rgb(246, 247, 249)","lines":10,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":871,"overflow":0} matches original mockup: true
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+home-light-768.png {"bg":"rgb(246, 247, 249)","lines":7,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":847,"overflow":0} matches original mockup: false
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+home-light-1440.png {"bg":"rgb(246, 247, 249)","lines":6,"wraps":[["AI-powered",1],["e-commerce",1],["problem-solving",1]],"actionsBottom":848,"overflow":0} matches original mockup: false
+$ npm run detect -- --cdp 9366 --target http://localhost:3166/ --json
+
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect --cdp 9366 --target http://localhost:3166/ --json
+
+[]
+exit 0
+$ npx -c 'impeccable detect --cdp 9366 --target http://localhost:3166/ --json'
+[]
+exit 0
+```
+
+</details>
+
+### Regression probes
+
+I ran the Home test callbacks in memory against the same server at 390 in dark mode, injecting one fault per load in the browser. All ten faults triggered the expected assertion. No faults were written to the project.
+
+
+```text
+no-op loop stroke rejected by toBeGreaterThan
+no-op straight stroke rejected by toBe
+premature dot rejected by toBe
+hidden loop path rejected by toBeVisible
+transparent dot rejected by toHaveCSS
+short line rejected by toBeCloseTo
+gap after loops rejected by toBeCloseTo
+short SVG with dot still attached rejected by toBeCloseTo
+invisible intro rejected by toHaveCSS
+missing focus outline rejected by toHaveCSS
+```
+
+### Open items
+
+No missing copy or builder blockers. Visual approval remains with Opus, code review with Neon and merge with Nik.

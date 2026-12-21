@@ -52,13 +52,27 @@ function renderItemLabel(item: StackItem) {
   return <span className="nm">{item.name}</span>;
 }
 
+type StackFilterElement = HTMLDivElement & {
+  __stackFallbackCleanup?: () => void;
+};
+
+const STACK_CATEGORY_IDS = new Set<string>(STACK_GROUPS.map((g) => g.id));
+
+function isStackCategoryId(value: string | null | undefined): value is StackCategoryId {
+  return typeof value === "string" && STACK_CATEGORY_IDS.has(value);
+}
+
 export default function StackFilter() {
-  const [activeCat, setActiveCat] = useState<StackCategoryId>(
-    DEFAULT_STACK_CATEGORY,
-  );
+  const [activeCat, setActiveCat] = useState<StackCategoryId>(() => {
+    if (typeof document === "undefined") return DEFAULT_STACK_CATEGORY;
+    const pressed = document
+      .querySelector('#stack .stack-btn[aria-pressed="true"]')
+      ?.getAttribute("data-cat");
+    return isStackCategoryId(pressed) ? pressed : DEFAULT_STACK_CATEGORY;
+  });
   const [hasSwitched, setHasSwitched] = useState(false);
 
-  const filterRef = useRef<HTMLDivElement | null>(null);
+  const filterRef = useRef<StackFilterElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const indRef = useRef<HTMLSpanElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -95,6 +109,15 @@ export default function StackFilter() {
       filter.scrollLeft = left;
     } else if (right > filter.scrollLeft + filter.clientWidth) {
       filter.scrollLeft = right - filter.clientWidth;
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    const filter = filterRef.current;
+    if (filter) {
+      filter.setAttribute("data-stack-ready", "");
+      filter.__stackFallbackCleanup?.();
+      delete filter.__stackFallbackCleanup;
     }
   }, []);
 

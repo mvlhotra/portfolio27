@@ -185,6 +185,13 @@ a {
   padding: 0 var(--gutter);
 }
 
+:where(main > :not(.wrap):not(:has(.wrap))) {
+  width: 100%;
+  max-width: calc(1312px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) 0;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));

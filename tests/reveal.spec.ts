@@ -264,8 +264,12 @@ test.describe("Section reveal", () => {
         delete (window as { IntersectionObserver?: unknown })
           .IntersectionObserver;
       } else if (mode === "throw" && "IntersectionObserver" in window) {
-        IntersectionObserver.prototype.observe = () => {
-          throw new Error("Simulated IntersectionObserver.observe failure");
+        const originalObserve = IntersectionObserver.prototype.observe;
+        IntersectionObserver.prototype.observe = function (target: Element) {
+          if (target instanceof Element && target.classList.contains("rv")) {
+            throw new Error("Simulated IntersectionObserver.observe failure");
+          }
+          return originalObserve.call(this, target);
         };
       }
     });

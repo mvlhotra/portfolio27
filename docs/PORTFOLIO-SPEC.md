@@ -104,14 +104,53 @@ Therefore each theme has a lead accent and a support accent:
 Project case studies, the clay avatar, a blog or writing section, analytics, a custom domain, i18n.
 
 ## 9. Open items for Nik
-1. Contact form: **Resend** (decided). Nik creates the Resend account and verifies a sending setup; the API key lives only in Vercel's environment settings, never in the repo. Goal: no address visible to scrapers.
-4. Later: a sharper tagline, and the clay avatar.
-5. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.
+1. Before Contact goes live: create the Resend account with his own address (decided: messages arrive at that same address; no custom domain yet), then add the server-only settings in Vercel (section 11).
+2. Read the CV page before it merges.
+3. Later: a sharper tagline, and the clay avatar.
+4. Note: Nik's address is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is.
+
+## 11. Build decisions (from the pre-build reviews by neon and astra, settled 2026-12-20)
+Nik's calls: per-page CSS and test files allowed so pages build in parallel; best-effort rate limiting for v1; Resend delivers to the address Nik signs up with; Home intro approved as in the mockup.
+Lead's technical calls (both reviewers agreed):
+- **Build order:** one foundation brief first (shell, themes, nav, footer, Work, redirects, 404, test matrix), because nav changes break the smoke tests unless Work and the redirects land together. Then Home, CV and Contact in parallel.
+- **Per-page files:** `src/app/globals.css` holds tokens, shell and shared components only (owned by the foundation brief). Pages use co-located plain CSS (`src/app/home.css`, `src/app/cv/cv.css`, `src/app/contact/contact.css`) and their own Playwright files.
+- **404 and redirects:** delete `src/app/projects/**` (keep `src/content/projects.ts`), temporary redirects `/projects` and `/projects/:path*` to `/work` in `next.config.ts`, and a root `src/app/not-found.tsx` server component. No `proxy.ts`; keep Cache Components.
+- **Theme:** blocking inline script in the root head (per `node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`) reads a validated saved `theme`, sets `data-theme` only when saved, and adds a `js` class; `suppressHydrationWarning` on `<html>` only; guard storage access; no `setState` in effects (use `useSyncExternalStore`).
+- **No-JS behaviour via the `js` class:** the stack filter hides non-selected groups with CSS under `html.js`, so there is no layout jump and no hydration mismatch; without JS every group shows. Reveal-on-scroll only hides blocks fully below the first screen after the observer is set up, and fails open.
+- **Contact route:** `POST /api/contact`, zero new dependencies (call Resend's HTTP API with `fetch` and a server-side timeout shorter than the client's), JSON from the enhanced form plus a real `method="post"` so it never falls back to GET; no-JS posts get a plain server response page. Shared validation (trimmed; name 100, email 254, message 5000), honeypot returns success and sends nothing, CR/LF stripped from header fields, Reply-To set to the visitor, plain text body. Best-effort per-instance rate limit returning the designed 429. Duplicate-submit guard on the client. Secrets and addresses only in server env vars (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`), never `NEXT_PUBLIC_`; responses carry status and field codes only. Tests mock Resend.
+- **Privacy test:** a test asserts Nik's address appears in no HTML, RSC payload, client bundle or API response (the PDF is the only exception).
+- **Logos:** a CV-only SVG sprite (never in the root layout); Hermes uses a small PNG mask like CapCut instead of its 60 KB SVG; sprite hidden by clipping, not `display: none` (Codex's mask references another symbol).
+- **Quality gates:** Playwright runs four projects (desktop and phone, light and dark). Both-theme impeccable scans use `npm run detect -- --cdp <port> --target <url>` against Playwright-controlled Chromium on `next start`; no `?theme=` override in production code. Tests that expect 4xx/5xx live outside the no-console-errors hook.
+- **Hero line break on phones:** "Hey," / "I'm Nik." as in the mockup; type sizes follow the mockup's three breakpoint rules.
+- **Page titles:** "Page | Nik Malhotra" (pipe, as today).
+- **Fonts:** `next/font/google` Archivo with `display: "swap"`; builds need network for the font (allowed for build jobs).
+
+## 10. Build order
+See section 11 and the briefs `briefs/005` to `briefs/008`:
+1. **005 Foundation** (shell, themes, nav, footer, Work, redirects, 404, test matrix): neon builds, astra reviews code, opus gives the visual verdict. Must merge first.
+2. In parallel after 005 merges: **006 Home** (astra builds, neon reviews), **007 CV and stack filter** (neon builds, astra reviews; Nik reads the CV), **008 Contact and Resend route** (astra builds, neon reviews). Opus gives the visual verdict on each.
+3. Deploy to Vercel (Nik), with the server-only settings from section 11.
+
+## 11. Build decisions (from the pre-build reviews by neon and astra, settled 2026-12-20)
+Nik's calls: per-page CSS and test files allowed so pages build in parallel; best-effort rate limiting for v1; Resend delivers to the address Nik signs up with; Home intro approved as in the mockup.
+Lead's technical calls (both reviewers agreed):
+- **Build order:** one foundation brief first (shell, themes, nav, footer, Work, redirects, 404, test matrix), because nav changes break the smoke tests unless Work and the redirects land together. Then Home, CV and Contact in parallel.
+- **Per-page files:** `src/app/globals.css` holds tokens, shell and shared components only (owned by the foundation brief). Pages use co-located plain CSS (`src/app/home.css`, `src/app/cv/cv.css`, `src/app/contact/contact.css`) and their own Playwright files.
+- **404 and redirects:** delete `src/app/projects/**` (keep `src/content/projects.ts`), temporary redirects `/projects` and `/projects/:path*` to `/work` in `next.config.ts`, and a root `src/app/not-found.tsx` server component. No `proxy.ts`; keep Cache Components.
+- **Theme:** blocking inline script in the root head (per `node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`) reads a validated saved `theme`, sets `data-theme` only when saved, and adds a `js` class; `suppressHydrationWarning` on `<html>` only; guard storage access; no `setState` in effects (use `useSyncExternalStore`).
+- **No-JS behaviour via the `js` class:** the stack filter hides non-selected groups with CSS under `html.js`, so there is no layout jump and no hydration mismatch; without JS every group shows. Reveal-on-scroll only hides blocks fully below the first screen after the observer is set up, and fails open.
+- **Contact route:** `POST /api/contact`, zero new dependencies (call Resend's HTTP API with `fetch` and a server-side timeout shorter than the client's), JSON from the enhanced form plus a real `method="post"` so it never falls back to GET; no-JS posts get a plain server response page. Shared validation (trimmed; name 100, email 254, message 5000), honeypot returns success and sends nothing, CR/LF stripped from header fields, Reply-To set to the visitor, plain text body. Best-effort per-instance rate limit returning the designed 429. Duplicate-submit guard on the client. Secrets and addresses only in server env vars (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`), never `NEXT_PUBLIC_`; responses carry status and field codes only. Tests mock Resend.
+- **Privacy test:** a test asserts Nik's address appears in no HTML, RSC payload, client bundle or API response (the PDF is the only exception).
+- **Logos:** a CV-only SVG sprite (never in the root layout); Hermes uses a small PNG mask like CapCut instead of its 60 KB SVG; sprite hidden by clipping, not `display: none` (Codex's mask references another symbol).
+- **Quality gates:** Playwright runs four projects (desktop and phone, light and dark). Both-theme impeccable scans use `npm run detect -- --cdp <port> --target <url>` against Playwright-controlled Chromium on `next start`; no `?theme=` override in production code. Tests that expect 4xx/5xx live outside the no-console-errors hook.
+- **Hero line break on phones:** "Hey," / "I'm Nik." as in the mockup; type sizes follow the mockup's three breakpoint rules.
+- **Page titles:** "Page | Nik Malhotra" (pipe, as today).
+- **Fonts:** `next/font/google` Archivo with `display: "swap"`; builds need network for the font (allowed for build jobs).
 
 ## 10. Proposed build order (after Nik approves this spec and DESIGN.md)
 1. **Theme and tokens + site shell** (both themes, toggle if approved, nav, footer, font): builder neon, code review astra, visual verdict opus.
 2. **Home** (hero, intro, signature line drawing/motion) and **404**: same roles.
-3. **Work (coming soon) + redirects** and **Contact**: astra builds (small), neon reviews code, opus verdict.
+3. **(superseded by section 11 and the briefs in `briefs/005` to `briefs/008`).
 4. **CV** from the PDF and FACTS.md: neon builds, astra reviews, Nik reads before merge.
 5. Deploy to Vercel (Nik).
 Steps 3 and 4 can run in parallel after step 1 merges.

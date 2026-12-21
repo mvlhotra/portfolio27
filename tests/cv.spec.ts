@@ -374,6 +374,16 @@ test.describe("CV page and stack filter", () => {
   test("rapid selections animate smoothly after cancellation and clear inline height", async ({
     page,
   }) => {
+    type HeightTransitionCtrl = {
+      armPause: () => void;
+      findHeightTransition: () => CSSTransition | null;
+      getFirstAnim: () => CSSTransition | null;
+      disconnect: () => void;
+    };
+    type WindowWithHeightCtrl = Window & {
+      __cvHeightTest?: HeightTransitionCtrl;
+    };
+
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/cv");
@@ -389,72 +399,187 @@ test.describe("CV page and stack filter", () => {
         exact: true,
       });
 
-      const startHeight = await page.evaluate(
-        () => document.querySelector(".stack-groups")!.getBoundingClientRect().height,
-      );
-
-      // First click: Languages -> AI and automation (grows wrapper).
-      await aiBtn.click();
-      await page.waitForTimeout(85);
-
-      const midFirst = await page.evaluate(() => {
+      const startHeight = await page.evaluate(() => {
         const wrap = document.querySelector(".stack-groups") as HTMLElement;
-        return {
-          height: wrap.getBoundingClientRect().height,
-          inlineHeight: wrap.style.height,
-          sizing: wrap.classList.contains("sizing"),
+        const findHeightTransition = (): CSSTransition | null =>
+          (document.getAnimations().find((anim) => {
+            const target =
+              anim.effect instanceof KeyframeEffect ? anim.effect.target : null;
+            return (
+              target === wrap &&
+              "transitionProperty" in anim &&
+              (anim as CSSTransition).transitionProperty === "height"
+            );
+          }) as CSSTransition | undefined) ?? null;
+
+        let shouldPauseNext = false;
+        let lastCaptured: CSSTransition | null = null;
+        let firstAnim: CSSTransition | null = null;
+
+        const observer = new MutationObserver(() => {
+          if (!shouldPauseNext) return;
+          const anim = findHeightTransition();
+          if (anim && anim !== lastCaptured) {
+            anim.pause();
+            if (!firstAnim) firstAnim = anim;
+            lastCaptured = anim;
+            shouldPauseNext = false;
+          }
+        });
+        observer.observe(wrap, {
+          attributes: true,
+          attributeFilter: ["class", "style"],
+        });
+
+        (window as WindowWithHeightCtrl).__cvHeightTest = {
+          armPause() {
+            shouldPauseNext = true;
+          },
+          findHeightTransition,
+          getFirstAnim: () => firstAnim,
+          disconnect() {
+            observer.disconnect();
+          },
         };
-      });
-      expect(midFirst.sizing).toBe(true);
-      expect(midFirst.inlineHeight).not.toBe("");
-      expect(midFirst.height).toBeGreaterThan(startHeight);
 
-      // Second click before 260ms: AI -> Currently learning (shrinks wrapper).
-      await learningBtn.click();
-      await expect(learningBtn).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator("#sg-currently-learning")).toBeVisible();
-
-      // Wait past the queued transitioncancel frame from the first transition,
-      // but well before the new 260ms transition completes.
-      await page.waitForTimeout(45);
-
-      const midSecond = await page.evaluate(() => {
-        const wrap = document.querySelector(".stack-groups") as HTMLElement;
-        const active = document.querySelector(
-          "#sg-currently-learning",
-        ) as HTMLElement;
-        return {
-          height: wrap.getBoundingClientRect().height,
-          targetHeight: active.getBoundingClientRect().height,
-          inlineHeight: wrap.style.height,
-          sizing: wrap.classList.contains("sizing"),
-        };
+        return wrap.getBoundingClientRect().height;
       });
 
-      expect(midSecond.sizing).toBe(true);
-      expect(midSecond.inlineHeight).not.toBe("");
-      expect(midSecond.height).toBeGreaterThan(midSecond.targetHeight + 4);
-      expect(midSecond.height).toBeLessThan(midFirst.height + 2);
+      try {
+        // First click: Languages -> AI and automation (grows wrapper).
+        // Pause the height CSSTransition as soon as it starts so machine load
+        // cannot advance the 260ms transition past completion before sampling.
+        await page.evaluate(() => {
+          (window as WindowWithHeightCtrl).__cvHeightTest!.armPause();
+        });
+        await aiBtn.click();
 
-      // Eventually cleans up inline height and .sizing.
-      await expect
-        .poll(async () =>
-          page.evaluate(() => {
-            const wrap = document.querySelector(".stack-groups") as HTMLElement;
-            const active = document.querySelector(
-              "#sg-currently-learning",
-            ) as HTMLElement;
-            return {
-              inlineHeight: wrap.style.height,
-              sizing: wrap.classList.contains("sizing"),
-              heightDiff: Math.abs(
-                wrap.getBoundingClientRect().height -
-                  active.getBoundingClientRect().height,
-              ),
-            };
-          }),
-        )
-        .toEqual({ inlineHeight: "", sizing: false, heightDiff: 0 });
+        const midFirst = await page.evaluate(() => {
+          const ctrl = (window as WindowWithHeightCtrl).__cvHeightTest!;
+          const wrap = document.querySelector(".stack-groups") as HTMLElement;
+          const active = document.querySelector(
+            "#sg-ai-and-automation",
+          ) as HTMLElement;
+          const anim = ctrl.findHeightTransition();
+          if (anim) {
+            anim.pause();
+            anim.currentTime = 85;
+          }
+          return {
+            hasAnim: Boolean(anim),
+            playState: anim?.playState ?? null,
+            height: wrap.getBoundingClientRect().height,
+            targetHeight: active.getBoundingClientRect().height,
+            inlineHeight: wrap.style.height,
+            sizing: wrap.classList.contains("sizing"),
+          };
+        });
+
+        expect(midFirst.hasAnim).toBe(true);
+        expect(midFirst.playState).toBe("paused");
+        expect(midFirst.sizing).toBe(true);
+        expect(midFirst.inlineHeight).not.toBe("");
+        expect(midFirst.height).toBeGreaterThan(startHeight);
+        expect(midFirst.height).toBeLessThan(midFirst.targetHeight);
+
+        // Second click while the first transition is held mid-flight:
+        // AI and automation -> Currently learning (shrinks wrapper).
+        await page.evaluate(() => {
+          (window as WindowWithHeightCtrl).__cvHeightTest!.armPause();
+        });
+        await learningBtn.click();
+        await expect(learningBtn).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator("#sg-currently-learning")).toBeVisible();
+
+        // Flush animation frames so any queued cancellation from the first
+        // transition settles while the second height transition stays paused.
+        const secondStates = await page.evaluate(async () => {
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          );
+
+          const ctrl = (window as WindowWithHeightCtrl).__cvHeightTest!;
+          const wrap = document.querySelector(".stack-groups") as HTMLElement;
+          const active = document.querySelector(
+            "#sg-currently-learning",
+          ) as HTMLElement;
+          const firstAnim = ctrl.getFirstAnim();
+          const anim = ctrl.findHeightTransition();
+
+          if (anim) {
+            anim.pause();
+            anim.currentTime = 0;
+          }
+          const atStart = wrap.getBoundingClientRect().height;
+
+          if (anim) {
+            anim.currentTime = 45;
+          }
+          const atMid = wrap.getBoundingClientRect().height;
+
+          return {
+            firstPlayState: firstAnim?.playState ?? null,
+            hasSecondAnim: Boolean(anim),
+            isNewAnim: Boolean(anim && anim !== firstAnim),
+            secondPlayState: anim?.playState ?? null,
+            atStart,
+            atMid,
+            targetHeight: active.getBoundingClientRect().height,
+            inlineHeight: wrap.style.height,
+            sizing: wrap.classList.contains("sizing"),
+          };
+        });
+
+        expect(secondStates.firstPlayState).toBe("idle");
+        expect(secondStates.hasSecondAnim).toBe(true);
+        expect(secondStates.isNewAnim).toBe(true);
+        expect(secondStates.secondPlayState).toBe("paused");
+        expect(secondStates.sizing).toBe(true);
+        expect(secondStates.inlineHeight).not.toBe("");
+        // Cancelled first transition never snapped: the second starts at midFirst.height.
+        expect(
+          Math.abs(secondStates.atStart - midFirst.height),
+        ).toBeLessThanOrEqual(1);
+        // Second transition animates smoothly downward without snapping to target.
+        expect(secondStates.atMid).toBeGreaterThan(
+          secondStates.targetHeight + 4,
+        );
+        expect(secondStates.atMid).toBeLessThan(midFirst.height - 1);
+
+        // Resume the second transition and verify inline height and .sizing clear on completion.
+        await page.evaluate(() => {
+          (window as WindowWithHeightCtrl).__cvHeightTest!
+            .findHeightTransition()
+            ?.play();
+        });
+
+        await expect
+          .poll(async () =>
+            page.evaluate(() => {
+              const wrap = document.querySelector(
+                ".stack-groups",
+              ) as HTMLElement;
+              const active = document.querySelector(
+                "#sg-currently-learning",
+              ) as HTMLElement;
+              return {
+                inlineHeight: wrap.style.height,
+                sizing: wrap.classList.contains("sizing"),
+                heightDiff: Math.abs(
+                  wrap.getBoundingClientRect().height -
+                    active.getBoundingClientRect().height,
+                ),
+              };
+            }),
+          )
+          .toEqual({ inlineHeight: "", sizing: false, heightDiff: 0 });
+      } finally {
+        await page.evaluate(() => {
+          const w = window as WindowWithHeightCtrl;
+          w.__cvHeightTest?.disconnect();
+          delete w.__cvHeightTest;
+        });
+      }
     }
   });
 

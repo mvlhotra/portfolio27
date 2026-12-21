@@ -26,6 +26,9 @@ for (const theme of themes) {
 const cats = ["ai-and-automation", "data-and-apis", "languages", "frameworks", "deployment-and-tools", "content-creation", "currently-learning"];
 for (const w of [390, 1440]) for (const c of cats)
   variants.push({ name: `cv-stack-dark-${w}-${c}`, q: `stack=${c}`, theme: "dark", w, page: "cv", clip: "#stack" });
+// Stack list height, round 7: A reserves the tallest group, B fits the group. Full CV page, Languages pressed.
+for (const w of [390, 1440]) for (const h of ["a", "b"])
+  variants.push({ name: `cv-height-dark-${w}-${h}`, q: `height=${h}`, theme: "dark", w, page: "cv" });
 // No JavaScript: every group listed with its heading.
 for (const w of [390, 1440]) variants.push({ name: `cv-stack-dark-${w}-nojs`, q: "", theme: "dark", w, page: "cv", clip: "#stack", js: false });
 variants.push({ name: "home-dark-1440-controls", q: "", theme: "dark", w: 1440, page: "home", controls: true });

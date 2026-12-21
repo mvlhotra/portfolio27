@@ -1,0 +1,137 @@
+.contact {
+  --contact-measure: 46ch;
+  --form-width: 560px;
+  --form-offset: calc(var(--space-6) + var(--space-2));
+  --field-gap: calc(var(--space-5) + var(--space-1));
+  --field-padding: 14px;
+  --field-height: var(--space-7);
+  --message-height: 180px;
+  --field-radius: 0;
+  --field-stroke: 1px;
+  --invalid-stroke: 2px;
+  --trap-offset: -10000px;
+}
+
+.contact-intro {
+  margin-top: var(--space-5);
+  max-width: var(--contact-measure);
+}
+
+.contact-form {
+  margin-top: var(--form-offset);
+  max-width: var(--form-width);
+}
+
+.contact-field + .contact-field {
+  margin-top: var(--field-gap);
+}
+
+.contact-field label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.contact-field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  font: inherit;
+  line-height: 1.4;
+  color: var(--text);
+  background: transparent;
+  border: var(--field-stroke) solid var(--field-border);
+  border-radius: var(--field-radius);
+  padding: var(--space-3) var(--field-padding);
+  min-height: var(--field-height);
+}
+
+.contact-field textarea {
+  min-height: var(--message-height);
+  resize: vertical;
+}
+
+.contact-field :focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+.contact-field [readonly] {
+  color: var(--muted);
+}
+
+.contact-field [aria-invalid="true"] {
+  --extra: calc(var(--invalid-stroke) - var(--field-stroke));
+  border: var(--invalid-stroke) solid var(--error);
+  padding: calc(var(--space-3) - var(--extra)) calc(var(--field-padding) - var(--extra));
+}
+
+.contact-field .small {
+  margin-top: var(--space-2);
+  color: var(--error);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.contact-trap {
+  left: var(--trap-offset);
+}
+
+.contact-failure {
+  margin-top: var(--space-6);
+}
+
+.contact-failure:focus,
+.contact-sent:focus {
+  outline: none;
+}
+
+.contact-failure .h3 {
+  color: var(--error);
+}
+
+.contact-failure p {
+  margin-top: var(--space-2);
+  max-width: var(--contact-measure);
+}
+
+.contact-outcome {
+  margin-top: var(--form-offset);
+  max-width: var(--contact-measure);
+}
+
+.contact-form .btn {
+  margin-top: var(--space-6);
+  width: 100%;
+}
+
+.contact-sent {
+  margin-top: var(--form-offset);
+  max-width: var(--contact-measure);
+}
+
+.contact-sent p {
+  margin-top: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.contact-sent > .link,
+.contact-outcome > .link {
+  display: inline-block;
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .contact-intro {
+    margin-top: var(--space-6);
+  }
+
+  .contact-form {
+    margin-top: var(--space-7);
+  }
+
+  .contact-form .btn {
+    width: auto;
+  }
+}

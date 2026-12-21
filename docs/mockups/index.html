@@ -19,7 +19,6 @@
     var th = p.get("theme");
     if (th === "light" || th === "dark") d.setAttribute("data-theme", th);
     d.setAttribute("data-form", ["errors", "sending", "sent", "failed", "limited"].indexOf(p.get("form")) >= 0 ? p.get("form") : "empty");
-    d.setAttribute("data-height", p.get("height") === "b" ? "b" : "a"); /* stack list height: a reserved, b fits */
     if (p.has("shot")) d.setAttribute("data-shot", "");
   })();
 </script>
@@ -291,18 +290,16 @@ main { padding-bottom: var(--section); }
 .filtering .stack-gh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .filtering .stack-group { border-top: 0; padding-top: 0; margin-top: 0; display: block; }
 .filtering .stack-groups { margin-top: 20px; }
-.filtering .stack-list { margin-top: 0; min-height: 252px; align-content: start; } /* 5 rows, one name on 2 lines (measured 251px) */
+.filtering .stack-list { margin-top: 0; align-content: start; }
 /* Switching: the new group's items rise 8px and fade in, 30ms apart (9 items: done in 460ms). */
 @keyframes stack-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .stack-group.enter li { animation: stack-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
 @media (min-width: 640px) {
   .filtering .stack-groups { margin-top: 24px; }
-  .filtering .stack-list { min-height: 144px; }
 }
-/* Option B (round 7): no reserved height. The list fits the selected group and its height
+/* No reserved height (Nik picked option B). The list fits the selected group and its height
    animates from the old group's height to the new one, same duration and easing as the underline;
    everything below moves with it. JS sets the pixel heights; reduced motion makes it instant. */
-[data-height="b"] .filtering .stack-list { min-height: 0; }
 .stack-groups.sizing { overflow: hidden; transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (min-width: 1024px) {
   .stack-filter { margin: 0; overflow: visible; }
@@ -437,12 +434,6 @@ main { padding-bottom: var(--section); }
 
 <div class="mock" role="region" aria-label="Mockup controls">
   <strong>Mockup controls (not part of the design)</strong>
-  <label>Stack list height
-    <select id="m-height">
-      <option value="a">A: reserved (tallest group)</option>
-      <option value="b">B: fits the group, animates</option>
-    </select>
-  </label>
   <label>Contact form state
     <select id="m-form">
       <option value="empty">Empty</option>
@@ -815,8 +806,8 @@ main { padding-bottom: var(--section); }
     if (!sInd.classList.contains("ready")) requestAnimationFrame(function () { sInd.classList.add("ready"); });
   }
   function selectStack(cat, animate) {
-    /* Option B: grow or shrink from the current height (even mid-animation) to the new group's. */
-    var fit = animate && !reduced && root.getAttribute("data-height") === "b";
+    /* Grow or shrink from the current height (even mid-animation) to the new group's. */
+    var fit = animate && !reduced;
     var from = fit ? sWrap.getBoundingClientRect().height : 0;
     sBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.cat === cat ? "true" : "false"); });
     sGroups.forEach(function (g) {
@@ -918,14 +909,13 @@ main { padding-bottom: var(--section); }
   setState(start);
 
   /* ----- Mockup controls ----- */
-  [["m-height", "height"], ["m-form", "form"]].forEach(function (c) {
+  [["m-form", "form"]].forEach(function (c) {
     var el = document.getElementById(c[0]);
     el.value = root.getAttribute("data-" + c[1]);
     el.addEventListener("change", function () {
       var p = new URLSearchParams(location.search);
       p.set(c[1], el.value);
       if (c[1] === "form" && location.hash !== "#contact") location.hash = "contact";
-      if (c[1] === "height" && location.hash !== "#cv") location.hash = "cv";
       location.search = p.toString();
     });
   });

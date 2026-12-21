@@ -253,11 +253,15 @@ html.js .stack-list {
 
 @media (min-width: 1024px) {
   .stack-filter {
-    margin: 0;
+    margin: 0 0 0 -10px;
   }
 
   .stack-track {
-    padding: 0;
+    padding: 0 0 0 10px;
+  }
+
+  .stack-track::after {
+    left: 10px;
   }
 
   html.js .stack-groups {

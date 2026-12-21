@@ -88,6 +88,7 @@ export default function StackFilter() {
   const heightAnimRef = useRef<Animation | null>(null);
   const heightCleanupListenerRef = useRef<(() => void) | null>(null);
   const enterTokenRef = useRef(0);
+  const pointerDownRef = useRef(false);
 
   const clearHeightTracking = useCallback(() => {
     heightTokenRef.current += 1;
@@ -111,12 +112,29 @@ export default function StackFilter() {
     }
   }, []);
 
+  const scrollButtonIntoView = useCallback(
+    (button: HTMLButtonElement | null) => {
+      const filter = filterRef.current;
+      if (!button || !filter || !button.offsetWidth) return;
+
+      const pad = 20;
+      const maxScroll = Math.max(0, filter.scrollWidth - filter.clientWidth);
+      const left = Math.max(0, button.offsetLeft - pad);
+      const right = button.offsetLeft + button.offsetWidth + pad;
+      if (left < filter.scrollLeft) {
+        filter.scrollLeft = left;
+      } else if (right > filter.scrollLeft + filter.clientWidth) {
+        filter.scrollLeft = Math.min(maxScroll, right - filter.clientWidth);
+      }
+    },
+    [],
+  );
+
   const placeStack = useCallback(() => {
     const button = buttonRefs.current[activeCatRef.current];
     const ind = indRef.current;
-    const filter = filterRef.current;
     const track = trackRef.current;
-    if (!button || !ind || !filter || !button.offsetWidth) return;
+    if (!button || !ind || !button.offsetWidth) return;
 
     ind.style.setProperty("--x", `${button.offsetLeft + 10}px`);
     ind.style.setProperty("--s", String((button.offsetWidth - 20) / 100));
@@ -124,15 +142,8 @@ export default function StackFilter() {
       track.setAttribute("data-ind-placed", "");
     }
 
-    const pad = 20;
-    const left = button.offsetLeft - pad;
-    const right = button.offsetLeft + button.offsetWidth + pad;
-    if (left < filter.scrollLeft) {
-      filter.scrollLeft = left;
-    } else if (right > filter.scrollLeft + filter.clientWidth) {
-      filter.scrollLeft = right - filter.clientWidth;
-    }
-  }, []);
+    scrollButtonIntoView(button);
+  }, [scrollButtonIntoView]);
 
   useLayoutEffect(() => {
     const filter = filterRef.current;
@@ -290,7 +301,13 @@ export default function StackFilter() {
       placeStack();
     };
 
+    const onPointerEnd = () => {
+      pointerDownRef.current = false;
+    };
+
     window.addEventListener("resize", onResize);
+    window.addEventListener("pointerup", onPointerEnd, { passive: true });
+    window.addEventListener("pointercancel", onPointerEnd, { passive: true });
     reducedMq.addEventListener("change", onReducedChange);
 
     if (document.fonts) {
@@ -304,6 +321,8 @@ export default function StackFilter() {
       clearEnter();
       unsize();
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
       reducedMq.removeEventListener("change", onReducedChange);
     };
   }, [clearEnter, placeStack, unsize]);
@@ -337,7 +356,22 @@ export default function StackFilter() {
 
   return (
     <>
-      <div className="stack-filter" ref={filterRef}>
+      <div
+        className="stack-filter"
+        ref={filterRef}
+        onPointerDown={() => {
+          pointerDownRef.current = true;
+        }}
+        onPointerUp={() => {
+          pointerDownRef.current = false;
+        }}
+        onPointerCancel={() => {
+          pointerDownRef.current = false;
+        }}
+        onKeyDown={() => {
+          pointerDownRef.current = false;
+        }}
+      >
         <div
           className="stack-track"
           role="group"
@@ -355,7 +389,15 @@ export default function StackFilter() {
               data-cat={group.id}
               aria-pressed={activeCat === group.id ? "true" : "false"}
               aria-controls={`sg-${group.id}`}
-              onClick={() => handleSelect(group.id)}
+              onFocus={(event) => {
+                if (!pointerDownRef.current) {
+                  scrollButtonIntoView(event.currentTarget);
+                }
+              }}
+              onClick={() => {
+                pointerDownRef.current = false;
+                handleSelect(group.id);
+              }}
             >
               {group.label}
             </button>

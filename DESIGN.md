@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: draft for Nik's approval. Written by opus (designer) on 2026-12-20. Nothing here is built yet.
+Status: draft for Nik's approval. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF) and with what the mockup showed. A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -16,7 +16,7 @@ Status: draft for Nik's approval. Written by opus (designer) on 2026-12-20. Noth
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Assumptions (non-interactive session, no discovery round): the spec's section 2 is settled; tagline, links, CV PDF and intro wording are Nik's open items and appear as `[Nik to fill]`.
+Settled by Nik (2026-12-20): the tagline, the theme toggle (defaults to the system setting, remembers the choice), the GitHub and LinkedIn URLs, and the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed). No phone number appears anywhere on the site. Still open: the intro wording and the Trading Command Center one-liner.
 
 ---
 
@@ -37,7 +37,7 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Slot | Content | Length rule |
 |---|---|---|
 | Hero | `Hey, I'm Nik.` | Fixed. The period is the lead accent color. |
-| Tagline | `[Nik to fill: tagline]` | Max 60 characters. Layout tested with a 60-char placeholder: `Developer moving into forward deployed engineering roles.` (test string only, not copy). |
+| Tagline | `Jack of all trades, master of a few.` (Nik, 2026-12-20; may change later) | Max 60 characters; the layout was also tested at 60. |
 | Intro (today's copy, Nik to confirm) | `Full-stack developer with 4+ years in B2B software and 3 years working with e-commerce brands. I build integrations and AI workflows, based in Toronto.` | Max 3 sentences, max 40ch per line on Home. |
 | Currently building | `Currently building: Quiet Layer, a K-beauty store with an AI support agent` | One line at 1440, wraps at 390. Links to `/work`. |
 | Work line | `In progress: Quiet Layer, a K-beauty store with an AI support agent, and Trading Command Center [Nik to fill: one-line description].` | No results, no numbers. |
@@ -45,7 +45,10 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Longest CV org line | `Accenture, Business Integration Architecture Analyst` | Wraps at 390, no truncation. |
 | CV client naming | "a provincial workers' compensation board" | Never name the client (FACTS.md). |
 | Email | `[email removed]` | |
-| Links | GitHub `[Nik to fill]`, LinkedIn `[Nik to fill]` | Text links, no icons. |
+| Links | GitHub `https://github.com/mvlhotra`, LinkedIn `https://linkedin.com/in/mvlhotra` | Text links labelled `GitHub` and `LinkedIn`, no icons. |
+| CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
+| Phone | None, anywhere. | |
+| CV body | The PDF text, verbatim, with the CV page's own sentence-case skill labels. | Never name the provincial client (the PDF already doesn't). |
 
 ---
 
@@ -72,11 +75,11 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 
 | Token | Hex | Job |
 |---|---|---|
-| `--bg` | `#FAF8F4` | Page background (warm off-white, not pure white, to keep the orange fill from vibrating). |
-| `--surface` | `#EFECE5` | Same limited job as dark. |
+| `--bg` | `#F6F7F9` | Page background: a cool near-white that mirrors the dark theme's faint blue tint, and still keeps the orange fill from vibrating against pure white. (Was `#FAF8F4`; impeccable flagged warm cream as the reflex AI surface, and it was.) |
+| `--surface` | `#E9EBEF` | Same limited job as dark. |
 | `--text` | `#111116` | All body text, headings, nav. |
-| `--muted` | `#55535C` | Secondary text only. |
-| `--rule` | `#CFCBC2` | Hairline rules (decorative). |
+| `--muted` | `#53545C` | Secondary text only. |
+| `--rule` | `#C9CCD3` | Hairline rules (decorative). |
 | `--lead` | `#0A04BF` | Lead accent: links, hero period, signature line, current-nav underline, primary button fill. |
 | `--on-lead` | `#FFFFFF` | Text on `--lead` fills. |
 | `--support` | `#FF7200` | Support accent: large solid fills only (Work panel, text selection). |
@@ -87,16 +90,16 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 
 | Pair | Dark | Light | Use allowed |
 |---|---|---|---|
-| `--text` on `--bg` | 17.06 | 17.75 | All text |
-| `--text` on `--surface` | 15.66 | 15.96 | All text |
-| `--muted` on `--bg` | 8.91 | 7.13 | All text (kept well above 4.5 on purpose) |
-| `--muted` on `--surface` | 8.18 | 6.41 | All text |
-| `--lead` on `--bg` | 7.03 | 11.11 | All text, lines, focus ring |
-| `--lead` on `--surface` | 6.45 | 9.99 | All text, focus ring |
+| `--text` on `--bg` | 17.06 | 17.56 | All text |
+| `--text` on `--surface` | 15.66 | 15.77 | All text |
+| `--muted` on `--bg` | 8.91 | 7.02 | All text (kept well above 4.5 on purpose) |
+| `--muted` on `--surface` | 8.18 | 6.31 | All text |
+| `--lead` on `--bg` | 7.03 | 10.99 | All text, lines, focus ring |
+| `--lead` on `--surface` | 6.45 | 9.87 | All text, focus ring |
 | `--on-lead` on `--lead` | 7.66 (black on orange) | 11.78 (white on blue) | Button labels |
 | `--on-support` on `--support` | 11.78 (white on blue) | 7.66 (black on orange) | All text in the Work panel |
-| `--support` on `--bg` | 1.64 | 2.58 | **Fills only, never text or lines.** A fill this size has no 3:1 duty: it carries no information by its edge. |
-| `--rule` on `--bg` | 1.71 | 1.53 | **Decorative only.** Never the sole boundary of anything clickable. |
+| `--support` on `--bg` | 1.64 | 2.56 | **Fills only, never text or lines.** A fill this size has no 3:1 duty: it carries no information by its edge. |
+| `--rule` on `--bg` | 1.71 | 1.50 | **Decorative only.** Never the sole boundary of anything clickable. |
 | `--lead` on `--support` | 4.30 | 4.30 | **Banned** (fails body text; not worth the large-text exception). |
 | `--text` on `--lead` | 2.43 (dark text token on orange is light) | 1.60 | **Banned.** Use `--on-lead`. |
 | Button hover fill: `--bg` on `--text` | `#000000` on `#F3F1EC` = 18.60 | `#FFFFFF` on `#111116` = 18.82 | Primary button hover |
@@ -206,7 +209,7 @@ Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript
 | Title | h1 "Contact". | | |
 | Email | `[email removed]` as a link at h2 size, `--lead`, underlined. 32px below title. | 48px | 48px |
 | Line | `Email is the fastest way to reach me.` body, 16px below. | | |
-| Links | GitHub, LinkedIn as text links, one per line, 32px below. `[Nik to fill]` until confirmed. | One row, 32px apart. | same |
+| Links | GitHub, LinkedIn as text links (URLs in section 3), one per line, 32px below. | One row, 32px apart. | same |
 
 ### 404
 | | 390 | 768 | 1440 |
@@ -229,11 +232,19 @@ What they are: single SVG strokes, `fill: none`, `stroke: var(--lead)`, `stroke-
 | Broken line | 404 | The straight segment with a 48-unit gap at 50% width, the right half dropped 12 units lower. | Static. |
 | Hairline rules | Footer top, CV section tops | 1px `--rule`. Not drawings; listed so nothing else gets one. | Static. |
 
-Signature path (viewBox `0 0 1200 120`, width 100%, height auto):
+Construction (revised after the mockup). One scaled viewBox made the loops and the end dot shrink with the screen: at 390 the dot was under 2px. So the SVG has **no viewBox**: user units are pixels, the loops keep a fixed size, and only the straight run stretches.
+
+- SVG: `width: calc(100% - 8px)`, `overflow: visible`, height 120px at 1024 and up, 72px below.
+- Loops: one `<path pathLength="1">` in a `<g>`, scaled `0.6` below 1024 (`vector-effect: non-scaling-stroke` so the stroke width does not shrink with it):
 ```
-M4 72 C 30 20, 96 18, 104 58 C 110 94, 62 102, 58 72 C 54 40, 112 26, 146 50 C 172 68, 156 92, 138 84 C 118 74, 150 44, 196 54 C 236 62, 262 60, 300 60 L 1176 60
+M4 72 C 30 20, 96 18, 104 58 C 110 94, 62 102, 58 72 C 54 40, 112 26, 146 50 C 172 68, 156 92, 138 84 C 118 74, 150 44, 196 54 C 236 62, 262 60, 300 60
 ```
-End dot: `cx=1188 cy=60 r=6`. Unfinished and broken lines reuse `M0 60 L ...` on the same viewBox. The designer re-checks the rendered loops at the verdict; the builder may not redraw them.
+- Straight run: `<line pathLength="1" x1="300" y1="60" x2="100%" y2="60">` at 1024 and up; `x1="180" y1="36"` below (two elements, one shown per breakpoint).
+- End dot: `<circle cx="100%">`, `cy` 60 / 36, `r` 6 at 1024 and up, 5 below.
+- Unfinished line (Work): same no-viewBox approach, 24px tall: `<line x1="3" x2="60%">` and an open `<circle cx="60%" r="6">` nudged `translateX(6px)` so the line meets its edge. 60% of the panel's text column, not the panel.
+- Broken line (404): same approach, gap at 50%.
+
+The designer re-checks the rendered loops at the verdict; the builder may not redraw them.
 
 | Stroke width | Dark | Light |
 |---|---|---|
@@ -249,8 +260,9 @@ Everything is CSS. No motion library, no JavaScript-driven animation, nothing th
 
 | What moves | Duration | Easing | Trigger |
 |---|---|---|---|
-| Signature line draws (`pathLength="1"`, `stroke-dasharray: 1`, `stroke-dashoffset` 1 to 0) | 1400ms, 250ms delay | `cubic-bezier(0.22, 1, 0.36, 1)` | Page load, once. Not on client-side navigation back to Home if it already ran in this session (optional; if not trivial, accept replay). |
-| Signature end dot appears (opacity 0 to 1) | 200ms, starts at 1550ms | `ease-out` | Same as above |
+| Signature loops draw (`pathLength="1"`, `stroke-dasharray: 1`, `stroke-dashoffset` 1 to 0) | 550ms, 250ms delay | `cubic-bezier(0.5, 0, 0.75, 0.6)` (speeds up into the run) | Page load, once. Not on client-side navigation back to Home if it already ran in this session (optional; if not trivial, accept replay). |
+| Signature straight run draws (same technique) | 850ms, starts at 800ms | `cubic-bezier(0.25, 0.7, 0.3, 1)` (settles at the end) | Same as above |
+| Signature end dot appears (opacity 0 to 1) | 200ms, starts at 1650ms | `ease-out` | Same as above |
 | Link underline thickness 1px to 2px | 150ms | `ease-out` | Hover |
 | Button fill change | 150ms | `ease-out` | Hover |
 | Button press (`translateY(1px)`) | 80ms | `ease-out` | Active |
@@ -272,7 +284,7 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 | Footer link | `--text`, small, underline 1px `--text` | underline 2px | ring | color `--lead` | |
 | Primary button | Fill `--lead`, label `--on-lead`, 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF". |
 | Secondary button | Transparent, label `--text`, 1.5px `--text` border, same size as primary | Fill `--text`, label `--bg` | ring | `translateY(1px)` | Home "Contact" only. |
-| Theme toggle | `role="radiogroup"` `aria-label="Theme"`; three text buttons `System` `Light` `Dark` (small size, `--text`), 44px tap height. Selected: `--surface` fill + 2px `--lead` underline, `aria-checked="true"`. | underline 1px | ring | | Stores the choice in `localStorage`; `System` clears it. Lives in the footer. |
+| Theme toggle | `role="radiogroup"` `aria-label="Theme"`; three text buttons `System` `Light` `Dark` (small size, `--text`), 44px tap height. Selected: `--surface` fill + 2px `--lead` underline, `aria-checked="true"`. | underline 1px | ring | | Defaults to `System` (follows `prefers-color-scheme`). Stores Light or Dark in `localStorage` and restores it before first paint; `System` clears it. Arrow keys move between options. Lives in the footer (placement is an open question, section 13). |
 
 Buttons and links never look alike: buttons are filled or outlined blocks; links are underlined text. Nothing that is not clickable is underlined, filled with an accent or outlined.
 
@@ -318,3 +330,17 @@ Specific to this site:
 | Body `font-size: 18px` without a scale | Replace with section 5. |
 
 `npm run detect -- src/` on today's code (2026-12-20): no findings, regex-only scan (10 files); the rendered-page scan was not run for this direction doc.
+
+---
+
+## 13. Open questions for Nik (compare them in the mockup)
+
+Open `docs/mockups/index.html` in a browser. The grey dashed bar at the top is the mockup's own controls, not part of the design. Each choice is in the URL, so a link reproduces a view.
+
+| Question | A (as written above) | B |
+|---|---|---|
+| Second accent (`?accent=`) | `a`: the support color fills the Work panel and the text selection only. | `b`: also fills the Home "Currently building" line as a solid band (full-bleed below 1024, the intro's width at 1440). Why this job: the support color then means "work in progress" everywhere it appears, so the Home band and the Work panel read as the same thing, and Home gets a second color without adding a new element. Text stays `--on-support` (11.78 / 7.66). |
+| Theme toggle placement (`?toggle=`) | `footer` | `header`: after the nav at 1024 and up; still in the footer below 1024. |
+| Motion (`?motion=`) | `signature`: only the signature line moves. | `reveal`: plus a 500ms fade and 12px rise on the Work panel and CV sections as they scroll in. Added by JavaScript only, so nothing hides without it; off under reduced motion. |
+
+Designer's recommendation: B for the accent, footer for the toggle (the header stays to four words; the toggle is a set-once control), and signature-only motion (the CV must scan in one pass).

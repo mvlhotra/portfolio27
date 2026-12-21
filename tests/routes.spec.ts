@@ -31,6 +31,13 @@ test.describe("Not found (404)", () => {
     await expect(
       page.getByRole("navigation", { name: "Main" }).locator("a[aria-current]"),
     ).toHaveCount(0);
+
+    const overflow = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const root = document.documentElement;
+      return root.scrollWidth - root.clientWidth;
+    });
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test.describe("with JavaScript disabled", () => {

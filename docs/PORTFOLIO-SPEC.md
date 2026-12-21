@@ -15,7 +15,7 @@ Ship a bold, minimal, polished personal site that Nik can put on his resume and 
 ## 2. Decisions made (do not reopen without Nik)
 | Topic | Decision |
 |---|---|
-| Greeting | "Hey, I'm Nik." as the hero. The tagline under it is still open (see section 9). |
+| Greeting | "Hey, I'm Nik." as the hero, with the tagline "Jack of all trades, master of a few." for now (Nik may change it later). |
 | Style | Bold and minimal, just polished. Large type, a few thin line drawings, a nominal amount of motion. |
 | Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. |
 | Themes | Dark and light mode. Default to the visitor's system setting (`prefers-color-scheme`). |
@@ -45,12 +45,12 @@ Therefore each theme has a lead accent and a support accent:
 ## 4. Pages
 ### Site shell (every page)
 - Top bar: "Nik Malhotra" (links home) and nav: Home, Work, CV, Contact. Current page marked (`aria-current="page"`).
-- A theme toggle is **proposed** (system / light / dark, remembering the visitor's choice). Nik to confirm (section 9). Whatever is chosen, the first paint must already be in the right theme (no flash of the wrong theme).
-- Footer: email and links (GitHub, LinkedIn) as Nik confirms them. No social icons grid, no newsletter.
+- A theme toggle (decided): defaults to the system setting; the visitor can switch light/dark and the choice is remembered. The first paint must already be in the right theme (no flash of the wrong theme).
+- Footer: email (`[email removed]`), GitHub (`https://github.com/mvlhotra`) and LinkedIn (`https://linkedin.com/in/mvlhotra`). Text links, no social icon grid, no newsletter.
 - Fully usable by keyboard with visible focus; works at 390, 768 and 1440 wide with no horizontal scroll.
 
 ### Home `/`
-- Hero: "Hey, I'm Nik." very large, plus the tagline once Nik picks it (placeholder `[Nik to fill: tagline]` until then).
+- Hero: "Hey, I'm Nik." very large, with the tagline "Jack of all trades, master of a few." under it.
 - A short intro (2 or 3 sentences, from verified facts only: see section 6), a "currently building" line, and clear paths to CV and Contact.
 - One signature line drawing or motion moment (designer's call), not more.
 
@@ -60,11 +60,11 @@ Therefore each theme has a lead accent and a support accent:
 
 ### CV `/cv`
 - A scannable web CV, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills).
-- A "Download PDF" link to the PDF Nik supplies (served from `public/`).
+- A "Download PDF" link to Nik's resume PDF (served from `public/`). The PDF Nik supplied includes his phone number; a public copy must not include it unless Nik says so (section 9).
 - Nik reads the CV page before it merges.
 
 ### Contact `/contact`
-- Email (`[email removed]`, already public on the site) and the links Nik confirms. No contact form in v1.
+- Email (`[email removed]`, already public on the site), GitHub and LinkedIn (URLs in the site shell). No phone number. No contact form in v1.
 
 ### 404
 - A designed not-found page, rendered in the server HTML (not blank until JavaScript), with status 404 for unknown routes. The fix path is known from the earlier review: `src/proxy.ts` or a config change (see `reports/001-neon.md`, follow-up section).
@@ -91,11 +91,9 @@ Therefore each theme has a lead accent and a support accent:
 Project case studies, the clay avatar, a blog or writing section, a contact form, analytics, a custom domain, i18n.
 
 ## 9. Open items for Nik
-1. Tagline under "Hey, I'm Nik." (we can draft options together).
-2. Theme toggle: system default only, or system default plus a visible toggle that remembers the choice? (Proposed: with toggle.)
-3. The CV PDF.
-4. Which links to show: GitHub (`mvlhotra`?), LinkedIn URL, anything else.
-5. The short intro and "currently building" line wording (drafted from FACTS.md for Nik to edit).
+1. The public CV PDF: the supplied resume includes a phone number. Publish it as is, or publish a copy without the phone number? (Proposed: without.)
+2. The short intro and "currently building" line wording (drafted from FACTS.md for Nik to edit).
+3. Later: a sharper tagline, and the clay avatar.
 
 ## 10. Proposed build order (after Nik approves this spec and DESIGN.md)
 1. **Theme and tokens + site shell** (both themes, toggle if approved, nav, footer, font): builder neon, code review astra, visual verdict opus.

@@ -4,34 +4,47 @@ import { fields, parseContact, singleLine, type Contact, type Errors } from "@/l
 // Enough for the maximum fields even with percent-encoded UTF-8.
 const maxBytes = 64 * 1024;
 
-async function readBody(request: Request, native: boolean) {
-  if (Number(request.headers.get("content-length")) > maxBytes) return null;
+type BodyResult =
+  | { ok: true; data: Record<string, unknown> }
+  | { ok: false; status: 400 | 413 };
+
+async function readBody(request: Request, native: boolean): Promise<BodyResult> {
+  if (Number(request.headers.get("content-length")) > maxBytes) {
+    await request.body?.cancel().catch(() => {});
+    return { ok: false, status: 413 };
+  }
   const reader = request.body?.getReader();
-  if (!reader) return null;
+  if (!reader) return { ok: false, status: 400 };
 
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0;
   let body = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > maxBytes) {
-      await reader.cancel();
-      return null;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      body += decoder.decode(value, { stream: true });
     }
-    body += decoder.decode(value, { stream: true });
+    body += decoder.decode();
+    if (native) {
+      const values = Object.fromEntries(new URLSearchParams(body));
+      // Native forms serialize textarea line breaks as CRLF.
+      if (values.message) values.message = values.message.replace(/\r\n/g, "\n");
+      return { ok: true, data: values };
+    }
+    const input: unknown = JSON.parse(body);
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return { ok: false, status: 400 };
+    }
+    return { ok: true, data: input as Record<string, unknown> };
+  } catch {
+    return { ok: false, status: 400 };
   }
-  body += decoder.decode();
-  if (native) {
-    const values = Object.fromEntries(new URLSearchParams(body));
-    // Native forms serialize textarea line breaks as CRLF.
-    if (values.message) values.message = values.message.replace(/\r\n/g, "\n");
-    return values;
-  }
-  const input: unknown = JSON.parse(body);
-  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-  return input as Record<string, unknown>;
 }
 
 async function send({ name, email, message }: Contact) {
@@ -51,14 +64,19 @@ async function send({ name, email, message }: Contact) {
       body: JSON.stringify({
         from,
         to: [to],
-        reply_to: email,
-        subject: `Contact: ${name}`,
+        reply_to: singleLine(email),
+        subject: `Contact: ${singleLine(name)}`,
         text: `${name} <${email}>\n\n${message}`,
       }),
       redirect: "error",
       signal,
     });
-    if (response.ok && (await response.json())?.id) return true;
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      console.error("contact_provider_rejected");
+      return false;
+    }
+    if ((await response.json())?.id) return true;
     console.error("contact_provider_rejected");
   } catch {
     console.error(signal.aborted ? "contact_timeout" : "contact_provider_error");
@@ -85,8 +103,9 @@ export async function POST(request: Request) {
   }
 
   if (!native && type !== "application/json") return respond(415);
-  const input = await readBody(request, native).catch(() => null);
-  if (!input) return respond(400, {});
+  const parsed = await readBody(request, native);
+  if (!parsed.ok) return parsed.status === 413 ? respond(413) : respond(400, {});
+  const input = parsed.data;
   if (input.website) return respond(200);
   const { data, errors } = parseContact(input);
   if (Object.keys(errors).length) return respond(400, errors);

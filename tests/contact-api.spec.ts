@@ -17,6 +17,7 @@ let provider: typeof fetch;
 
 test.beforeEach(() => {
   connection++;
+  resetRateLimit();
   Object.assign(process.env, config);
   calls.length = logs.length = 0;
   provider = async () => Response.json({ id: "accepted" });
@@ -29,6 +30,7 @@ test.beforeEach(() => {
 
 test.afterEach(() => {
   mock.restoreAll();
+  resetRateLimit();
   for (const key of Object.keys(config)) {
     if (original[key] === undefined) delete process.env[key];
     else process.env[key] = original[key];
@@ -50,6 +52,8 @@ async function post(body: unknown, status: number, response: unknown, ip = conne
 }
 
 test("sends once to Resend, strips header line breaks and preserves plain text", async () => {
+  process.env.CONTACT_FROM_EMAIL = "from\r\n@example.test";
+  process.env.CONTACT_TO_EMAIL = "inbox\n@example.test";
   let endpoint;
   provider = async (url) => {
     endpoint = url;
@@ -57,7 +61,7 @@ test("sends once to Resend, strips header line breaks and preserves plain text",
   };
   await post({
     name: " Te\r\nst ",
-    email: " visi\ntor@example.test ",
+    email: " visitor@example.test ",
     message: "  Line 1\nLine 2  ",
   }, 200, { ok: true });
   expect(endpoint).toBe("https://api.resend.com/emails");
@@ -79,7 +83,16 @@ test("reports field codes, rejects non-strings and accepts the trimmed limits", 
   await post({ name: " ", email: "", message: "\t" }, 400, {
     errors: { name: "required", email: "required", message: "required" },
   });
-  for (const email of ["bad", "a@b", "a@b.c", "a,b@example.test", "a@example.test\r\nBcc:other@example.test"]) {
+  for (const email of [
+    "bad",
+    "a@b",
+    "a@b.c",
+    "a,b@example.test",
+    " visi\ntor@example.test ",
+    "a@example.test\r\n.evil.test",
+    "visitor@example.test\r\n",
+    "a@example.test\r\nBcc:other@example.test",
+  ]) {
     await post({ ...visitor, email }, 400, { errors: { email: "invalid" } });
   }
   const max = { name: "a".repeat(100), email: "a".repeat(241) + "@example.test", message: "a".repeat(5000) };
@@ -92,8 +105,41 @@ test("reports field codes, rejects non-strings and accepts the trimmed limits", 
   expect(calls).toHaveLength(1);
 });
 
-test("limits actual body bytes without trusting Content-Length and handles malformed JSON", async () => {
-  await post({ ...visitor, extra: "界".repeat(24_000) }, 400, { errors: {} });
+test("rejects unsupported Content-Type with 415", async () => {
+  for (const headers of [
+    {},
+    { "content-type": "text/plain" },
+    { "content-type": "multipart/form-data; boundary=x" },
+  ] as Record<string, string>[]) {
+    const result = await POST(new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(visitor),
+    }));
+    expect(result.status).toBe(415);
+    expect(await result.json()).toEqual({ ok: false });
+  }
+  expect(calls).toHaveLength(0);
+});
+
+test("limits actual body bytes with 413 without trusting Content-Length and handles malformed JSON", async () => {
+  await post({ ...visitor, extra: "界".repeat(24_000) }, 413, { ok: false });
+  const oversized = new TextEncoder().encode(JSON.stringify({ ...visitor, extra: "a".repeat(70_000) }));
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(oversized.subarray(0, 32_768));
+      controller.enqueue(oversized.subarray(32_768));
+      controller.close();
+    },
+  });
+  const spoofed = await POST(new Request("http://localhost/api/contact", {
+    method: "POST",
+    headers: { "content-type": "application/json", "content-length": "10" },
+    body: stream,
+    duplex: "half",
+  } as RequestInit));
+  expect(spoofed.status).toBe(413);
+  expect(await spoofed.json()).toEqual({ ok: false });
   await post("{", 400, { errors: {} });
   await post(null, 400, { errors: {} });
   expect(calls).toHaveLength(0);
@@ -110,8 +156,17 @@ test("missing configuration, provider errors and unreadable replies fail private
   await post(visitor, 502, { ok: false });
   expect(calls).toHaveLength(0);
   Object.assign(process.env, config);
-  provider = async () => Response.json({ message: "provider detail" }, { status: 403 });
+  let cancelled = false;
+  provider = async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({ message: "provider detail" })));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  }), { status: 403 });
   await post(visitor, 502, { ok: false });
+  expect(cancelled).toBe(true);
   provider = async () => { throw new Error("provider detail"); };
   await post(visitor, 502, { ok: false });
   provider = async () => new Response("provider detail");
@@ -213,11 +268,64 @@ test("evicts oldest bucket when rate-limit map is full instead of failing closed
     body: JSON.stringify(visitor),
   }));
   expect(blocked.status).toBe(429);
-  resetRateLimit();
 });
 
-test("production route rejects GET and accepts JSON without exposing settings", async ({ request }) => {
+test("production route rejects GET and never exposes settings or PRIVACY_EMAIL on 400, 415 or 502", async ({ request }) => {
+  const forbidden = [
+    ...Object.keys(config),
+    ...Object.values(config),
+    process.env.RESEND_API_KEY,
+    process.env.CONTACT_FROM_EMAIL,
+    process.env.CONTACT_TO_EMAIL,
+    process.env.PRIVACY_EMAIL,
+    "mailto:",
+  ].filter((value): value is string => Boolean(value));
+
+  function assertPrivate(text: string) {
+    const lower = text.toLowerCase();
+    for (const secret of forbidden) {
+      expect(lower.includes(secret.toLowerCase())).toBe(false);
+    }
+  }
+
   expect((await request.get("/api/contact")).status()).toBe(405);
+
+  const badType = await request.post("/api/contact", {
+    headers: { "content-type": "text/plain" },
+    data: "hello",
+  });
+  expect(badType.status()).toBe(415);
+  const badTypeText = await badType.text();
+  assertPrivate(badTypeText);
+  expect(JSON.parse(badTypeText)).toEqual({ ok: false });
+
+  const invalid = await request.post("/api/contact", {
+    data: { name: "", email: "bad", message: "" },
+  });
+  expect(invalid.status()).toBe(400);
+  const invalidText = await invalid.text();
+  assertPrivate(invalidText);
+  expect(JSON.parse(invalidText)).toEqual({
+    errors: { name: "required", email: "invalid", message: "required" },
+  });
+
+  const tooLarge = await request.post("/api/contact", {
+    data: { ...visitor, extra: "a".repeat(70_000) },
+  });
+  expect(tooLarge.status()).toBe(413);
+  const tooLargeText = await tooLarge.text();
+  assertPrivate(tooLargeText);
+  expect(JSON.parse(tooLargeText)).toEqual({ ok: false });
+
+  const unconfigured = await request.post("/api/contact", {
+    headers: { "x-real-ip": `198.51.100.${Math.floor(Math.random() * 200) + 1}` },
+    data: visitor,
+  });
+  expect(unconfigured.status()).toBe(502);
+  const unconfiguredText = await unconfigured.text();
+  assertPrivate(unconfiguredText);
+  expect(JSON.parse(unconfiguredText)).toEqual({ ok: false });
+
   const response = await request.post("/api/contact", { data: { website: "filled" } });
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({ ok: true });

@@ -29,8 +29,11 @@ export function parseContact(input: Record<string, unknown>) {
       errors[field] = raw == null ? "required" : "invalid";
       continue;
     }
-    data[field] = field === "message" ? raw.trim() : singleLine(raw);
-    const error = validate(field, data[field]);
+    data[field] = field === "name" ? singleLine(raw) : raw.trim();
+    const error =
+      field === "email" && data[field] && /[\r\n]/.test(raw)
+        ? "invalid"
+        : validate(field, data[field]);
     if (error) errors[field] = error;
   }
   return { data, errors };

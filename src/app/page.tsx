@@ -18,11 +18,12 @@ export default function Home() {
       <div className="rv">
         <p className="lead-text intro">
           I&apos;ve spent 7+ years building B2B SaaS products, leading product
-          engineering teams, and running my own AI-powered content marketing
-          business for <span className="nw">e-commerce</span> brands. I do my best
-          work where technology, problem-solving and people meet: understanding
-          what a client needs, building the solution, and explaining it clearly to
-          technical and business audiences.
+          engineering teams, and running my own{" "}
+          <span className="nw">AI-powered</span> content marketing business for{" "}
+          <span className="nw">e-commerce</span> brands. I do my best work where
+          technology, <span className="nw">problem-solving</span> and people
+          meet: understanding what a client needs, building the solution, and
+          explaining it clearly to technical and business audiences.
         </p>
         <div className="actions">
           <Link className="btn btn-primary" href="/cv">

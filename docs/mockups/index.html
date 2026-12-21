@@ -234,11 +234,10 @@ main { padding-bottom: var(--section); }
 }
 
 
-/* Stack (DESIGN.md 7 Work, 10 Stack item). One block that reveals; a hairline opens each group, like the CV. */
-.stack { margin-top: 64px; }
+/* Stack (DESIGN.md 7 CV, 9, 10). Without JS: every group, a hairline and heading each.
+   With JS (.filtering): a strip of category buttons, one group shown at a time. */
 .stack-group { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
-.stack > .h2 + .stack-group { margin-top: 24px; }
-.stack-note { margin-top: 4px; color: var(--muted); }
+.stack-groups > .stack-group:first-child { margin-top: 0; }
 .stack-list {
   list-style: none; padding: 0; margin: 12px 0 0;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px;
@@ -254,16 +253,56 @@ main { padding-bottom: var(--section); }
 .logo-mask { background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .logo-capcut { --m: url("data:image/png;base64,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"); }
 @media (min-width: 640px) {
-  .stack { margin-top: 80px; }
   .stack-group { padding-top: 24px; }
   .stack-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
 }
 @media (min-width: 1024px) {
-  .stack { margin-top: 96px; }
   .stack-group { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; margin-top: 48px; padding-top: 32px; }
-  .stack > .h2 + .stack-group { margin-top: 32px; }
-  .stack-side { grid-column: 1 / span 3; }
+  .stack-gh { grid-column: 1 / span 3; }
   .stack-list { grid-column: 4 / span 9; margin-top: -10px; column-gap: 32px; }
+}
+
+/* Filter strip. Below 1024 it is full-bleed and scrolls sideways inside itself, never the page;
+   a label cut off at the screen edge is the cue that there is more. */
+.stack-filter {
+  margin: 0 calc(-1 * var(--gutter)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.stack-filter::-webkit-scrollbar { display: none; }
+.stack-track { position: relative; display: flex; width: max-content; min-width: 100%; padding: 0 var(--gutter); }
+.stack-track::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+.stack-btn {
+  font: inherit; font-size: 16px; font-weight: 600; line-height: 1; white-space: nowrap;
+  color: var(--text); background: transparent; border: 0; border-radius: 0;
+  min-height: 48px; padding: 0 10px; cursor: pointer; position: relative;
+}
+.stack-btn:first-child { margin-left: -10px; }
+.stack-btn:focus-visible { outline-offset: -2px; }
+.stack-btn::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; }
+.stack-btn[aria-pressed="false"]:hover::after { background: var(--text); }
+.stack-btn:active { transform: translateY(1px); }
+/* The one sliding underline: lead color, under the pressed button's label. Positioned by JS. */
+.stack-ind {
+  position: absolute; left: 0; bottom: 0; z-index: 1; width: 100px; height: 2px; background: var(--lead);
+  transform-origin: 0 0; transform: translateX(var(--x, 0)) scaleX(var(--s, 0));
+}
+.stack-ind.ready { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.filtering .stack-group[hidden] { display: none; }
+.filtering .stack-gh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.filtering .stack-group { border-top: 0; padding-top: 0; margin-top: 0; display: block; }
+.filtering .stack-groups { margin-top: 20px; }
+.filtering .stack-list { margin-top: 0; min-height: 240px; align-content: start; }
+/* Switching: the new group's items rise 8px and fade in, 30ms apart (9 items: done in 460ms). */
+@keyframes stack-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.stack-group.enter li { animation: stack-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
+@media (min-width: 640px) {
+  .filtering .stack-groups { margin-top: 24px; }
+  .filtering .stack-list { min-height: 144px; }
+}
+@media (min-width: 1024px) {
+  .stack-filter { margin: 0; overflow: visible; }
+  .stack-track { padding: 0; }
+  .filtering .stack-groups { margin-top: 32px; }
+  .filtering .stack-list { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
 }
 
 /* CV */
@@ -465,86 +504,6 @@ main { padding-bottom: var(--section); }
           </div>
         </div>
       </div>
-
-      <section class="stack rv" aria-labelledby="stack-title">
-        <h2 class="h2" id="stack-title">Stack</h2>
-        <section class="stack-group" aria-labelledby="g-ai-and-automation">
-          <div class="stack-side"><h3 class="h3" id="g-ai-and-automation">AI and automation</h3></div>
-          <ul class="stack-list">
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-claude"/></svg><span class="nm">Claude</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-claudecode"/></svg><span class="nm">Claude Code</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-codex"/></svg><span class="nm">Codex</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-openai"/></svg><span class="nm">ChatGPT/<wbr>OpenAI</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-googlegemini"/></svg><span class="nm">Gemini</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-antigravity"/></svg><span class="nm">Antigravity CLI</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-cursor"/></svg><span class="nm">Cursor</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-modelcontextprotocol"/></svg><span class="nm">MCP</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-n8n"/></svg><span class="nm">n8n</span></li>
-          </ul>
-        </section>
-        <section class="stack-group" aria-labelledby="g-data-and-apis">
-          <div class="stack-side"><h3 class="h3" id="g-data-and-apis">Data and APIs</h3></div>
-          <ul class="stack-list">
-            <li><span class="logo fallback" aria-hidden="true">R</span><span class="nm">REST APIs</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-graphql"/></svg><span class="nm">GraphQL</span></li>
-            <li><span class="logo fallback" aria-hidden="true">W</span><span class="nm">Webhooks</span></li>
-            <li><span class="logo fallback" aria-hidden="true">A</span><span class="nm">API authentication</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-json"/></svg><span class="nm">JSON</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-postgresql"/></svg><span class="nm">PostgreSQL</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-postman"/></svg><span class="nm">Postman</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-curl"/></svg><span class="nm">cURL</span></li>
-          </ul>
-        </section>
-        <section class="stack-group" aria-labelledby="g-languages">
-          <div class="stack-side"><h3 class="h3" id="g-languages">Languages</h3></div>
-          <ul class="stack-list">
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-javascript"/></svg><span class="nm">JavaScript</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-python"/></svg><span class="nm">Python</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-ruby"/></svg><span class="nm">Ruby</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-html5"/></svg><span class="nm">HTML</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-css"/></svg><span class="nm">CSS</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-sass"/></svg><span class="nm">Sass</span></li>
-          </ul>
-        </section>
-        <section class="stack-group" aria-labelledby="g-frameworks">
-          <div class="stack-side"><h3 class="h3" id="g-frameworks">Frameworks</h3></div>
-          <ul class="stack-list">
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-rubyonrails"/></svg><span class="nm">Ruby on Rails</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-react"/></svg><span class="nm">React</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-react"/></svg><span class="nm">React Native</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-nodedotjs"/></svg><span class="nm">Node.js</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-express"/></svg><span class="nm">Express.js</span></li>
-          </ul>
-        </section>
-        <section class="stack-group" aria-labelledby="g-deployment-and-tools">
-          <div class="stack-side"><h3 class="h3" id="g-deployment-and-tools">Deployment and tools</h3></div>
-          <ul class="stack-list">
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span class="nm">GitHub</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-semaphoreci"/></svg><span class="nm">SemaphoreCI</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-docker"/></svg><span class="nm">Docker</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-vercel"/></svg><span class="nm">Vercel</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-netlify"/></svg><span class="nm">Netlify</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-sentry"/></svg><span class="nm">Sentry</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-jira"/></svg><span class="nm">Jira</span></li>
-          </ul>
-        </section>
-        <section class="stack-group" aria-labelledby="g-content-creation">
-          <div class="stack-side"><h3 class="h3" id="g-content-creation">Content creation</h3></div>
-          <ul class="stack-list">
-            <li><span class="logo logo-mask logo-capcut" aria-hidden="true"></span><span class="nm">CapCut</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-veo"/></svg><span class="nm">Google Veo</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-elevenlabs"/></svg><span class="nm">ElevenLabs</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-hermes"/></svg><span class="nm">Hermes</span></li>
-          </ul>
-        </section>
-        <section class="stack-group learning" aria-labelledby="g-currently-learning">
-          <div class="stack-side"><h3 class="h3" id="g-currently-learning">Currently learning</h3><p class="small stack-note">Learning now. Not on my CV yet.</p></div>
-          <ul class="stack-list">
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-typescript"/></svg><span class="nm">TypeScript</span></li>
-            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-nextdotjs"/></svg><span class="nm">Next.js</span></li>
-          </ul>
-        </section>
-      </section>
     </div>
   </section>
 
@@ -630,11 +589,103 @@ main { padding-bottom: var(--section); }
         <h2 class="h2" id="skl">Skills</h2>
         <div class="skills-wrap"><div class="skills">
           <p><b>Client-facing:</b> product demos, technical presentations, requirements gathering, stakeholder reporting, training</p>
-          <p><b>Languages and frameworks:</b> JavaScript, Python, Ruby on Rails, React, GraphQL, Node.js, Express.js, Sass, HTML and CSS</p>
-          <p><b>APIs and data:</b> REST APIs, webhooks, API authentication, JSON, PostgreSQL and SQL, Postman</p>
-          <p><b>AI and automation:</b> MCP, agentic workflows, parallel AI agents, Claude Code, Claude, Cursor, OpenAI, Gemini, n8n, Hermes</p>
-          <p class="small skills-more">Every tool, with logos: <a class="link" href="#work">the stack on Work</a>.</p>
+          <p><b>Working with AI:</b> agentic workflows, parallel AI agents</p>
         </div></div>
+      </section>
+
+      <section class="cv-section stack rv" id="stack" aria-labelledby="stack-title">
+        <h2 class="h2" id="stack-title">Stack</h2>
+        <!-- Shown by JS only: without JS every group is listed with its heading. -->
+        <div class="stack-filter" hidden>
+          <div class="stack-track" role="group" aria-label="Stack category">
+            <button class="stack-btn" type="button" data-cat="ai-and-automation" aria-pressed="false" aria-controls="sg-ai-and-automation">AI and automation</button>
+            <button class="stack-btn" type="button" data-cat="data-and-apis" aria-pressed="false" aria-controls="sg-data-and-apis">Data and APIs</button>
+            <button class="stack-btn" type="button" data-cat="languages" aria-pressed="false" aria-controls="sg-languages">Languages</button>
+            <button class="stack-btn" type="button" data-cat="frameworks" aria-pressed="false" aria-controls="sg-frameworks">Frameworks</button>
+            <button class="stack-btn" type="button" data-cat="deployment-and-tools" aria-pressed="false" aria-controls="sg-deployment-and-tools">Deployment and tools</button>
+            <button class="stack-btn" type="button" data-cat="content-creation" aria-pressed="false" aria-controls="sg-content-creation">Content creation</button>
+            <button class="stack-btn" type="button" data-cat="currently-learning" aria-pressed="false" aria-controls="sg-currently-learning">Currently learning</button>
+            <span class="stack-ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="stack-groups">
+        <section class="stack-group" id="sg-ai-and-automation" aria-labelledby="g-ai-and-automation">
+          <h3 class="h3 stack-gh" id="g-ai-and-automation">AI and automation</h3>
+          <ul class="stack-list">
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-claude"/></svg><span class="nm">Claude</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-claudecode"/></svg><span class="nm">Claude Code</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-codex"/></svg><span class="nm">Codex</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-openai"/></svg><span class="nm">ChatGPT/<wbr>OpenAI</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-googlegemini"/></svg><span class="nm">Gemini</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-antigravity"/></svg><span class="nm">Antigravity CLI</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-cursor"/></svg><span class="nm">Cursor</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-modelcontextprotocol"/></svg><span class="nm">MCP</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-n8n"/></svg><span class="nm">n8n</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-data-and-apis" aria-labelledby="g-data-and-apis">
+          <h3 class="h3 stack-gh" id="g-data-and-apis">Data and APIs</h3>
+          <ul class="stack-list">
+            <li><span class="logo fallback" aria-hidden="true">R</span><span class="nm">REST APIs</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-graphql"/></svg><span class="nm">GraphQL</span></li>
+            <li><span class="logo fallback" aria-hidden="true">W</span><span class="nm">Webhooks</span></li>
+            <li><span class="logo fallback" aria-hidden="true">A</span><span class="nm">API authentication</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-json"/></svg><span class="nm">JSON</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-postgresql"/></svg><span class="nm">PostgreSQL</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-postman"/></svg><span class="nm">Postman</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-curl"/></svg><span class="nm">cURL</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-languages" aria-labelledby="g-languages">
+          <h3 class="h3 stack-gh" id="g-languages">Languages</h3>
+          <ul class="stack-list">
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-javascript"/></svg><span class="nm">JavaScript</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-python"/></svg><span class="nm">Python</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-ruby"/></svg><span class="nm">Ruby</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-html5"/></svg><span class="nm">HTML</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-css"/></svg><span class="nm">CSS</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-sass"/></svg><span class="nm">Sass</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-frameworks" aria-labelledby="g-frameworks">
+          <h3 class="h3 stack-gh" id="g-frameworks">Frameworks</h3>
+          <ul class="stack-list">
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-rubyonrails"/></svg><span class="nm">Ruby on Rails</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-react"/></svg><span class="nm">React</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-react"/></svg><span class="nm">React Native</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-nodedotjs"/></svg><span class="nm">Node.js</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-express"/></svg><span class="nm">Express.js</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-deployment-and-tools" aria-labelledby="g-deployment-and-tools">
+          <h3 class="h3 stack-gh" id="g-deployment-and-tools">Deployment and tools</h3>
+          <ul class="stack-list">
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span class="nm">GitHub</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-semaphoreci"/></svg><span class="nm">SemaphoreCI</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-docker"/></svg><span class="nm">Docker</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-vercel"/></svg><span class="nm">Vercel</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-netlify"/></svg><span class="nm">Netlify</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-sentry"/></svg><span class="nm">Sentry</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-jira"/></svg><span class="nm">Jira</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-content-creation" aria-labelledby="g-content-creation">
+          <h3 class="h3 stack-gh" id="g-content-creation">Content creation</h3>
+          <ul class="stack-list">
+            <li><span class="logo logo-mask logo-capcut" aria-hidden="true"></span><span class="nm">CapCut</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-veo"/></svg><span class="nm">Google Veo</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-elevenlabs"/></svg><span class="nm">ElevenLabs</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-hermes"/></svg><span class="nm">Hermes</span></li>
+          </ul>
+        </section>
+        <section class="stack-group" id="sg-currently-learning" aria-labelledby="g-currently-learning">
+          <h3 class="h3 stack-gh" id="g-currently-learning">Currently learning</h3>
+          <ul class="stack-list">
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-typescript"/></svg><span class="nm">TypeScript</span></li>
+            <li><svg class="logo" aria-hidden="true" focusable="false"><use href="#i-nextdotjs"/></svg><span class="nm">Next.js</span></li>
+          </ul>
+        </section>
+        </div>
       </section>
     </div>
   </section>
@@ -740,6 +791,43 @@ main { padding-bottom: var(--section); }
     });
   }
 
+  /* ----- Stack filter (DESIGN.md 7 CV). Without JS the strip stays hidden and every group shows. ----- */
+  var stack = document.getElementById("stack");
+  var sFilter = stack.querySelector(".stack-filter");
+  var sBtns = [].slice.call(stack.querySelectorAll(".stack-btn"));
+  var sInd = stack.querySelector(".stack-ind");
+  var sGroups = [].slice.call(stack.querySelectorAll(".stack-group"));
+  sGroups.forEach(function (g) { [].forEach.call(g.querySelectorAll("li"), function (li, i) { li.style.setProperty("--i", i); }); });
+  function sActive() { return stack.querySelector('.stack-btn[aria-pressed="true"]'); }
+  function placeStack() {
+    var b = sActive();
+    if (!b || !b.offsetWidth) return; /* CV screen hidden: placed again when shown */
+    sInd.style.setProperty("--x", b.offsetLeft + 10 + "px");
+    sInd.style.setProperty("--s", (b.offsetWidth - 20) / 100);
+    /* Keep the pressed button fully inside the strip (phones). */
+    var pad = 20, l = b.offsetLeft - pad, r = b.offsetLeft + b.offsetWidth + pad;
+    if (l < sFilter.scrollLeft) sFilter.scrollLeft = l;
+    else if (r > sFilter.scrollLeft + sFilter.clientWidth) sFilter.scrollLeft = r - sFilter.clientWidth;
+    if (!sInd.classList.contains("ready")) requestAnimationFrame(function () { sInd.classList.add("ready"); });
+  }
+  function selectStack(cat, animate) {
+    sBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.cat === cat ? "true" : "false"); });
+    sGroups.forEach(function (g) {
+      var on = g.id === "sg-" + cat;
+      g.hidden = !on;
+      g.classList.remove("enter");
+      if (on && animate) { void g.offsetWidth; g.classList.add("enter"); }
+    });
+    placeStack();
+  }
+  sFilter.hidden = false;
+  stack.classList.add("filtering");
+  sBtns.forEach(function (b) { b.addEventListener("click", function () { if (b.getAttribute("aria-pressed") !== "true") selectStack(b.dataset.cat, true); }); });
+  var sStart = new URLSearchParams(location.search).get("stack"); /* mockup only: ?stack=<category> for shots */
+  selectStack(sBtns.some(function (b) { return b.dataset.cat === sStart; }) ? sStart : "languages", false);
+  addEventListener("resize", placeStack);
+  if (document.fonts) document.fonts.ready.then(placeStack);
+
   /* ----- Screens via hash ----- */
   var screens = ["home", "work", "cv", "contact"];
   function show() {
@@ -751,6 +839,7 @@ main { padding-bottom: var(--section); }
     });
     document.title = (id === "home" ? "Nik Malhotra" : id === "cv" ? "CV, Nik Malhotra" : id[0].toUpperCase() + id.slice(1) + ", Nik Malhotra") + " (design mockup)";
     window.scrollTo(0, 0);
+    if (id === "cv") placeStack();
     prime(document.getElementById("s-" + id));
   }
   window.addEventListener("hashchange", show);

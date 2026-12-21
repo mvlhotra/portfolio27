@@ -156,3 +156,109 @@ saved cv-stack-dark-1440-nojs.png (overflow=0px)
 
 ## Open questions / [Nik to fill] items
 - Ready for code review by **astra**, visual verdict on `reports/screens/007/` (including the new 96px Hermes PNG mask in `cv-stack-dark-1440-content-creation.png` and `cv-stack-light-1440-content-creation.png`) by **opus**, and copy sign-off on `/cv` by **Nik** before merging.
+
+## Fix round
+
+Addressed all findings from `astra/review-neon-007:reviews/007-astra.md` while keeping CV copy unchanged and preserving visual parity with `opus/review-neon-007:reviews/007-opus-visual.md`.
+
+### Changes made
+1. **CV-local pre-hydration fallback and pre-paint initial scroll (`src/app/cv/page.tsx`, `src/components/cv/StackFilter.tsx`):**
+   - Added a CV-local inline `<script>` after `<section className="wrap page-top">` (outside `.wrap` so `main .wrap` text nodes are unchanged) that sets `.stack-filter.scrollLeft` for `Languages` before first paint (and updates on `document.fonts.ready` unless the visitor has interacted), removing the delayed-hydration scroll shift at 390px and 320px.
+   - Attached capture-phase `click` and `focusin` listeners on `document` that remain active whenever `.stack-filter` does not have `data-stack-ready`, so if the filter's JS chunk fails to download while `html.js` is set, every group and all 42 items stay reachable by click and keyboard (`Enter`/`Space`), with `aria-pressed`, `data-active`, and the `--lead` underline updating cleanly while keeping the designed `Languages` first paint.
+   - Added a lazy `useState` initializer in `StackFilter` to stay synced if a button was pressed before hydration, and marked `data-stack-ready` plus detached the fallback listeners in `useLayoutEffect` on mount.
+2. **Scoped height animation cleanup, transient `.enter` class, and reduced-motion underline (`src/components/cv/StackFilter.tsx`, `src/app/cv/cv.css`):**
+   - Scoped height transition cleanup to the active height `CSSTransition` returned by `wrap.getAnimations()` (paired with a monotonic token ref) so cancelling an earlier transition during rapid clicks never clears the replacement transition.
+   - Removed persistent `enter` class state and applied `.enter` only on user-triggered switches when reduced motion is off, clearing it via `Promise.allSettled(anims.map(a => a.finished))`, on reduced-motion changes, and on unmount/Activity hide so returning from Work or disabling reduced motion never replays animations.
+   - Under `@media (prefers-reduced-motion: reduce)`, hid `.stack-ind` with `transform: none` and rendered the active underline via `.stack-btn[aria-pressed="true"]::after` (zero transforms).
+3. **Keyboard focus visibility and first-button focus outline room (`src/components/cv/StackFilter.tsx`, `src/app/cv/cv.css`):**
+   - Added `onFocus` horizontal scrolling (`scrollButtonIntoView`, guarded against pointer-down yanking) so Tab and Shift+Tab scroll every focused filter button fully into `.stack-filter` without changing selection.
+   - Adjusted `@media (min-width: 1024px)` strip alignment (`margin: 0 0 0 -10px` on `.stack-filter`, `padding: 0 0 0 10px` on `.stack-track`, `left: 10px` on `.stack-track::after`) so the first button's 2px focus outline at `outline-offset: -2px` is unclipped on desktop while keeping text, underline, and hairline coordinates identical.
+4. **Expanded Playwright regression coverage (`tests/cv.spec.ts`):**
+   - Verified every group's ordered `.nm` list against the spec (including hidden groups) and audited every individual heading, paragraph, button, link, bullet, and stack item label separately for forbidden names, skills, and em dashes.
+   - Added separate blocked-chunk test (aborting the chunk containing `data-ind-placed` while `html.js` is set), rapid-selection intermediate-height and cleanup assertions at 1440 and 390, Tab and Shift+Tab geometry and desktop first-outline checks at 390, 1024, and 1440 before `Enter`/`Space`, actual narrow-strip scrolling to the last button, delayed-hydration zero-shift checks at 390 and 320, live `:active` computed transform and `.enter` non-replay checks, visible item-name assertions for all 42 items under `@nojs`, and real PNG alpha + rendered pixel checks for CapCut, Hermes, and the Codex cutout.
+
+### Checks run and results
+
+#### `npm run check`
+```text
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+> portfolio@0.1.0 lint
+> eslint
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 18ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 94ms
+✓ Finished TypeScript in 986ms
+✓ Collecting page data using 7 workers in 219ms
+✓ Generating static pages using 7 workers (6/6) in 132ms
+  Finalizing page optimization in 10ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /contact
+├ ○ /cv
+└ ○ /work
+
+○  (Static)  prerendered as static content
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 152 tests using 5 workers
+  152 passed (17.6s)
+```
+
+#### Copy check (`docs/mockups/index.html` `#s-cv` vs rendered `/cv` `main .wrap`)
+```text
+COPY CHECK: mockup=106 built=106 diffs=0
+```
+
+#### `git diff --check main...HEAD`
+Exited `0` with no output.
+
+#### `npm run detect -- src/`
+```text
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect src/
+
+17 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+Exit code: `0` (0 findings).
+
+#### Rendered `impeccable detect` scans (`--cdp` against `next start`, both themes, default and non-default categories)
+```text
+[dark] /cv (Languages, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (AI and automation, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (Data and APIs, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (Content creation, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (Currently learning, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[light] /cv (Languages, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (AI and automation, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (Data and APIs, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (Content creation, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (Currently learning, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+```
+
+#### Screenshots (`reports/screens/007/`)
+All six full-page screenshots (`cv-{dark,light}-{390,768,1440}.png`), all 1440px stack category shots, and both no-JS shots remained byte-identical (`unchanged`). Updated 390px stack category shots and added two keyboard-focus shots (`cv-stack-focus-dark-1024-first.png`, `cv-stack-focus-dark-390-frameworks.png`) showing the unclipped first-button focus ring at 1024px and Tab focus scrolling at 390px without changing selection.

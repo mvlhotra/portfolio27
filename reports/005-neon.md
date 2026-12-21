@@ -157,3 +157,153 @@ saved 404-light-1440.png (overflow=0px)
 ## Open questions / [Nik to fill] items
 - Ready for code review by **astra** and visual verdict on `reports/screens/005/` by **opus**.
 - Note for future briefs (006, 007, 008): mark revealable blocks with `className="rv"` (`<Reveal />` is already mounted in `RootLayout`).
+
+
+---
+
+## Fix round
+
+Addressed all findings from `reviews/005-astra.md` (code review) and `reviews/005-opus-visual.md` (visual follow-up on placeholder CSS):
+
+### Changes made
+1. **Privacy test hardened (`tests/privacy.spec.ts`):** Requires `PRIVACY_EMAIL` from the environment and fails immediately when missing or blank (never hard-coded). Recursively reads and scans every emitted client JS file under `.next/static` (all 11 `.js` files: 8 chunks + 3 manifests) in addition to HTML, RSC payloads, DOM, and runtime JS responses for `/`, `/work`, `/cv`, `/contact`, and `/missing`. Fails on unexpected statuses or unreadable payloads (no swallowed read errors; URLs are only marked verified after a successful read). Uses boolean-only assertions (`expect(hasAddress, ...).toBe(false)`) so failures never print the configured address or response body.
+2. **Isolated JavaScript-disabled Playwright projects (`playwright.config.ts`, `tests/routes.spec.ts`, `tests/smoke.spec.ts`):** Removed per-describe `test.use({ javaScriptEnabled: false })` overrides and split `@nojs` tests into four dedicated projects (`desktop-dark-nojs`, `desktop-light-nojs`, `phone-dark-nojs`, `phone-light-nojs`) while the four JS-enabled projects use `grepInvert: /@nojs/`. JS-disabled workers never share a context with JS-enabled workers, including under `CODEX_SANDBOX=seatbelt` (`--single-process` and `reuseContext: true`).
+3. **Immediate focus reveal, `rv-on` teardown, and short-viewport Reveal suite (`src/components/Reveal.tsx`, `src/app/globals.css`, `tests/reveal.spec.ts`, `tests/smoke.spec.ts`):**
+   - `Reveal` now catches `focusin` on any `.rv.below` (including mid-fade `.rv.below.in`), strips `.below` immediately, adds `.in`, and unobserves; CSS also adds `.rv-on .rv.below:focus-within { opacity: 1; transform: none; transition: none; }` so focused controls appear at `opacity: 1` and `transform: none` in 0ms even mid-fade.
+   - `Reveal` clears `rv-on` from `<html>` on teardown and when a route has zero `.rv` targets.
+   - Added `tests/reveal.spec.ts` exercising a short viewport across all 4 projects: exact offscreen boundary (`panelTop + 2` visible vs `panelTop - 2` hidden), scroll reveal, focus reveal from hidden and mid-fade, live `prefers-reduced-motion` toggle, missing `IntersectionObserver` and throwing `observe()`, and client navigation (`/ -> /work -> /cv -> /work`) with `rv-on` teardown verification.
+   - Updated the reduced-motion check in `tests/smoke.spec.ts` to wait for hydration before sampling.
+4. **Removed temporary `.home` and `.page` layout rules (`src/app/globals.css`):** Deleted lines 629 to 717 (`.home`, `.page`, and their heading/paragraph overrides) so `globals.css` contains only shared rules and never collides with briefs 006 to 008. Added a zero-specificity shared fallback (`:where(main > :not(.wrap):not(:has(.wrap)))`) providing the standard `--gutter` / `1312px` container padding for unwrapped placeholder routes so `/` passes `impeccable detect` (`body-text-viewport-edge`) without affecting any page that uses `.wrap`.
+5. **Theme first-frame test and no-JS theme button hiding (`tests/theme.spec.ts`, `src/app/globals.css`, `tests/smoke.spec.ts`, `tests/routes.spec.ts`):**
+   - Updated the pre-hydration test in `tests/theme.spec.ts` to seed `localStorage.theme` before navigation, delay `/_next/static/**/*.js` by 300ms, sample the first paintable frame with a `<body>` and loaded stylesheets via `requestAnimationFrame` while `aria-label` is still `"Switch theme"` (pre-hydration), and verify the hydrated page matches.
+   - Added `html:not(.js) .theme-flip { visibility: hidden; pointer-events: none; }` in `src/app/globals.css` so the button is hidden and removed from tab order without `html.js` while keeping its 44x44 header grid box intact. Asserted both `toBeHidden()` and the preserved 44x44 bounding box in the `@nojs` tests.
+
+### Checks run and real results
+
+#### `PRIVACY_EMAIL=probe-example@invalid.test npm run check` (unfiltered)
+```text
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+> portfolio@0.1.0 lint
+> eslint
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 20ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 161ms
+✓ Finished TypeScript in 879ms
+✓ Collecting page data using 7 workers in 580ms
+✓ Generating static pages using 7 workers (6/6) in 162ms
+  Finalizing page optimization in 18ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /contact
+├ ○ /cv
+└ ○ /work
+
+○  (Static)  prerendered as static content
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 104 tests using 5 workers
+  104 passed (12.4s)
+```
+
+#### `CODEX_SANDBOX=seatbelt PRIVACY_EMAIL=probe-example@invalid.test npm run test:e2e` (single-process Chromium + `reuseContext: true`)
+```text
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 104 tests using 5 workers
+  104 passed (11.9s)
+```
+
+#### Privacy test negative checks
+1. Missing `PRIVACY_EMAIL` (`npx playwright test tests/privacy.spec.ts --project=desktop-dark`, exit 1):
+```text
+    Error: PRIVACY_EMAIL must be set and non-blank to run the privacy check
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+```
+2. Synthetic leak probe (`PRIVACY_EMAIL="Coming soon" npx playwright test tests/privacy.spec.ts --project=desktop-dark`, exit 1, confirming boolean failure never prints the value or body):
+```text
+    Error: HTML / must not contain the configured private address
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+```
+
+#### `npm run detect -- src/`
+```text
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect src/
+
+12 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+Exit code: `0` (0 findings).
+
+#### Rendered `impeccable detect` scans (`--cdp` against `next start`, both themes, every route)
+```text
+[dark] / (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /work (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /contact (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /missing (HTTP 404, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[light] / (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /work (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /contact (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /missing (HTTP 404, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+```
+
+#### Screenshots (`reports/screens/005/`)
+Compared all 18 renders against existing files by SHA-256 and updated only the 6 Home placeholder renders that changed after removing `.home` from `src/app/globals.css` (all 12 `work-*` and `404-*` renders are byte-identical):
+```text
+UPDATED home-dark-390.png (overflow=0px)
+UNCHANGED work-dark-390.png (overflow=0px)
+UNCHANGED 404-dark-390.png (overflow=0px)
+UPDATED home-dark-768.png (overflow=0px)
+UNCHANGED work-dark-768.png (overflow=0px)
+UNCHANGED 404-dark-768.png (overflow=0px)
+UPDATED home-dark-1440.png (overflow=0px)
+UNCHANGED work-dark-1440.png (overflow=0px)
+UNCHANGED 404-dark-1440.png (overflow=0px)
+UPDATED home-light-390.png (overflow=0px)
+UNCHANGED work-light-390.png (overflow=0px)
+UNCHANGED 404-light-390.png (overflow=0px)
+UPDATED home-light-768.png (overflow=0px)
+UNCHANGED work-light-768.png (overflow=0px)
+UNCHANGED 404-light-768.png (overflow=0px)
+UPDATED home-light-1440.png (overflow=0px)
+UNCHANGED work-light-1440.png (overflow=0px)
+UNCHANGED 404-light-1440.png (overflow=0px)
+```
+
+### Open note for CI
+- Because `tests/privacy.spec.ts` now fails when `PRIVACY_EMAIL` is missing or blank, `.github/workflows/checks.yml` (outside brief 005 allowed files) will need `PRIVACY_EMAIL` supplied from a repository secret/env var so GitHub Actions `npm run check` passes.

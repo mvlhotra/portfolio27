@@ -82,6 +82,11 @@
   margin-top: var(--space-6);
 }
 
+.contact-failure:focus,
+.contact-sent:focus {
+  outline: none;
+}
+
 .contact-failure .h3 {
   color: var(--error);
 }

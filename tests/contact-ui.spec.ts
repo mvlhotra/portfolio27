@@ -152,6 +152,43 @@ test.describe("Contact form", () => {
     await expect(page.locator("textarea")).toBeEditable();
     await expect(page.locator("textarea")).toHaveValue(visitor.message);
   });
+
+  test("keyboard submit moves focus without boxing status blocks while controls keep rings", async ({ page }) => {
+    let attempts = 0;
+    await page.route("**/api/contact", (route) => ++attempts === 1
+      ? route.fulfill({ status: 502, json: { ok: false } })
+      : route.fulfill({ json: { ok: true } }));
+    await fill(page);
+    const submit = page.getByRole("button", { name: "Send message" });
+    await submit.focus();
+    await page.keyboard.press("Enter");
+
+    const alert = page.locator("form").getByRole("alert");
+    await expect(alert).toBeFocused();
+    await expect(alert).toHaveCSS("outline-style", "none");
+
+    await page.keyboard.press("Tab");
+    const linkedIn = alert.getByRole("link", { name: "LinkedIn" });
+    await expect(linkedIn).toBeFocused();
+    await expect(linkedIn).toHaveCSS("outline-style", "solid");
+    await expect(linkedIn).toHaveCSS("outline-width", "2px");
+
+    await page.keyboard.press("Tab");
+    await expect(submit).toBeFocused();
+    await expect(submit).toHaveCSS("outline-style", "solid");
+    await expect(submit).toHaveCSS("outline-width", "2px");
+
+    await page.keyboard.press("Enter");
+    const status = page.locator('main [role="status"]');
+    await expect(status).toBeFocused();
+    await expect(status).toHaveCSS("outline-style", "none");
+
+    await page.keyboard.press("Tab");
+    const again = status.getByRole("link", { name: "Send another message" });
+    await expect(again).toBeFocused();
+    await expect(again).toHaveCSS("outline-style", "solid");
+    await expect(again).toHaveCSS("outline-width", "2px");
+  });
 });
 
 test("native form posts without a query and returns a server page @nojs", async ({ page }) => {

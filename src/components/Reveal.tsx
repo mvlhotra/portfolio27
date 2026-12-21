@@ -31,7 +31,10 @@ export default function Reveal() {
     }
 
     const main = document.querySelector("main");
-    if (!main) return;
+    if (!main) {
+      root.classList.remove("rv-on");
+      return;
+    }
 
     const observed = new Set<HTMLElement>();
     let io: IntersectionObserver | null = null;
@@ -42,12 +45,19 @@ export default function Reveal() {
       observed.delete(el);
     };
 
+    const revealImmediately = (el: HTMLElement) => {
+      el.classList.remove("below");
+      el.classList.add("in");
+      if (io) io.unobserve(el);
+      observed.delete(el);
+    };
+
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const hiddenBlock = target.closest(".rv.below:not(.in)");
-      if (hiddenBlock instanceof HTMLElement) {
-        revealElement(hiddenBlock);
+      const block = target.closest(".rv.below");
+      if (block instanceof HTMLElement) {
+        revealImmediately(block);
       }
     };
 
@@ -55,7 +65,7 @@ export default function Reveal() {
       if (!reducedMq.matches) return;
       if (io) io.disconnect();
       root.classList.remove("rv-on");
-      for (const el of observed) {
+      for (const el of main.querySelectorAll<HTMLElement>(".rv.below")) {
         el.classList.remove("below");
         el.classList.add("in");
       }
@@ -68,6 +78,7 @@ export default function Reveal() {
       ).filter((el) => el.getClientRects().length > 0);
 
       if (candidates.length === 0) {
+        root.classList.remove("rv-on");
         return;
       }
 
@@ -88,7 +99,10 @@ export default function Reveal() {
       root.classList.add("rv-on");
 
       for (const el of candidates) {
-        if (el.getBoundingClientRect().top < window.innerHeight) {
+        if (
+          el.getBoundingClientRect().top < window.innerHeight ||
+          el.matches(":focus-within")
+        ) {
           el.classList.add("in");
         } else {
           el.classList.add("below");
@@ -109,6 +123,7 @@ export default function Reveal() {
       if (io) io.disconnect();
       main.removeEventListener("focusin", onFocusIn);
       reducedMq.removeEventListener("change", onReducedMotionChange);
+      root.classList.remove("rv-on");
       for (const el of observed) {
         el.classList.remove("below");
       }

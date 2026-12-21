@@ -17,12 +17,13 @@ Ship a bold, minimal, polished personal site that Nik can put on his resume and 
 |---|---|
 | Greeting | "Hey, I'm Nik." as the hero, with the tagline "Jack of all trades, master of a few." for now (Nik may change it later). |
 | Style | Bold and minimal, just polished. Large type, a few thin line drawings, a nominal amount of motion. |
-| Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. Both accents appear on Home (mockup variant B), but not as a "currently building" banner. |
+| Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. Both accents appear on Home: the second accent fills the one primary button on each page (Nik picked option 1, 2026-12-20); the lead accent is for lines and colored text. No "currently building" banner. |
 | Themes | Dark and light mode. Default to the visitor's system setting (`prefers-color-scheme`). One flip button (sun/moon icon) switches theme; once used, the choice is saved and wins over the system setting. |
 | Font | A free font (no paid license). The designer picks and justifies it. |
 | Motion | The signature line drawing plus a subtle reveal on sections (Nik's pick from the mockup). Fully off under `prefers-reduced-motion`. |
 | Pages | Home, Work, CV, Contact. |
-| Work | "Coming soon, stay tuned." (no list of what is in progress) plus Nik's tech stack as logos, laid out cleanly like simibharaj.me's "my stack" directory. Case studies are added later. |
+| Work | Only "Coming soon, stay tuned." for v1. Case studies are added later. |
+| Stack | Lives on the CV page as a filtered list: one button per category, default "Languages", animated when switching (Nik, 2026-12-20). |
 | CV | A web CV page written fresh (not a copy-paste of the resume) from verified facts only, plus a download of Nik's resume PDF (email kept in the PDF; phone removed). |
 | Hosting | Vercel (Netlify is the fallback). Nik creates the account and owns deploys. A custom domain comes later. |
 | Avatar | A clay-style caricature of Nik is wanted later. Not in v1. |
@@ -55,8 +56,12 @@ Therefore each theme has a lead accent and a support accent:
 - One signature line drawing or motion moment (designer's call), not more.
 
 ### Work `/work`
-- Replaces `/projects`. For v1: "Coming soon, stay tuned." (nothing about what is in progress), then **the stack**.
-- Stack layout, modeled on simibharaj.me's "my stack" section: items grouped by category with a heading per group; each item is a tidy row or tile with the official logo (monochrome or brand color, consistent across all items), the name, and an optional outbound link. Optional one-line note per group in Nik's voice. A search or category filter is allowed only if it stays simple and works without JavaScript showing everything.
+- Replaces `/projects`. For v1: only "Coming soon, stay tuned." Nothing about what is in progress, no stack.
+- `/projects` and `/projects/<slug>` redirect to `/work` for v1 (a temporary redirect is fine). Keep `src/content/projects.ts` for later.
+
+### CV `/cv`
+- A scannable web CV, **rewritten for the web rather than copied from the resume**: same facts, tighter and more readable phrasing, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills; no numbers that are not in those sources).
+- **Stack on the CV page** (moved from Work, Nik 2026-12-20). A filtered list: a row of category buttons (one per group below), default **Languages**; choosing one shows that group's items with a short, pleasant transition (designer's call; fully off under `prefers-reduced-motion`). Buttons are real buttons with a pressed state (`aria-pressed`), keyboard usable. Without JavaScript, every group is shown. Visual reference: simibharaj.me's "my stack" directory: items grouped by category with a heading per group; each item is a tidy row or tile with the official logo (monochrome or brand color, consistent across all items), the name, and an optional outbound link. Optional one-line note per group in Nik's voice. A search or category filter is allowed only if it stays simple and works without JavaScript showing everything.
 - The stack list (Nik's, 2026-12-20), in this order:
   - AI and automation: Claude, Claude Code, Codex, ChatGPT/OpenAI, Gemini, Antigravity CLI, Cursor, MCP, n8n
   - Data and APIs: REST APIs, GraphQL, webhooks, API authentication, JSON, PostgreSQL, Postman, cURL
@@ -64,13 +69,9 @@ Therefore each theme has a lead accent and a support accent:
   - Frameworks: Ruby on Rails, React, React Native, Node.js, Express.js
   - Deployment and tools: GitHub, SemaphoreCI, Docker, Vercel, Netlify, Sentry, Jira
   - Content creation: CapCut, Google Veo, ElevenLabs, Hermes
-  - Currently learning: TypeScript, Next.js (shown as learning, never as skills)
+  - Currently learning: TypeScript, Next.js (its own category; no extra note, Nik 2026-12-20)
 - Every item gets a logo (Nik). Concepts with no official mark (REST APIs, webhooks, API authentication, and any product without a usable official logo) get one consistent designed fallback tile (for example a short text mark, as simibharaj.me does for "SQL"), never an invented logo.
 - Logos: Simple Icons (CC0) or each brand's official mark; never redrawn.
-- `/projects` and `/projects/<slug>` redirect to `/work` for v1 (permanent redirect is not required; a temporary one is fine). Keep `src/content/projects.ts` for later.
-
-### CV `/cv`
-- A scannable web CV, **rewritten for the web rather than copied from the resume**: same facts, tighter and more readable phrasing, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills; no numbers that are not in those sources).
 - A "Download PDF" link to `public/Nik-Malhotra-Resume.pdf`: Nik's resume with the phone number redacted (Nik's call, 2026-12-20).
 - Nik reads the CV page before it merges.
 
@@ -103,7 +104,6 @@ Project case studies, the clay avatar, a blog or writing section, analytics, a c
 
 ## 9. Open items for Nik
 1. Contact form: **Resend** (decided). Nik creates the Resend account and verifies a sending setup; the API key lives only in Vercel's environment settings, never in the repo. Goal: no address visible to scrapers.
-3. The second accent's job on Home, now that the "currently building" band is out (designer proposes).
 4. Later: a sharper tagline, and the clay avatar.
 5. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.
 

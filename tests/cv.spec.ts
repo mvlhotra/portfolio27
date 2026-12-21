@@ -336,16 +336,34 @@ test.describe("CV page and stack filter", () => {
       .getByRole("button", { name: "AI and automation", exact: true })
       .click();
 
+    // Confirm the height animation actually started.
+    const started = await page.evaluate(() => {
+      const wrap = document.querySelector(".stack-groups") as HTMLElement;
+      return {
+        inlineHeight: wrap.style.height,
+        sizing: wrap.classList.contains("sizing"),
+      };
+    });
+    expect(started.sizing).toBe(true);
+    expect(started.inlineHeight).not.toBe("");
+
     await page.emulateMedia({ reducedMotion: "reduce" });
     try {
-      const state = await page.evaluate(() => {
-        const wrap = document.querySelector(".stack-groups") as HTMLElement;
-        return {
-          inlineHeight: wrap.style.height,
-          sizing: wrap.classList.contains("sizing"),
-        };
-      });
-      expect(state).toEqual({ inlineHeight: "", sizing: false });
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() => {
+              const wrap = document.querySelector(
+                ".stack-groups",
+              ) as HTMLElement;
+              return {
+                inlineHeight: wrap.style.height,
+                sizing: wrap.classList.contains("sizing"),
+              };
+            }),
+          { timeout: 150 },
+        )
+        .toEqual({ inlineHeight: "", sizing: false });
     } finally {
       await page.emulateMedia({ reducedMotion: null });
     }

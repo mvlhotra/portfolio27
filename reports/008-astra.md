@@ -1864,3 +1864,241 @@ Error: http://127.0.0.1:3102 is already used, make sure that nothing is running 
 ```
 
 </details>
+
+
+## Fix round (neon)
+
+**Branch:** neon/008 (started from astra/008 at `f05baaf`)
+**Status:** ready for re-review (code review and opus visual verdict)
+
+### What changed
+
+1. **Static outcome routes and no-JS outcome copy/layout (M1 + Opus MC2):**
+   - Deleted `src/app/contact/result/[outcome]/page.tsx` and replaced it with a shared server component `src/app/contact/result/ContactOutcome.tsx` plus seven static route pages (`sent`, `failed`, `limited`, `name`, `email`, `message`, `long`) under `src/app/contact/result/`.
+   - Unknown `/contact/result/*` paths (including `/contact/result`) now fall straight through to the static root `not-found.tsx` with HTTP 404 on first hit, full server HTML without JS, and title `Page not found | Nik Malhotra`.
+   - Matched Opus's outcome table word for word: h2-size `Message sent.` / `Thanks. I'll reply by email.` / `Send another message` on `sent`; h3-size `--error` `Your message didn't send.` with the specified body line, inline `LinkedIn` link on `failed` and `limited`, and `Back to the form` text link on all six failure/validation outcomes.
+   - Reused `.contact-sent` and `.contact-failure` with `.contact-outcome` and direct-child `> .link` spacing (heading 40px below h1, line 12px under h2-size / 8px under h3-size, back link 24px below, 46ch measure).
+   - Added JS-off Playwright tests for every outcome page and unknown `/contact/result/*` paths, plus a first-hit 404 HTML check in `tests/contact-api.spec.ts`.
+
+2. **Programmatic focus targets without boxes (Opus MC1):**
+   - Added `.contact-failure:focus, .contact-sent:focus { outline: none; }` in `src/app/contact/contact.css`, preserving focus moves and ARIA roles (`alert`, `status`) while keeping the 2px `--focus` ring on every real control (fields, button, links).
+   - Added a keyboard-submit test verifying focus transfer, zero outline on status/alert blocks, and visible focus rings on `LinkedIn`, `Send message`, and `Send another message`.
+
+3. **Rate-limit key selection and bounded eviction (M2):**
+   - Extracted rate limiting to `src/lib/contact/rate-limit.ts` (`MAX_BUCKETS = 4096`, `rateLimitKey`, `rateLimited`, `resetRateLimit`).
+   - Preferred `x-vercel-forwarded-for`, `x-nf-client-connection-ip`, and `x-real-ip` in order before falling back to `x-forwarded-for`, taking the rightmost non-empty comma-separated hop (handling leading/trailing commas cleanly).
+   - Evicted the oldest entry when the map reaches 4,096 buckets instead of failing closed globally.
+   - Added tests for spoofed leftmost `x-forwarded-for` hops, leading/trailing commas, trusted header precedence, and full-map eviction.
+
+4. **Validation, oversized payload status, Resend cleanup, and test isolation (Low):**
+   - Rejected CR/LF inside `email` as `400 { errors: { email: "invalid" } }` in `src/lib/contact/validation.ts` while continuing to strip CR/LF from `name` and server header fields.
+   - Returned `413 { ok: false }` for oversized JSON bodies (both by `Content-Length` and by streamed byte count, cancelling the reader/body).
+   - Cancelled non-ok Resend response bodies (`await response.body?.cancel().catch(() => {})`) before returning `502`.
+   - Reset the module-level `attempts` map in `beforeEach` and `afterEach`, and added tests for `415`, a spoofed small `Content-Length` with an oversized streamed body, cancelled Resend error bodies, and production `400`/`415`/`413`/`502` responses never exposing settings or `PRIVACY_EMAIL`.
+
+### Screenshots added in `reports/screens/008/`
+
+- Keyboard-submit `sent` and `failed` at 390, 768 and 1440 in dark and light (12 files): `kbd-{dark,light}-{390,768,1440}-{sent,failed}.png`.
+- All 7 no-JS outcome pages at 390, 768 and 1440 in dark and light (42 files): `nojs-{dark,light}-{390,768,1440}-{sent,failed,limited,name,email,message,long}.png`.
+- All 54 new captures measured `0` horizontal overflow and zero page errors.
+
+### Checks run and real output
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Exit 0. `next typegen`, `tsc --noEmit`, `eslint`, `next build` (14/14 static pages, zero Partial Prerender routes), and `playwright test` (`208 passed` in 16.2s across all 4 JS and 4 `@nojs` projects). |
+| `npm run detect -- src/` | Exit 0. 26 files scanned with regex-only notice, zero findings. |
+| Direct URL scans (`npm run detect -- --json <url>`) | Exit 0. `/contact` and all 7 `/contact/result/*` routes returned `[]`. |
+| CDP scans (`npm run detect -- --cdp 9248 --target <url> --json`) | Exit 0. 52/52 scans returned `[]` (24 `/contact` states across dark/light at 390 and 1440, plus 28 `/contact/result/*` pages across dark/light at 390 and 1440). |
+| `git diff --check main` | Exit 0, no output. |
+
+<details>
+<summary>npm run check (exit 0)</summary>
+
+```text
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+> portfolio@0.1.0 lint
+> eslint
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 19ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 154ms
+✓ Finished TypeScript in 824ms
+✓ Collecting page data using 9 workers in 827ms
+✓ Generating static pages using 9 workers (14/14) in 228ms
+✓ Finalizing page optimization in 19ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/contact
+├ ○ /contact
+├ ○ /contact/result/email
+├ ○ /contact/result/failed
+├ ○ /contact/result/limited
+├ ○ /contact/result/long
+├ ○ /contact/result/message
+├ ○ /contact/result/name
+├ ○ /contact/result/sent
+├ ○ /cv
+└ ○ /work
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 208 tests using 5 workers
+  208 passed (16.2s)
+```
+
+</details>
+
+<details>
+<summary>npm run detect -- src/ (exit 0)</summary>
+
+```text
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect src/
+
+
+26 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+
+</details>
+
+<details>
+<summary>Rendered scans and screenshot geometry checks (exit 0)</summary>
+
+```text
+=== Direct URL scans (npm run detect -- <url>) ===
+/contact: []
+/contact/result/sent: []
+/contact/result/failed: []
+/contact/result/limited: []
+/contact/result/name: []
+/contact/result/email: []
+/contact/result/message: []
+/contact/result/long: []
+
+=== /contact keyboard-submit screenshots and CDP scans ===
+cdp dark 390 /contact (empty): []
+cdp dark 390 /contact (errors): []
+shot kbd-dark-390-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp dark 390 /contact (kbd-failed): []
+cdp dark 390 /contact (kbd-limited): []
+cdp dark 390 /contact (sending): []
+shot kbd-dark-390-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp dark 390 /contact (kbd-sent): []
+shot kbd-dark-768-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+shot kbd-dark-768-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp dark 1440 /contact (empty): []
+cdp dark 1440 /contact (errors): []
+shot kbd-dark-1440-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp dark 1440 /contact (kbd-failed): []
+cdp dark 1440 /contact (kbd-limited): []
+cdp dark 1440 /contact (sending): []
+shot kbd-dark-1440-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp dark 1440 /contact (kbd-sent): []
+cdp light 390 /contact (empty): []
+cdp light 390 /contact (errors): []
+shot kbd-light-390-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp light 390 /contact (kbd-failed): []
+cdp light 390 /contact (kbd-limited): []
+cdp light 390 /contact (sending): []
+shot kbd-light-390-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp light 390 /contact (kbd-sent): []
+shot kbd-light-768-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+shot kbd-light-768-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp light 1440 /contact (empty): []
+cdp light 1440 /contact (errors): []
+shot kbd-light-1440-failed.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp light 1440 /contact (kbd-failed): []
+cdp light 1440 /contact (kbd-limited): []
+cdp light 1440 /contact (sending): []
+shot kbd-light-1440-sent.png {"active":true,"outlineStyle":"none","outlineWidth":"3px","overflow":0}
+cdp light 1440 /contact (kbd-sent): []
+
+=== No-JS outcome screenshots and geometry checks ===
+shot nojs-dark-390-sent.png {"overflow":0,"h1ToH2":40,"h2ToP":12,"pToLink":24,"h2Color":"rgb(243, 241, 236)","h2Size":"26px"}
+shot nojs-dark-390-failed.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-390-limited.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-390-name.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-390-email.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-390-message.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-390-long.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"19px"}
+shot nojs-dark-1440-sent.png {"overflow":0,"h1ToH2":40,"h2ToP":12,"pToLink":24,"h2Color":"rgb(243, 241, 236)","h2Size":"36px"}
+shot nojs-dark-1440-failed.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-dark-1440-limited.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-dark-1440-name.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-dark-1440-email.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-dark-1440-message.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-dark-1440-long.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(255, 138, 149)","h2Size":"20px"}
+shot nojs-light-390-sent.png {"overflow":0,"h1ToH2":40,"h2ToP":12,"pToLink":24,"h2Color":"rgb(17, 17, 22)","h2Size":"26px"}
+shot nojs-light-390-failed.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-390-limited.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-390-name.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-390-email.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-390-message.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-390-long.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"19px"}
+shot nojs-light-1440-sent.png {"overflow":0,"h1ToH2":40,"h2ToP":12,"pToLink":24,"h2Color":"rgb(17, 17, 22)","h2Size":"36px"}
+shot nojs-light-1440-failed.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+shot nojs-light-1440-limited.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+shot nojs-light-1440-name.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+shot nojs-light-1440-email.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+shot nojs-light-1440-message.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+shot nojs-light-1440-long.png {"overflow":0,"h1ToH2":40,"h2ToP":8,"pToLink":24,"h2Color":"rgb(176, 16, 42)","h2Size":"20px"}
+
+=== CDP scans of all 7 outcome pages in both themes ===
+cdp dark 390 /contact/result/sent: []
+cdp dark 390 /contact/result/failed: []
+cdp dark 390 /contact/result/limited: []
+cdp dark 390 /contact/result/name: []
+cdp dark 390 /contact/result/email: []
+cdp dark 390 /contact/result/message: []
+cdp dark 390 /contact/result/long: []
+cdp dark 1440 /contact/result/sent: []
+cdp dark 1440 /contact/result/failed: []
+cdp dark 1440 /contact/result/limited: []
+cdp dark 1440 /contact/result/name: []
+cdp dark 1440 /contact/result/email: []
+cdp dark 1440 /contact/result/message: []
+cdp dark 1440 /contact/result/long: []
+cdp light 390 /contact/result/sent: []
+cdp light 390 /contact/result/failed: []
+cdp light 390 /contact/result/limited: []
+cdp light 390 /contact/result/name: []
+cdp light 390 /contact/result/email: []
+cdp light 390 /contact/result/message: []
+cdp light 390 /contact/result/long: []
+cdp light 1440 /contact/result/sent: []
+cdp light 1440 /contact/result/failed: []
+cdp light 1440 /contact/result/limited: []
+cdp light 1440 /contact/result/name: []
+cdp light 1440 /contact/result/email: []
+cdp light 1440 /contact/result/message: []
+cdp light 1440 /contact/result/long: []
+```
+
+</details>

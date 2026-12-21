@@ -72,6 +72,7 @@ Therefore each theme has a lead accent and a support accent:
   - Currently learning: TypeScript, Next.js (its own category; no extra note, Nik 2026-12-20)
 - Every item gets a logo (Nik). Concepts with no official mark (REST APIs, webhooks, API authentication, SQL, and any product without a usable official logo) get one consistent designed fallback tile (for example a short text mark, as simibharaj.me does for "SQL"), never an invented logo.
 - Logos: Simple Icons (CC0) or each brand's official mark; never redrawn.
+- No Skills section on the CV page (Nik, 2026-12-20): the stack at the top carries the tools; the CV ends after Education.
 - A "Download PDF" link to `public/Nik-Malhotra-Resume.pdf`: Nik's resume with the phone number redacted (Nik's call, 2026-12-20).
 - Nik reads the CV page before it merges.
 

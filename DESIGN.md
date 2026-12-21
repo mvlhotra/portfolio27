@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: draft for Nik's approval, round 2. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
+Status: draft for Nik's approval, round 3. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -16,7 +16,7 @@ Status: draft for Nik's approval, round 2. Written by opus (designer) on 2026-12
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." only, and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Still open: which job the second accent takes on Home (section 13), and the intro wording (section 3, Nik to confirm).
+Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." followed by his stack with logos (round 3), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Still open: which job the second accent takes on Home (section 13), and the intro wording (section 3, Nik to confirm).
 
 ---
 
@@ -39,7 +39,9 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Hero | `Hey, I'm Nik.` | Fixed. The period is the lead accent color. |
 | Tagline | `Jack of all trades, master of a few.` (Nik, 2026-12-20; may change later) | Max 60 characters; the layout was also tested at 60. |
 | Intro (adapted from the resume's Professional Summary, Nik to confirm) | `I've spent 7+ years building B2B SaaS products, leading product engineering teams, and running my own AI-powered content marketing business for e-commerce brands. I do my best work where technology, problem-solving and people meet: understanding what a client needs, building the solution, and explaining it clearly to technical and business audiences.` | 2 sentences, 340 characters. Max 46ch per line below 1024, 58ch at 1024 and up. `e-commerce` is wrapped in `white-space: nowrap` (it broke at the hyphen at 390). Changes from the PDF: first person, "leading e-commerce brands" became "e-commerce brands" (the adjective is not in FACTS.md), "crafting solutions" became "building the solution". |
-| Work | `Coming soon, stay tuned.` | The only text on the page besides the title. Nothing about what is in progress. |
+| Work | `Coming soon, stay tuned.` | Nothing about what is in progress. |
+| Stack (Work) | h2 `Stack`, then Nik's seven groups in the spec's order and wording: AI and automation, Data and APIs, Languages, Frameworks, Deployment and tools, Content creation, Currently learning. Items exactly as listed in spec section 4, same order. | Longest item name: `API authentication` (18 chars); it wraps to two lines at 390, which is allowed. `ChatGPT/OpenAI` breaks only after the slash (`<wbr>`). |
+| Stack group notes | None, except Currently learning: `Learning now. Not on my CV yet.` | True from FACTS.md ("don't list TypeScript or Next.js"). Other groups get a note only when Nik writes one. |
 | Longest CV title | `Intermediate Software Developer, Team Lead` (42 chars) | Must not wrap mid-word at 390. |
 | Longest CV org line | `Accenture, Business Integration Architecture Analyst` | Wraps at 390, no truncation. |
 | CV client naming | "a provincial workers' compensation board" | Never name the client (FACTS.md). |
@@ -52,7 +54,10 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Sent | Heading `Message sent.` Body: `Thanks, <first name>. I'll reply to <their email>.` Link: `Send another message`. | Longest test values: name `Alexandra Montgomery-Fitzgerald`, email `alexandra.montgomery-fitzgerald@northwindcommerce.com` (wraps with `overflow-wrap: anywhere`). |
 | CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
 | Phone | None, anywhere. | |
-| CV body | The PDF text, verbatim, with the CV page's own sentence-case skill labels. | Never name the provincial client (the PDF already doesn't). |
+| CV summary | `I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.` | 3 sentences. Deliberately not the Home intro: Home says what kind of work Nik does; the CV summary says where he did it. Every clause traces to the PDF (one of the first developers, team lead, brand owners, agentic AI workflows). Nik to confirm the wording. |
+| CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. Skills keep the PDF's four groups, sentence case; TypeScript, Next.js and Shopify are not listed. |
+| CV to Work link | Last line of Skills: `Every tool, with logos: the stack on Work.` (the last words are the link) | Small size. The CV keeps resume skills; the full tool list lives once, on Work. |
+| Rate limited | Heading `Your message didn't send.` Body: `Too many messages came from this connection in a short time. Nothing is lost: it is still in the form above. Wait a few minutes, then press Send message again, or message me on LinkedIn.` | Same block and placement as Send failed. |
 
 ---
 
@@ -203,18 +208,24 @@ The whole first screen at 1440x900 shows hero, tagline, line, intro and buttons 
 | | 390 | 768 | 1440 |
 |---|---|---|---|
 | Title | h1 "Work", 40px below header. | 64px | 80px |
-| Panel | Full-bleed (edge to edge, ignores gutter) block of `--support` fill, padding 64px 20px, 48px below the title. Inside: h2-size line `Coming soon, stay tuned.` in `--on-support` (a `<p>`, not a heading: it is the page's only sentence), then the static "unfinished line" drawing (section 8) in `--on-support`, 48px below. Nothing else. | Padding 80px 32px, 64px below the title. | Spans content width (not full-bleed), padding 96px 64px; text in cols 1 to 8. |
+| Panel | Full-bleed (edge to edge, ignores gutter) block of `--support` fill, padding 64px 20px, 48px below the title. Inside: h2-size line `Coming soon, stay tuned.` in `--on-support` (a `<p>`, not a heading), then the static "unfinished line" drawing (section 8) in `--on-support`, 48px below. Nothing else in the panel. | Padding 80px 32px, 64px below the title. | Spans content width (not full-bleed), padding 96px 64px; text in cols 1 to 8. |
+| Stack heading | h2 `Stack`, 64px below the panel. | 80px | 96px |
+| Stack group | 1px `--rule` line on top, 20px padding above the group heading (h3 size), first group 24px below the h2, 32px between groups. Items in **2 columns**, 16px column gap, starting 12px below the heading. | Same, 24px padding, **3 columns**, 24px gap. | The CV's two-column pattern: group heading (and note) in cols 1 to 3, items in cols 4 to 12 as **3 columns**, 32px gap. 32px padding, 48px between groups. |
+| Stack item | One row: logo (24px), 12px gap, name (body 18px, `--text`, line height 1.3). Min height 48px, 6px vertical padding, vertically centered. Names may wrap to 2 lines; the logo stays centered on the name. | same | same |
+| Currently learning | Last group, same layout, with the note `Learning now. Not on my CV yet.` (small, `--muted`) under its heading. Its heading and note, plus being last and kept apart by the rule, are what make it read as learning. No dimmed logos, no "beginner" badges or progress bars. | same | Note sits under the heading in cols 1 to 3. |
+
+The stack follows simibharaj.me's "my stack" directory (grouped, heading per group, logo + name rows) but without its tiles, hover cards or filters: plain rows on the page background, no borders around items, no cards. Items are not links in v1 (spec: links optional); 41 outbound links would add noise and no reader needs them. If Nik wants links later, the name becomes a text link (section 10) and the row stays the same.
 
 ### CV `/cv`
 | | 390 | 768 | 1440 |
 |---|---|---|---|
 | Title row | h1 "CV", then primary button "Download PDF" below it, full width. | h1 left, button right, baseline aligned. | same as 768. |
-| Summary | The PDF's Professional Summary verbatim, body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
+| Summary | The CV summary from section 3 (not the PDF's Professional Summary, which Home already uses), body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
 | Sections | h2 Experience, Education, Skills. Each section starts with a 1px `--rule` line, 24px above the h2. | same, 32px | same, 48px |
-| Role entry | Stacked: dates (small, `--muted`, tabular), h3 title, org line (`--muted`), bullets (body). 32px between entries. | same | Two columns: cols 1 to 3 dates + org; cols 4 to 11 title + bullets. 48px between entries. |
-| Skills | Plain comma-separated lines grouped by label (e.g. "Languages and frameworks: ..."). No bars, chips, logos or ratings. | same | cols 4 to 11. |
+| Role entry | Stacked: dates (small, `--muted`, tabular), org line (`--muted`), h3 title, then for DUSQ Labs and Relay one context line (body, `--text`, 4px below the title), bullets (body). 32px between entries. | same | Two columns: cols 1 to 3 dates + org; cols 4 to 11 title, context line, bullets. 48px between entries. |
+| Skills | Plain comma-separated lines grouped by label (e.g. "Languages and frameworks: ..."), then the small line linking to the stack on Work, 24px below. No bars, chips, logos or ratings on the CV. | same | cols 4 to 11. |
 
-Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript, Next.js, Shopify. No email address in the page text (the PDF itself still carries it; see section 13).
+Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript, Next.js, Shopify. Headings use `text-wrap: balance` (the rendered scan flagged three role titles wrapping with one short word at 390). No email address in the page text (the PDF itself still carries it; see section 13).
 
 ### Contact `/contact`
 | | 390 | 768 | 1440 |
@@ -233,9 +244,22 @@ Form states (all designed in the mockup, `?form=` or the control):
 | Field errors | On submit only (then live as they fix it). The field border turns 2px `--error`; the message sits 8px under the field, 15px 600 `--error`, linked by `aria-describedby`; `aria-invalid="true"`; focus moves to the first invalid field. No summary box: three fields do not need one. |
 | Sending | Button label `Sending…`, `aria-disabled="true"` (not `disabled`, so it keeps focus), cursor `progress`. Fields `readonly`, text drops to `--muted`. Form `aria-busy="true"`. No spinner (nothing loops). |
 | Sent | The form is replaced by h2-size `Message sent.` and `Thanks, <first name>. I'll reply to <their email>.` (`role="status"`, focus moves to it), then the text link `Send another message`, which clears and restores the empty form. |
+| Rate limited | Same as Failed (block, placement, `role="alert"`, focus, kept text), with the rate-limited body from section 3. |
 | Failed | Everything they typed stays. Above the button: h3-size `Your message didn't send.` in `--error`, then body `Nothing is lost: it is still in the form above. Wait a minute, then press Send message again. If it fails twice, message me on LinkedIn instead.` `role="alert"`, focus moves to it. The button stays `Send message`. |
 
-Not visible: a honeypot field (`website`, off-screen, `tabindex="-1"`, `aria-hidden`); a filled honeypot is accepted silently and dropped. Server-side: the same three checks, `maxlength` 100 / 254 / 5000, and rate limiting (spec section 4). The email service is open (spec section 9); the design does not depend on it.
+Not visible: a honeypot field (`website`, off-screen, `tabindex="-1"`, `aria-hidden`); a filled honeypot is accepted silently and dropped. Server-side: the same three checks, `maxlength` 100 / 254 / 5000, and rate limiting (spec section 4).
+
+**Server responses to states (round 3).** The form posts to a server-side route on Vercel that sends through Resend. Nik's address and the Resend key live only in Vercel's environment settings; neither reaches the browser, and the route never echoes them back. The route answers with one of these, and the client maps each to exactly one designed state. Status codes are the design's suggestion; the builder may change them as long as the mapping holds.
+
+| Server outcome | Suggested response | State shown | Notes |
+|---|---|---|---|
+| Request in flight | (none yet) | Sending | Client timeout 15s, then treated as Failed. |
+| Validation error (empty name or message, bad email, over a max length) | `400` with `{ errors: { name?, email?, message? } }`, codes not prose | Field errors | The client shows its own messages from section 3 for each field the server names, so wording stays in one place. The client should catch these first; this path covers a bypassed client check. |
+| Honeypot filled | `200` `{ ok: true }`, nothing sent | Sent | Silent on purpose: a bot learns nothing. |
+| Rate limited | `429` (optionally `Retry-After`) | Rate limited | Copy says "a few minutes", not a countdown. |
+| Provider failure (Resend error, missing or wrong key, Resend down) | `502` | Failed | Logged on the server with Resend's error; the visitor sees only the plain message. |
+| Network error, timeout, any other `5xx` or unreadable response | (anything else) | Failed | Same copy as provider failure. |
+| Sent | `200` `{ ok: true }` | Sent | The thank-you uses the name and email the visitor typed (from the form, not from the server). |
 
 ### 404
 | | 390 | 768 | 1440 |
@@ -296,10 +320,10 @@ Everything is CSS. No motion library, no JavaScript-driven animation (JS only ad
 | Section reveal (opacity 0 to 1, `translateY(12px)` to 0) | 500ms | opacity `ease-out`, transform `cubic-bezier(0.22, 1, 0.36, 1)` | A block scrolls into view (IntersectionObserver, `rootMargin: 0px 0px -10% 0px`), once per block |
 
 Section reveal (Nik's pick), the rules that keep it subtle and safe:
-- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, each CV section (Experience, Education, Skills), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
+- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, the whole stack (one block, never group by group), each CV section (Experience, Education, Skills), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
 - The hiding is added by JavaScript only: the page ships fully visible. On load, JS adds `rv-on` to `<html>`, then marks only blocks whose top is below 90% of the viewport as `below` (hidden); blocks already on screen are never hidden, so nothing on the first screen blinks. If JS fails, or there is no IntersectionObserver, nothing is ever hidden.
 - Each block reveals once and is then left alone.
-- In practice at 1440x900 nothing on Home, Work or Contact reveals (it is all on the first screen); at 390 the Home intro and the CV sections do. That is the intended amount.
+- In practice at 1440x900 nothing on Home or Contact reveals, and on Work only the stack does; at 390 the Home intro, the stack and the CV sections do. That is the intended amount.
 - On client-side navigation, the check re-runs for the new page.
 
 Not in v1: page transitions, theme-change transitions (theme switches instantly), parallax, cursor effects, looping or pulsing anything, scroll-jacking.
@@ -316,7 +340,9 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 |---|---|---|---|---|---|
 | Text link (in copy) | `--lead`, underline 1px, `text-underline-offset: 0.2em` | underline 2px | ring | color `--text` | The only link style in body copy. |
 | Nav link | `--text`, no underline; current: 2px `--lead` bar | 2px `--text` underline (non-current) | ring | | 44px min tap height. |
-| Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only icons on the site. |
+| Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only interactive icons on the site. |
+| Stack logo | 24x24, `fill: currentColor` (= `--text`), `aria-hidden` (the name beside it is the text) | none (not interactive) | | | Monochrome in both themes; see the Stack section below. |
+| Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for items with no usable official mark (section 14). |
 | Input / textarea | Transparent, 1px `--field-border`, radius 0, padding 12px 14px, min height 48px (textarea 180px, vertical resize), 18px text | | ring with offset 0, border `--focus` | | Error: 2px `--error` border. Readonly (sending): text `--muted`. Never filled, so it cannot be mistaken for a button. |
 | Primary button | Fill `--support`, label `--on-support` (option 1; option 2 keeps `--lead` / `--on-lead`), 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF", Contact "Send message". Busy: `aria-disabled`, no hover change. |
 | Secondary button | Transparent, label `--text`, 1.5px `--text` border, same size as primary | Fill `--text`, label `--bg` | ring | `translateY(1px)` | Home "Contact" only. |
@@ -334,6 +360,13 @@ Brand icons:
 - They are filled while the sun/moon is stroked. That is deliberate, not mixed icon styles: brand marks must stay as their owners draw them; the site's own icons are line drawings like the signature.
 - Each is an `<a>` with `aria-label` (`GitHub`, `LinkedIn`) and the SVG `aria-hidden`. They open in the same tab.
 
+Stack logos (round 3):
+- Every item has a mark. Official marks only: Simple Icons (CC0) first, otherwise the brand's own press-kit file. Never redrawn, recolored per brand, outlined, cropped or combined. Paths are copied into the build as-is (the mockup keeps them in one inline SVG sprite of `<symbol>`s; the build can do the same or inline each SVG).
+- **One treatment: monochrome in `--text`.** Brand colors were checked and rejected: Express, Vercel, Next.js, Cursor, JSON, MCP, ElevenLabs and Netlify are black (invisible on the dark background), and JavaScript's yellow, n8n's pink and Node's green fail 3:1 on the light background. Keeping some in color and others mono would break the one-treatment rule, and 41 brand colors next to Nik's two accents would bury them.
+- Logos are text color, never `--lead`: the accents keep their jobs (section 4).
+- The fallback tile is the one designed mark. It is plainly not a logo (an outlined initial, the same for every such item), so it can never pass for an invented brand. Rule for the letter: the first letter of the item's own name, uppercase (`Google Veo` takes `V`, the product word).
+- Each mark is optically the same size: Simple Icons paths already fill a 24 box; press-kit files get their viewBox trimmed to the mark's bounds (whitespace only, the mark is untouched).
+
 Buttons and links never look alike: buttons are filled or outlined blocks; links are underlined text. Nothing that is not clickable is underlined, filled with an accent or outlined.
 
 Copy labels (final): `Read my CV`, `Contact`, `Download PDF`, `Send message`, `Send another message`. Banned labels in section 11.
@@ -345,8 +378,8 @@ Copy labels (final): `Read my CV`, `Contact`, `Download PDF`, `Send message`, `S
 From the designer role, applied here:
 - Gradients anywhere (backgrounds, buttons, text), gradient text, glow, neon edges, background grids, blobs, waves.
 - Glass, backdrop blur, shadows, rounded corners, borders around blocks, boxes inside boxes, a colored stripe on one side of anything.
-- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, any icon other than the three in section 10 (theme flip, GitHub, LinkedIn), monospace.
-- Card grids, three equal columns, testimonial blocks, logo strips, metric cards, skill bars, tech-stack icon rows.
+- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, any icon other than the three in section 10 (theme flip, GitHub, LinkedIn) and the stack logos on Work, monospace.
+- Card grids, three equal feature columns, testimonial blocks, logo strips, metric cards, skill bars or ratings, stack items in cards or bordered tiles, brand-colored stack logos, invented or redrawn logos, logos anywhere except Work and the footer.
 - Copy: "Get Started", "Learn More", "Unlock", "Seamless", "Powerful", "Leverage", "Hire me", "Let's build something", "passionate". Any number not in FACTS.md. Em dashes.
 - Motion: reveals beyond the blocks listed in section 9, staggered reveals, typewriter or cycling hero text, blinking cursors, scroll-down arrows, spinners, anything looping.
 - Fonts: any family other than Archivo.
@@ -360,6 +393,7 @@ Specific to this site:
 - Placeholder text used as a label in the form.
 - Placeholder avatar, initials circle, or a photo (the clay avatar is out of scope for v1).
 - Muted gray for body paragraphs or nav.
+- Learning items shown as skills: TypeScript and Next.js appear only in the Currently learning group, never on the CV.
 
 ---
 
@@ -382,6 +416,8 @@ Specific to this site:
 
 `npm run detect -- src/` on today's code (2026-12-20): no findings, regex-only scan (10 files); the rendered-page scan was not run for this direction doc.
 
+Round 3 mockup scan (2026-12-20), served locally: `impeccable detect --json --viewport <w>` on Home, Work, CV and Contact, dark and light, at 390x844, 768x1024 and 1440x900 (24 scans), plus Contact in the errors, sending, failed, rate-limited and sent states, plus the file itself: all `[]`. The first pass flagged three CV role titles as unbalanced headings at 390 (advisory); fixed with `text-wrap: balance` and re-scanned clean.
+
 ---
 
 ## 13. Open question for Nik: the second accent's job on Home (compare in the mockup)
@@ -397,8 +433,61 @@ Open `docs/mockups/index.html` in a browser. The grey dashed bar at the top is t
 
 **Recommendation: option 1.** It gives the second accent a job, not a decoration, and makes the color system simpler at the same time.
 
-Mockup states for the form: `?form=empty|errors|sending|sent|failed` plus `#contact`. With `form=failed`, every send in the mockup fails, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
+Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plus `#contact`. With `form=failed` or `form=limited`, every send in the mockup ends that way, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
 
 Also for Nik:
 - The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
-- The Home intro and the CV summary now say nearly the same thing. Acceptable for v1 (Home is the short version, the CV is the document), but if Nik wants the CV page leaner, the CV summary is the one to cut.
+- Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
+- Nik to confirm: the CV summary wording, and that "Hermes" in his stack means the Hermes agent (the Hermes in Simple Icons is an unrelated parcel company, so it was not used).
+
+---
+
+## 14. Stack logo sources (round 3)
+
+Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` into a temp folder, nothing installed) and OpenAI's brand page (`openai.com/brand`, official logo kits). The SVG paths in the mockup are those files, unchanged.
+
+| Group | Item | Mark | Source |
+|---|---|---|---|
+| AI and automation | Claude | Claude | Simple Icons `claude` |
+| | Claude Code | Claude Code | Simple Icons `claudecode` |
+| | Codex | **Fallback `C`** | OpenAI's kit has only a Codex lockup (symbol + wordmark), and OpenAI's terms forbid cropping it; a full lockup would break the one-size row. |
+| | ChatGPT/OpenAI | OpenAI Blossom | OpenAI brand kit, `OAI_OpenAI-Blossom_Black.svg` (viewBox trimmed to the mark). Not in Simple Icons. |
+| | Gemini | Google Gemini | Simple Icons `googlegemini` |
+| | Antigravity CLI | **Fallback `A`** | Not in Simple Icons; no public press kit found. |
+| | Cursor | Cursor | Simple Icons `cursor` |
+| | MCP | Model Context Protocol | Simple Icons `modelcontextprotocol` |
+| | n8n | n8n | Simple Icons `n8n` |
+| Data and APIs | REST APIs | **Fallback `R`** | A concept, no mark. |
+| | GraphQL | GraphQL | Simple Icons `graphql` |
+| | Webhooks | **Fallback `W`** | A concept, no mark. |
+| | API authentication | **Fallback `A`** | A concept, no mark. |
+| | JSON | JSON | Simple Icons `json` |
+| | PostgreSQL | PostgreSQL | Simple Icons `postgresql` |
+| | Postman | Postman | Simple Icons `postman` |
+| | cURL | curl | Simple Icons `curl` |
+| Languages | JavaScript | JavaScript | Simple Icons `javascript` (MIT) |
+| | Python | Python | Simple Icons `python` |
+| | Ruby | Ruby | Simple Icons `ruby` (CC BY-SA 2.5: credit the Ruby logo in the site's credits or source if the build keeps it) |
+| | HTML | HTML5 | Simple Icons `html5` |
+| | CSS | CSS | Simple Icons `css` |
+| | Sass | Sass | Simple Icons `sass` (CC BY-NC-SA 3.0: credit required, and non-commercial use only; a personal portfolio should qualify, Nik to confirm) |
+| Frameworks | Ruby on Rails | Ruby on Rails | Simple Icons `rubyonrails` |
+| | React | React | Simple Icons `react` |
+| | React Native | React | Simple Icons `react` (Simple Icons lists React Native as using the same official mark) |
+| | Node.js | Node.js | Simple Icons `nodedotjs` |
+| | Express.js | Express | Simple Icons `express` |
+| Deployment and tools | GitHub | GitHub | Simple Icons `github` |
+| | SemaphoreCI | Semaphore CI | Simple Icons `semaphoreci` |
+| | Docker | Docker | Simple Icons `docker` |
+| | Vercel | Vercel | Simple Icons `vercel` |
+| | Netlify | Netlify | Simple Icons `netlify` |
+| | Sentry | Sentry | Simple Icons `sentry` |
+| | Jira | Jira | Simple Icons `jira` |
+| Content creation | CapCut | **Fallback `C`** | Not in Simple Icons (ByteDance's parent mark is, but that is a different brand); no public press kit found. |
+| | Google Veo | **Fallback `V`** | Not in Simple Icons; no public press kit found. |
+| | ElevenLabs | ElevenLabs | Simple Icons `elevenlabs` |
+| | Hermes | **Fallback `H`** | Simple Icons `hermes` is the German parcel company, not this Hermes. |
+| Currently learning | TypeScript | TypeScript | Simple Icons `typescript` |
+| | Next.js | Next.js | Simple Icons `nextdotjs` |
+
+41 items: 33 official marks (31 Simple Icons slugs, React used twice, plus OpenAI's own kit), 8 fallback tiles. Trademark note: the marks name tools Nik uses; nothing implies endorsement. OpenAI's terms ask that its logo not be used more prominently than your own: at 24px in a list, it is not. Licenses to credit in the build: Ruby (CC BY-SA 2.5) and Sass (CC BY-NC-SA 3.0); a one-line credit in the repo README or a `/credits` comment is enough.

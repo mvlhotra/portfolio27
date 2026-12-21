@@ -2,37 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeFlip from "@/components/ThemeFlip";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/projects", label: "Projects" },
+  { href: "/work", label: "Work" },
   { href: "/cv", label: "CV" },
   { href: "/contact", label: "Contact" },
-];
+] as const;
 
 export default function SiteNav() {
   const pathname = usePathname();
 
   return (
     <header className="site-header">
-      <Link className="site-name" href="/">
-        Nik Malhotra
-      </Link>
-      <nav aria-label="Main">
-        <ul>
+      <div className="wrap">
+        <Link className="name" href="/">
+          Nik Malhotra
+        </Link>
+        <nav className="nav" aria-label="Main">
           {links.map(({ href, label }) => {
-            const active =
-              href === "/" ? pathname === "/" : pathname.startsWith(href);
+            const active = pathname === href;
             return (
-              <li key={href}>
-                <Link href={href} aria-current={active ? "page" : undefined}>
-                  {label}
-                </Link>
-              </li>
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+              >
+                {label}
+              </Link>
             );
           })}
-        </ul>
-      </nav>
+        </nav>
+        <ThemeFlip />
+      </div>
     </header>
   );
 }

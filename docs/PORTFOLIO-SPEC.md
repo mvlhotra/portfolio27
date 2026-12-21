@@ -60,7 +60,7 @@ Therefore each theme has a lead accent and a support accent:
 
 ### CV `/cv`
 - A scannable web CV, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills).
-- A "Download PDF" link to Nik's resume PDF (served from `public/`). The PDF Nik supplied includes his phone number; a public copy must not include it unless Nik says so (section 9).
+- A "Download PDF" link to `public/Nik-Malhotra-Resume.pdf`: Nik's resume with the phone number redacted (Nik's call, 2026-12-20).
 - Nik reads the CV page before it merges.
 
 ### Contact `/contact`
@@ -91,9 +91,8 @@ Therefore each theme has a lead accent and a support accent:
 Project case studies, the clay avatar, a blog or writing section, a contact form, analytics, a custom domain, i18n.
 
 ## 9. Open items for Nik
-1. The public CV PDF: the supplied resume includes a phone number. Publish it as is, or publish a copy without the phone number? (Proposed: without.)
-2. The short intro and "currently building" line wording (drafted from FACTS.md for Nik to edit).
-3. Later: a sharper tagline, and the clay avatar.
+1. The short intro and "currently building" line wording (drafted from FACTS.md for Nik to edit).
+2. Later: a sharper tagline, and the clay avatar.
 
 ## 10. Proposed build order (after Nik approves this spec and DESIGN.md)
 1. **Theme and tokens + site shell** (both themes, toggle if approved, nav, footer, font): builder neon, code review astra, visual verdict opus.

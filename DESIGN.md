@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: design round 6, ready for team review. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses), then with Nik's final calls (round 4: the second accent fills the primary button, and every product in the stack gets its real logo), then with the stack move (round 5: the stack leaves Work and becomes a filtered list on the CV page; Work is only "Coming soon, stay tuned."), then with the stack at the top (round 6: Stack is the first CV section, under the summary and Download PDF, above Experience; everything else from round 5 is unchanged). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
+Status: design round 7, ready for team review. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses), then with Nik's final calls (round 4: the second accent fills the primary button, and every product in the stack gets its real logo), then with the stack move (round 5: the stack leaves Work and becomes a filtered list on the CV page; Work is only "Coming soon, stay tuned."), then with the stack at the top (round 6: Stack is the first CV section, under the summary and Download PDF, above Experience; everything else from round 5 is unchanged), then round 7 (SQL added to Data and APIs with the fallback tile; the stack list height is an A/B choice for Nik, section 7 CV). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -223,11 +223,16 @@ Nothing else on the page (round 5): the stack moved to the CV. The footer sits a
 | Skills | Two plain lines with a bold label (section 3): Client-facing, Working with AI. No bars, chips or ratings. | same | cols 4 to 11. |
 | Stack section | The first section, directly under the summary, above Experience (round 6), same section rule and h2 spacing. h2 `Stack`, then the filter strip, then the selected group's items 20px below. | items 24px below | items 32px below |
 | Filter strip | Full-bleed (ignores the gutter), one row that **scrolls sideways inside itself** (`overflow-x: auto`, scrollbar hidden, `overscroll-behavior-x: contain`); the page never scrolls sideways (checked: 0px overflow). Inner padding = gutter, so the first label lines up with the text. A label cut off at the screen edge is the cue that there is more. On load and on every change the pressed button is scrolled fully into the strip (20px margin), so the default Languages is visible at 390. A 1px `--rule` line runs under the whole strip, edge to edge. | Same (all seven need about 940px; 768 shows five and a half). | Fits in one row inside the content width (ends at about 944px of 1312), no scrolling, no bleed. |
-| Items | 2 columns (16px gap). The list reserves the tallest group's height (240px = 5 rows) so switching never moves the footer. | 3 columns, 24px gap, reserves 144px. | 4 columns across the full content width, 32px gap, reserves 144px. |
+| Items | 2 columns (16px gap). List height: option A or B below (Nik to pick). A reserves 252px (5 rows, one name on 2 lines: AI and automation and Data and APIs both measure 251px; the old 240px was 11px short and moved Experience). | 3 columns, 24px gap. A reserves 144px. | 4 columns across the full content width, 32px gap. A reserves 144px. |
 | Stack item | One row: logo (24px), 12px gap, name (body 18px, `--text`, line height 1.3). Min height 48px, 6px vertical padding, vertically centered. Names may wrap to 2 lines; the logo stays centered on the name. | same | same |
 | Without JavaScript | The strip is `hidden` in the HTML and only JS shows it. Every group is listed in order, each with a 1px `--rule` on top and its name as an h3 (20px padding above, 32px between groups), 2 columns. | 3 columns, 24px padding. | Group name in cols 1 to 3, items in cols 4 to 12 as 3 columns (the CV's two-column pattern), 48px between groups. |
 
 **Why here (one line):** the stack replaces the PDF's tool lists in Skills, because they named the same tools and the stack shows them better (logos, Nik's grouping), while the client-facing skills are not tools and stay as text; it is its own section after Skills, not inside it, so TypeScript and Next.js under Currently learning never sit under a "Skills" heading (FACTS.md). It sits at the top (Nik, round 6) so the tools are the first thing a skimming reader sees after the summary; the reserved list height matters more there, because switching groups must never push Experience up or down.
+
+**List height, A or B (round 7, Nik to pick; mockup control "Stack list height", `?height=a|b`):**
+- **A, reserved:** the list keeps the tallest group's height (above), so Experience never moves. Cost: a gap under short groups. Under the default Languages it is 108px at 390 and 48px at 768 and 1440; under Currently learning (1 row) it is 204px at 390.
+- **B, fits:** no reserved height. On a switch the list wrapper animates its height from the old group's to the new one's (260ms, `cubic-bezier(0.22, 1, 0.36, 1)`, the underline's duration and easing, so both settle together), with `overflow: hidden` only while it runs; Experience and everything below move with it. A switch mid-animation starts from the current height, so nothing jumps. When it ends the inline height is removed (back to `auto`, so a resize or font load never leaves a stale height). On page load nothing animates. Reduced motion: the height changes instantly. Checked in Playwright: Languages to AI and automation at 390 moves Experience 900, 952, 991, 1000, 1005, 1006px over about 240ms, then stays; under reduced motion it lands at once.
+- **Recommendation: B**, because the strip sits above the list, so the button under the finger never moves, and the gap under Languages (the default, what every visitor sees first) disappears.
 
 With JS on, the group h3s become visually hidden (still read by screen readers, so the list keeps its name), each non-selected group gets `hidden`, and the strip shows. Filter behavior is in section 10 (stack filter button) and the motion in section 9.
 
@@ -334,9 +339,11 @@ Section reveal (Nik's pick), the rules that keep it subtle and safe:
 - In practice at 1440x900 nothing on Home or Contact reveals, and on Work nothing does; at 390 the Home intro and the CV sections do. That is the intended amount.
 - On client-side navigation, the check re-runs for the new page.
 
+| Option B only (section 7 CV): stack list height, old group's to new group's | 260ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Same click. JS sets the start and end heights in px; the transition is on `height` of the list wrapper alone, the one layout animation on the site (one short wrapper, once per click; `transform` cannot move the content below). Not on load. |
+
 Not in v1: page transitions, theme-change transitions (theme switches instantly), parallax, cursor effects, looping or pulsing anything, scroll-jacking.
 
-`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible; JS does not add `rv-on`, and CSS also forces `.rv` visible in case it was added. The stack filter still works, with no slide and no stagger: the underline jumps and the new items are simply there.
+`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible; JS does not add `rv-on`, and CSS also forces `.rv` visible in case it was added. The stack filter still works, with no slide, no stagger and (option B) no height animation: the underline jumps and the new items are simply there.
 
 ---
 
@@ -351,7 +358,7 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 | Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only interactive icons on the site. |
 | Stack filter button (the ghost button) | Text only: label `--text`, 600 16px, padding 0 10px (first one pulled -10px so its label meets the gutter), min height 48px, no fill, no border, `white-space: nowrap`. Pressed: the shared 2px `--lead` underline under the label, on the strip's 1px `--rule`. | 2px `--text` underline under the label (not pressed) | ring, `outline-offset: -2px` (inside, so the scrolling strip cannot clip it) | `translateY(1px)` | `<button type="button" aria-pressed aria-controls="sg-<category>">` in a `role="group"` with `aria-label="Stack category"`. Tab moves between them; Enter or Space selects. Exactly one is pressed; pressing the pressed one does nothing. This is the third button type (primary, secondary, ghost) and appears only here. It cannot be confused with the nav: it sits in the page body on its own hairline, and the nav has no hairline. |
 | Stack logo | 24x24, `fill: currentColor` (= `--text`), `aria-hidden` (the name beside it is the text) | none (not interactive) | | | Monochrome in both themes; see the Stack section below. |
-| Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for concepts with no product, so no mark exists: REST APIs, Webhooks, API authentication (section 14). |
+| Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for concepts and languages with no product, so no mark exists: REST APIs, Webhooks, API authentication, SQL (section 14). |
 | Input / textarea | Transparent, 1px `--field-border`, radius 0, padding 12px 14px, min height 48px (textarea 180px, vertical resize), 18px text | | ring with offset 0, border `--focus` | | Error: 2px `--error` border. Readonly (sending): text `--muted`. Never filled, so it cannot be mistaken for a button. |
 | Primary button | Fill `--support`, label `--on-support`, 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF", Contact "Send message". Busy: `aria-disabled`, no hover change. |
 | Secondary button | Transparent, label `--text`, 1.5px `--text` border, same size as primary | Fill `--text`, label `--bg` | ring | `translateY(1px)` | Home "Contact" only. |
@@ -373,7 +380,7 @@ Stack logos (round 3):
 - Every item has a mark. Official marks only: Simple Icons (CC0) first, otherwise the brand's own press-kit file. Never redrawn, recolored per brand, outlined, cropped or combined. Paths are copied into the build as-is (the mockup keeps them in one inline SVG sprite of `<symbol>`s; the build can do the same or inline each SVG).
 - **One treatment: monochrome in `--text`.** Brand colors were checked and rejected: Express, Vercel, Next.js, Cursor, JSON, MCP, ElevenLabs and Netlify are black (invisible on the dark background), and JavaScript's yellow, n8n's pink and Node's green fail 3:1 on the light background. Keeping some in color and others mono would break the one-treatment rule, and 41 brand colors next to Nik's two accents would bury them.
 - Logos are text color, never `--lead`: the accents keep their jobs (section 4).
-- The fallback tile is the one designed mark. It is plainly not a logo (an outlined initial, the same for every such item), so it can never pass for an invented brand. Rule for the letter: the first letter of the item's own name, uppercase. Round 4: only the three concepts use it; every product has its real mark.
+- The fallback tile is the one designed mark. It is plainly not a logo (an outlined initial, the same for every such item), so it can never pass for an invented brand. Rule for the letter: the first letter of the item's own name, uppercase. Round 4: only the three concepts use it; every product has its real mark. Round 7: SQL also uses it (`S`), because SQL is a language standard with no owner and no official logo, not a product.
 - Each mark is optically the same size: Simple Icons paths already fill a 24 box; press-kit files get their viewBox trimmed to the mark's bounds (whitespace only, the mark is untouched).
 - Raster-only marks (CapCut ships no vector): the official PNG becomes a CSS mask filled with `currentColor` (`background: currentColor; mask: url(...) center / contain no-repeat`), so it follows the theme like the SVGs. Prepare the mask once: luminance to alpha, cropped square to the mark's bounds, 96px. Never traced or redrawn.
 
@@ -427,6 +434,8 @@ Specific to this site:
 
 `npm run detect -- src/` on today's code (2026-12-20): no findings, regex-only scan (10 files); the rendered-page scan was not run for this direction doc.
 
+Round 7 mockup scan (2026-12-20), after adding SQL and the height control, served locally (`python3 -m http.server`): `npm run detect -- --json --viewport <WxH>` on the CV, `?theme=dark`, at 390x844 and 1440x900, with `height=a` and `height=b`, each with `stack=languages` and `stack=data-and-apis` (8 scans), plus 768x1024 default, plus the file itself: all `[]`. No sideways overflow. Playwright: A keeps Experience fixed across all seven groups at 390 and 1440 (after the 252px fix); B animates and clears its inline height; both instant under reduced motion.
+
 Round 6 mockup scan (2026-12-20), after moving Stack to the top of the CV, served locally (`python3 -m http.server`): `npm run detect -- --json --viewport <w>` on the CV, `?theme=dark` and `?theme=light`, at 390x844, 768x1024 and 1440x900 (6 scans), plus CV at 390 with `?stack=ai-and-automation` and `?stack=currently-learning`, plus the file itself: all `[]`. No sideways overflow in any CV shot.
 
 Round 5 mockup scan (2026-12-20), served locally (`python3 -m http.server`): `npm run detect -- --json --viewport <w>` on CV and Work, dark and light, at 390x844, 768x1024 and 1440x900 (12 scans), plus CV at 390 with `?stack=ai-and-automation` and `?stack=currently-learning`, plus the file itself: all `[]`. Behavior checked in Playwright at 390 and 1440: click and keyboard (Shift+Tab, Enter) both switch the group and `aria-pressed`, the focus ring shows, the underline lands under the pressed label, the items carry the `stack-in` animation, it is `none` under reduced motion, and the page has 0px sideways overflow.
@@ -439,7 +448,9 @@ Round 3 mockup scan (2026-12-20), served locally: `impeccable detect --json --vi
 
 Nik chose option 1: the support color fills the one primary button on every page ("Read my CV" on Home, "Download PDF" on CV, "Send message" on Contact). Blue with white text on dark, orange with black text on light. Option 2 (a support block behind "master of a few") is dropped, and the mockup's accent control is gone. The rule this gives the builder is in section 4: a filled block is `--support`, a stroke or colored text is `--lead`.
 
-The mockup's one remaining control (the grey dashed bar at the top, not part of the design) is the contact form state.
+The mockup's controls (the grey dashed bar at the top, not part of the design) are the stack list height (round 7) and the contact form state.
+
+Mockup stack list height (round 7): the control "Stack list height" or `?height=a|b` with `#cv`; screenshots `screens/cv-height-dark-{390,1440}-{a,b}.png` (full CV page, Languages pressed). The control bar now has two selects.
 
 Mockup stack state: `?stack=<category>` with `#cv` (for example `?stack=frameworks#cv`) opens the CV with that category pressed; screenshots `screens/cv-stack-dark-{390,1440}-<category>.png`, plus `-nojs` for the no-JavaScript list.
 
@@ -448,7 +459,8 @@ Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plu
 Also for Nik:
 - The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
 - Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
-- Nik to confirm (round 5): the PDF's "PostgreSQL and SQL" is now just PostgreSQL in the stack (SQL is not in his stack list), and the two AI practices (agentic workflows, parallel AI agents) stay as a Skills line labeled `Working with AI` because they are not tools. Add SQL to Data and APIs, or change the label, if he wants.
+- Resolved in round 7: SQL is in Data and APIs, right before PostgreSQL (spec updated). Still Nik to confirm (round 5): the two AI practices (agentic workflows, parallel AI agents) stay as a Skills line labeled `Working with AI` because they are not tools.
+- Nik to pick (round 7): stack list height A (reserved) or B (fits, animates). Recommendation B; see section 7, CV.
 - Nik to confirm: the CV summary wording. (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
 
 ---
@@ -473,6 +485,7 @@ Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` in
 | | Webhooks | **Fallback `W`** | A concept, no mark. |
 | | API authentication | **Fallback `A`** | A concept, no mark. |
 | | JSON | JSON | Simple Icons `json` |
+| | SQL | **Fallback `S`** | A language standard, no owner, no official mark. |
 | | PostgreSQL | PostgreSQL | Simple Icons `postgresql` |
 | | Postman | Postman | Simple Icons `postman` |
 | | cURL | curl | Simple Icons `curl` |
@@ -501,6 +514,6 @@ Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` in
 | Currently learning | TypeScript | TypeScript | Simple Icons `typescript` |
 | | Next.js | Next.js | Simple Icons `nextdotjs` |
 
-41 items: 38 real marks (31 Simple Icons slugs with React used twice, OpenAI's Blossom, and the five official files above), 3 fallback tiles for the concepts (REST APIs, Webhooks, API authentication). Trademark note: the marks name tools Nik uses; nothing implies endorsement. No credit or licence line ships (Nik's call, round 4); the source files and their notes stay in `docs/mockups/logo-sources/` for the record.
+42 items: 38 real marks (31 Simple Icons slugs with React used twice, OpenAI's Blossom, and the five official files above), 4 fallback tiles (REST APIs, Webhooks, API authentication, SQL). Trademark note: the marks name tools Nik uses; nothing implies endorsement. No credit or licence line ships (Nik's call, round 4); the source files and their notes stay in `docs/mockups/logo-sources/` for the record.
 
 For the builder: copy the five new marks from the mockup's sprite (`#i-antigravity`, `#i-veo`, `#i-hermes`, `#i-codex` with its mask `#m-codex`) and the `.logo-mask` / `.logo-capcut` rule (the CapCut mask is an inline data URI; in the build it can be a file in `public/`). Do not re-derive them from the source files.

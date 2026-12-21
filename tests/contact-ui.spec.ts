@@ -166,8 +166,92 @@ test("native form posts without a query and returns a server page @nojs", async 
   expect(new URL(request.url()).search).toBe("");
   expect(request.postData()).toContain("message=First+line%0D%0ASecond+line");
   await expect(page).toHaveURL("/contact/result/email");
-  await expect(page.locator("main")).toContainText("Enter an email address I can reply to");
+  await expect(page.locator("main h2")).toHaveText("Your message didn't send.");
+  await expect(page.locator("main")).toContainText(
+    "Enter an email address I can reply to, like name@example.com.",
+  );
   await expect(page.getByRole("navigation")).toBeVisible();
-  await page.locator("main").getByRole("link", { name: "Contact" }).click();
+  await page.locator("main").getByRole("link", { name: "Back to the form" }).click();
   await expect(page).toHaveURL("/contact");
+});
+
+test("every native outcome page shows its heading, copy and next step @nojs", async ({ page }) => {
+  const outcomes = [
+    {
+      slug: "sent",
+      heading: "Message sent.",
+      body: "Thanks. I'll reply by email.",
+      link: "Send another message",
+      linkedIn: false,
+    },
+    {
+      slug: "failed",
+      heading: "Your message didn't send.",
+      body: "Wait a minute, then send it again from the form. If it fails twice, message me on LinkedIn instead.",
+      link: "Back to the form",
+      linkedIn: true,
+    },
+    {
+      slug: "limited",
+      heading: "Your message didn't send.",
+      body: "Too many messages came from this connection in a short time. Wait a few minutes, then send it again, or message me on LinkedIn.",
+      link: "Back to the form",
+      linkedIn: true,
+    },
+    {
+      slug: "name",
+      heading: "Your message didn't send.",
+      body: "Enter your name.",
+      link: "Back to the form",
+      linkedIn: false,
+    },
+    {
+      slug: "email",
+      heading: "Your message didn't send.",
+      body: "Enter an email address I can reply to, like name@example.com.",
+      link: "Back to the form",
+      linkedIn: false,
+    },
+    {
+      slug: "message",
+      heading: "Your message didn't send.",
+      body: "Write a message before sending.",
+      link: "Back to the form",
+      linkedIn: false,
+    },
+    {
+      slug: "long",
+      heading: "Your message didn't send.",
+      body: "Keep your message under 5000 characters.",
+      link: "Back to the form",
+      linkedIn: false,
+    },
+  ];
+
+  for (const item of outcomes) {
+    const response = await page.goto(`/contact/result/${item.slug}`);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle("Contact | Nik Malhotra");
+    await expect(page.locator("main h1")).toHaveText("Contact");
+    await expect(page.locator("main h2")).toHaveText(item.heading);
+    await expect(page.locator("main p")).toHaveText(item.body);
+    if (item.linkedIn) {
+      await expect(page.locator("main").getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+        "href", "https://linkedin.com/in/mvlhotra",
+      );
+    }
+    const back = page.locator("main").getByRole("link", { name: item.link });
+    await expect(back).toHaveAttribute("href", "/contact");
+  }
+});
+
+test("unknown contact result paths fall through to the static 404 page @nojs", async ({ page }) => {
+  for (const path of ["/contact/result/never-seen-before", "/contact/result/bogus", "/contact/result"]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveTitle("Page not found | Nik Malhotra");
+    await expect(page.locator("main h1")).toHaveText("Page not found.");
+    await expect(page.locator("main")).toContainText("This address doesn't lead anywhere.");
+    await expect(page.locator("main").getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+  }
 });

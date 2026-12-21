@@ -91,6 +91,11 @@
   max-width: var(--contact-measure);
 }
 
+.contact-outcome {
+  margin-top: var(--form-offset);
+  max-width: var(--contact-measure);
+}
+
 .contact-form .btn {
   margin-top: var(--space-6);
   width: 100%;
@@ -106,7 +111,8 @@
   overflow-wrap: anywhere;
 }
 
-.contact-sent .link {
+.contact-sent > .link,
+.contact-outcome > .link {
   display: inline-block;
   margin-top: var(--space-5);
 }

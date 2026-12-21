@@ -198,3 +198,15 @@ test("native outcome HTML and RSC contain no private address or settings", async
     }
   }
 });
+
+test("unknown contact result paths return 404 HTML on first hit", async ({ request }) => {
+  const unique = `unknown-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  for (const path of [`/contact/result/${unique}`, "/contact/result/toString", "/contact/result"]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(404);
+    const html = await response.text();
+    expect(html).toContain("<title>Page not found | Nik Malhotra</title>");
+    expect(html).toContain("Page not found");
+    expect(html).not.toContain("__next_error__");
+  }
+});

@@ -1,0 +1,159 @@
+# Report 005: neon
+
+**Branch:** `neon/005`
+**Status:** done
+
+## What I built
+1. **Tokens and shared styles (`src/app/globals.css`):** Replaced the old single-theme styles, `--accent`, `rgba()` hairlines, `560px` breakpoint, orange-period nav marker, and `.project-*` rules with the dark and light token sets from `DESIGN.md` (dark default on `:root`, light under `@media (prefers-color-scheme: light)` when `data-theme="dark"` is not set and under `:root[data-theme="light"]`), spacing scale (`--space-1` through `--space-11`), responsive layout tokens (`--gutter`, `--cols`, `--gap`, `--section` at 640px and 1024px), Archivo type scale (`.display`, `.h1`, `.h2`, `.h3`, `.lead-text`, `.small`), focus ring, `.link`, `.icon-btn`, `.btn` / `.btn-primary` / `.btn-secondary`, header/footer shell, 404 layout and broken line, shared section reveal rules (`.rv-on .rv.below`), and `prefers-reduced-motion: reduce` overrides.
+2. **Theme (`src/app/layout.tsx`, `src/components/ThemeFlip.tsx`):** Added the blocking inline `<head>` script that adds the `js` class to `<html>` and reads a validated saved `theme` (`light` or `dark`, guarded with `try/catch`) to set `data-theme` only when saved, with `suppressHydrationWarning` on `<html>` only and no URL query override. Built `ThemeFlip` with `useSyncExternalStore` (no `setState` in effects) so server HTML renders `aria-label="Switch theme"` and the client syncs `"Switch to light theme"` / `"Switch to dark theme"` and responds live to `prefers-color-scheme` changes when no choice is stored. Included a `useLayoutEffect` guard to re-apply saved attributes after React Strict Mode dev remounts per the Next.js guide.
+3. **Shell (`src/components/SiteNav.tsx`, `src/app/layout.tsx`, `src/app/cv/page.tsx`, `src/app/contact/page.tsx`):** Updated the header to "Nik Malhotra", nav links Home (`/`), Work (`/work`), CV (`/cv`), and Contact (`/contact`) with exact-match `aria-current="page"` (`pathname === href`, so `/work/missing` marks nothing), and `ThemeFlip` in the header. Updated the footer to the 1px `--rule` divider with only the GitHub (`https://github.com/mvlhotra`) and LinkedIn (`https://linkedin.com/in/mvlhotra`) SVG marks. Removed every `mailto:` link and visible email address from `layout.tsx`, `cv/page.tsx`, and `contact/page.tsx`.
+4. **Reveal (`src/components/Reveal.tsx`):** Built the shared section reveal observer mounted once in `RootLayout`. It watches `usePathname()`, skips hidden Cache Components `<Activity>` DOM (`getClientRects().length === 0`), only adds `rv-on` to `<html>` and `.below` to `.rv` blocks whose `top >= window.innerHeight` after the `IntersectionObserver` (`rootMargin: "0px 0px -10% 0px"`, `threshold: 0`) is set up, reveals immediately on `focusin`, stays off (and un-hides dynamically) under `prefers-reduced-motion: reduce`, fails open without JS or on error, and disconnects/cleans up on route changes.
+5. **Work (`src/app/work/page.tsx`, `src/app/work/work.css`):** Built `/work` with title `Work | Nik Malhotra`, h1 `Work`, and the `--support` panel containing only `Coming soon, stay tuned.` and the static unfinished line SVG in `--on-support`.
+6. **Redirects and 404 (`next.config.ts`, `src/app/not-found.tsx`, deleted `src/app/projects/**`):** Deleted `src/app/projects/**` while keeping `src/content/projects.ts`. Added temporary (`permanent: false`, HTTP 307) redirects for `/projects` and `/projects/:path*` to `/work` in `next.config.ts`. Added root server component `src/app/not-found.tsx` (no client components, no reveal, statically prerendered `/_not-found` with HTTP 404, title `Page not found | Nik Malhotra`, h1 `Page not found.` with lead period, two-SVG broken line, copy, and `Home` / `Work` / `CV` links visible with JS off).
+7. **Minimal Home update (`src/app/page.tsx`):** Replaced only the old "Currently building" link pointing to the deleted `/projects/quiet-layer` route so Home stays minimal for brief 006 and has no broken link.
+8. **Playwright test matrix and suites (`playwright.config.ts`, `tests/**`):** Expanded Playwright to four projects (`desktop-dark`, `desktop-light`, `phone-dark`, `phone-light`). Updated `tests/smoke.spec.ts` (nav, routes, Work panel, footer links, reduced motion, no-JS full content) and added `tests/theme.spec.ts` (system default + live OS change, flip + reload persistence, no-flash pre-hydration check), `tests/routes.spec.ts` (307 redirects without following, 404 with JS off, 404 exact-nav and 0-overflow check, outside the no-console-errors hook), and `tests/privacy.spec.ts` (asserts no `mailto:` and, when `CONTACT_TO_EMAIL` or `PRIVACY_EMAIL` is set, no occurrence of the address in HTML, RSC payloads, DOM, or loaded client JS).
+
+## Files changed
+- `next.config.ts` (modified)
+- `playwright.config.ts` (modified)
+- `src/app/globals.css` (modified)
+- `src/app/layout.tsx` (modified)
+- `src/app/page.tsx` (modified)
+- `src/app/cv/page.tsx` (modified)
+- `src/app/contact/page.tsx` (modified)
+- `src/app/not-found.tsx` (new)
+- `src/app/work/page.tsx` (new)
+- `src/app/work/work.css` (new)
+- `src/app/projects/page.tsx` (deleted)
+- `src/app/projects/[slug]/page.tsx` (deleted)
+- `src/app/projects/[slug]/not-found.tsx` (deleted)
+- `src/components/SiteNav.tsx` (modified)
+- `src/components/ThemeFlip.tsx` (new)
+- `src/components/Reveal.tsx` (new)
+- `tests/smoke.spec.ts` (modified)
+- `tests/theme.spec.ts` (new)
+- `tests/routes.spec.ts` (new)
+- `tests/privacy.spec.ts` (new)
+- `reports/screens/005/**` (new, 18 screenshots for opus)
+- `reports/005-neon.md` (new)
+
+## Checks run and results
+
+### `npm run check`
+```text
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+> portfolio@0.1.0 lint
+> eslint
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 20ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 216ms
+✓ Finished TypeScript in 902ms
+✓ Collecting page data using 7 workers in 273ms
+✓ Generating static pages using 7 workers (6/6) in 141ms
+  Finalizing page optimization in 11ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /contact
+├ ○ /cv
+└ ○ /work
+
+○  (Static)  prerendered as static content
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 84 tests using 5 workers
+  84 passed (8.2s)
+```
+
+### Privacy test env-var path check
+```text
+CONTACT_TO_EMAIL=probe-example@invalid.test npx playwright test tests/privacy.spec.ts --project=desktop-dark
+Running 1 test using 1 worker
+  ✓  1 [desktop-dark] › tests/privacy.spec.ts:28:3 › Privacy › no mailto or private address appears in HTML, RSC payload, or client scripts (3.0s)
+  1 passed (3.8s)
+```
+
+### `npm run detect -- src/`
+```text
+> portfolio@0.1.0 detect
+> ./.claude/skills/impeccable/scripts/impeccable detect src/
+
+12 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+Exit code: `0` (0 findings).
+
+### Rendered `impeccable detect` scans (`--cdp` against `next start`, both themes, every route)
+Executed via `npm run --silent detect -- --cdp 9225 --target http://127.0.0.1:3105<route>` against Playwright-controlled Chromium (`colorScheme: "dark"` and `colorScheme: "light"`, 1440x900) on `next start`:
+```text
+[dark] / (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /work (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /cv (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /contact (HTTP 200, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[dark] /missing (HTTP 404, bg=rgb(14, 14, 18), exit=0): (clean, no output)
+[light] / (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /work (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /cv (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /contact (HTTP 200, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+[light] /missing (HTTP 404, bg=rgb(246, 247, 249), exit=0): (clean, no output)
+```
+
+### Screenshots for opus (`reports/screens/005/`)
+Captured at 390x844, 768x1024, and 1440x900 in both dark and light themes after `document.fonts.ready`:
+```text
+saved home-dark-390.png (overflow=0px)
+saved work-dark-390.png (overflow=0px)
+saved 404-dark-390.png (overflow=0px)
+saved home-dark-768.png (overflow=0px)
+saved work-dark-768.png (overflow=0px)
+saved 404-dark-768.png (overflow=0px)
+saved home-dark-1440.png (overflow=0px)
+saved work-dark-1440.png (overflow=0px)
+saved 404-dark-1440.png (overflow=0px)
+saved home-light-390.png (overflow=0px)
+saved work-light-390.png (overflow=0px)
+saved 404-light-390.png (overflow=0px)
+saved home-light-768.png (overflow=0px)
+saved work-light-768.png (overflow=0px)
+saved 404-light-768.png (overflow=0px)
+saved home-light-1440.png (overflow=0px)
+saved work-light-1440.png (overflow=0px)
+saved 404-light-1440.png (overflow=0px)
+```
+
+## Decisions and trade-offs
+- **Layout-mounted `Reveal` (`src/components/Reveal.tsx`):** Mounted once inside `RootLayout` so pages remain pure Server Components and simply add `className="rv"` to revealable blocks (matching `docs/mockups/index.html` and `DESIGN.md` section 9). Briefs 006, 007, and 008 do not need to wrap sections in a client boundary.
+- **Temporary placeholder selectors in `src/app/globals.css`:** Because `src/app/page.tsx`, `src/app/cv/page.tsx`, and `src/app/contact/page.tsx` remain minimal placeholders until briefs 006, 007, and 008 land, scoped `.home` and `.page` rules built on the new tokens remain in `globals.css` so those routes render cleanly and pass `impeccable detect` today without colliding with `.wrap` / `.page-top` or co-located page CSS in briefs 006 to 008.
+- **No-flash test approach (`tests/theme.spec.ts`):** After saving the opposite theme to `localStorage`, the test fulfills `/_next/static/**/*.js` with empty JS and checks `data-theme`, `html.js`, and computed `html`/`body` background colors at `domcontentloaded`. This proves the blocking inline `<head>` script sets the theme before React hydrates and avoids Chromium network-abort console errors.
+- **Privacy test env var (`tests/privacy.spec.ts`):** Always asserts zero `mailto:` across HTML, RSC payloads, DOM, and client scripts on all routes, and reads `CONTACT_TO_EMAIL` (with `PRIVACY_EMAIL` fallback) from the environment when provided so Nik's address is never hard-coded in the repository.
+
+## What broke or surprised me
+- **404 broken-line SVG overflow at 390px:** Two `<svg>` elements without explicit `width` attributes inside `.not-found-line { display: flex; gap: 48px; }` used the browser's 300px intrinsic SVG width (`min-width: auto`), causing a 280px horizontal overflow at 390px (`648px` vs `350px` content width). Setting `flex: 1 1 0; min-width: 0; width: 0;` on `.not-found-line svg` fixed the overflow to `0px` at all widths, and an overflow assertion on `/work/missing` was added to `tests/routes.spec.ts`.
+- **Network requirement for build and scans:** `next/font/google` (Archivo) requires network access during `npm run build`, and Playwright / `impeccable detect --cdp` require local port binding and access to the cached impeccable engine.
+
+## Open questions / [Nik to fill] items
+- Ready for code review by **astra** and visual verdict on `reports/screens/005/` by **opus**.
+- Note for future briefs (006, 007, 008): mark revealable blocks with `className="rv"` (`<Reveal />` is already mounted in `RootLayout`).

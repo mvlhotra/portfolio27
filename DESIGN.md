@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: draft for Nik's approval, round 3. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
+Status: final design round (round 4), ready for team review. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses), then with Nik's final calls (round 4: the second accent fills the primary button, and every product in the stack gets its real logo). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -16,7 +16,7 @@ Status: draft for Nik's approval, round 3. Written by opus (designer) on 2026-12
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." followed by his stack with logos (round 3), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Still open: which job the second accent takes on Home (section 13), and the intro wording (section 3, Nik to confirm).
+Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." followed by his stack with logos (round 3), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Also settled in round 4: the second accent fills the one primary button on every page (section 4), and every product in the stack shows its real logo, including the ones without a Simple Icons entry (section 14). Still open: the intro wording (section 3, Nik to confirm).
 
 ---
 
@@ -75,8 +75,8 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | `--muted` | `#B4B0A8` | Secondary text only: dates, footer meta, the tagline. Never body paragraphs. |
 | `--rule` | `#3A3A42` | Hairline rules (decorative, see note). |
 | `--lead` | `#FF7200` | Lead accent, line and text only: links, hero period, signature line, current-nav underline, icon hover, focus ring. |
-| `--on-lead` | `#000000` | Text on `--lead`, only if option 2 in section 13 wins (primary button fill). |
-| `--support` | `#0A04BF` | Support accent, solid fills only: the primary button (option 1, recommended), the Work panel, text selection. |
+| `--on-lead` | `#000000` | Reserved. No element fills with `--lead` (the primary button takes `--support`); kept so a future fill has a checked label color. |
+| `--support` | `#0A04BF` | Support accent, solid fills only: the one primary button on every page, the Work panel, text selection. |
 | `--on-support` | `#FFFFFF` | Text on `--support` fills. |
 | `--focus` | `#FF7200` | Focus ring. |
 | `--error` | `#FF8A95` | Field error border and message, send-failed heading. Pink-red on purpose, so it is not confused with the orange lead. |
@@ -92,7 +92,7 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | `--muted` | `#53545C` | Secondary text only. |
 | `--rule` | `#C9CCD3` | Hairline rules (decorative). |
 | `--lead` | `#0A04BF` | Lead accent, line and text only (same jobs as dark). |
-| `--on-lead` | `#FFFFFF` | Text on `--lead`, only if option 2 wins. |
+| `--on-lead` | `#FFFFFF` | Reserved (same as dark). |
 | `--support` | `#FF7200` | Support accent, solid fills only (same jobs as dark). |
 | `--on-support` | `#000000` | Text on `--support` fills. |
 | `--focus` | `#0A04BF` | Focus ring. |
@@ -109,8 +109,8 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | `--muted` on `--surface` | 8.18 | 6.31 | All text |
 | `--lead` on `--bg` | 7.03 | 10.99 | All text, lines, focus ring |
 | `--lead` on `--surface` | 6.45 | 9.87 | All text, focus ring |
-| `--on-lead` on `--lead` | 7.66 (black on orange) | 11.78 (white on blue) | Button labels (option 2 only) |
-| `--on-support` on `--support` | 11.78 (white on blue) | 7.66 (black on orange) | Primary button labels (option 1), all text in the Work panel |
+| `--on-lead` on `--lead` | 7.66 (black on orange) | 11.78 (white on blue) | Reserved; no `--lead` fill ships |
+| `--on-support` on `--support` | 11.78 (white on blue) | 7.66 (black on orange) | Primary button labels, all text in the Work panel |
 | `--error` on `--bg` | 8.55 | 6.63 | Error text and the 2px error border |
 | `--error` on `--surface` | 7.84 | not used | |
 | `--field-border` on `--bg` | 8.91 | 7.02 | Input boundary (needs 3:1 as a UI component: passes) |
@@ -125,7 +125,7 @@ Spec reference values, re-measured: blue on black 1.78, orange on white 2.74, or
 ### Color rules
 - Dark: orange is the only colored text or line. Blue appears only as a solid fill carrying white text, or as `::selection` background (white text). Never blue text, blue lines, blue dots, blue borders on dark.
 - Light: blue is the only colored text or line. Orange appears only as a solid fill carrying black text, or as `::selection` background (black text). Never orange text, orange lines, orange dots on light.
-- Lead = lines and text. Support = solid fills. With option 1 (recommended) nothing on the site breaks this split, so the builder has one rule: if it is a filled block, it is `--support`; if it is a stroke or colored text, it is `--lead`.
+- Lead = lines and text. Support = solid fills (settled by Nik, round 4). Nothing on the site breaks this split, so the builder has one rule: if it is a filled block, it is `--support`; if it is a stroke or colored text, it is `--lead`.
 - Per page, the lead accent appears on at most: links, the hero period (Home), one drawing, the current-nav underline, icon hover. Everything else is `--text` or `--muted`.
 - `--error` is the only other hue, and only in the contact form's error and failed states. Errors never rely on color alone: every error has a text message.
 - Solid colors only. No gradients, no opacity tints of the accents, no `rgba()` hairlines (use `--rule`).
@@ -342,9 +342,9 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 | Nav link | `--text`, no underline; current: 2px `--lead` bar | 2px `--text` underline (non-current) | ring | | 44px min tap height. |
 | Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only interactive icons on the site. |
 | Stack logo | 24x24, `fill: currentColor` (= `--text`), `aria-hidden` (the name beside it is the text) | none (not interactive) | | | Monochrome in both themes; see the Stack section below. |
-| Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for items with no usable official mark (section 14). |
+| Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for concepts with no product, so no mark exists: REST APIs, Webhooks, API authentication (section 14). |
 | Input / textarea | Transparent, 1px `--field-border`, radius 0, padding 12px 14px, min height 48px (textarea 180px, vertical resize), 18px text | | ring with offset 0, border `--focus` | | Error: 2px `--error` border. Readonly (sending): text `--muted`. Never filled, so it cannot be mistaken for a button. |
-| Primary button | Fill `--support`, label `--on-support` (option 1; option 2 keeps `--lead` / `--on-lead`), 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF", Contact "Send message". Busy: `aria-disabled`, no hover change. |
+| Primary button | Fill `--support`, label `--on-support`, 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF", Contact "Send message". Busy: `aria-disabled`, no hover change. |
 | Secondary button | Transparent, label `--text`, 1.5px `--text` border, same size as primary | Fill `--text`, label `--bg` | ring | `translateY(1px)` | Home "Contact" only. |
 | Theme flip | One `<button type="button">` (icon button). Shows the theme you will switch **to**: a moon in light, a sun in dark. `aria-label` = `Switch to dark theme` / `Switch to light theme`. | color `--lead` | ring | | See below. |
 
@@ -364,8 +364,9 @@ Stack logos (round 3):
 - Every item has a mark. Official marks only: Simple Icons (CC0) first, otherwise the brand's own press-kit file. Never redrawn, recolored per brand, outlined, cropped or combined. Paths are copied into the build as-is (the mockup keeps them in one inline SVG sprite of `<symbol>`s; the build can do the same or inline each SVG).
 - **One treatment: monochrome in `--text`.** Brand colors were checked and rejected: Express, Vercel, Next.js, Cursor, JSON, MCP, ElevenLabs and Netlify are black (invisible on the dark background), and JavaScript's yellow, n8n's pink and Node's green fail 3:1 on the light background. Keeping some in color and others mono would break the one-treatment rule, and 41 brand colors next to Nik's two accents would bury them.
 - Logos are text color, never `--lead`: the accents keep their jobs (section 4).
-- The fallback tile is the one designed mark. It is plainly not a logo (an outlined initial, the same for every such item), so it can never pass for an invented brand. Rule for the letter: the first letter of the item's own name, uppercase (`Google Veo` takes `V`, the product word).
+- The fallback tile is the one designed mark. It is plainly not a logo (an outlined initial, the same for every such item), so it can never pass for an invented brand. Rule for the letter: the first letter of the item's own name, uppercase. Round 4: only the three concepts use it; every product has its real mark.
 - Each mark is optically the same size: Simple Icons paths already fill a 24 box; press-kit files get their viewBox trimmed to the mark's bounds (whitespace only, the mark is untouched).
+- Raster-only marks (CapCut ships no vector): the official PNG becomes a CSS mask filled with `currentColor` (`background: currentColor; mask: url(...) center / contain no-repeat`), so it follows the theme like the SVGs. Prepare the mask once: luminance to alpha, cropped square to the mark's bounds, 96px. Never traced or redrawn.
 
 Buttons and links never look alike: buttons are filled or outlined blocks; links are underlined text. Nothing that is not clickable is underlined, filled with an accent or outlined.
 
@@ -420,40 +421,33 @@ Round 3 mockup scan (2026-12-20), served locally: `impeccable detect --json --vi
 
 ---
 
-## 13. Open question for Nik: the second accent's job on Home (compare in the mockup)
+## 13. Settled: the second accent's job (round 4)
 
-Open `docs/mockups/index.html` in a browser. The grey dashed bar at the top is the mockup's own controls, not part of the design. Each choice is in the URL, so a link reproduces a view. The controls for toggle placement and motion are gone (both decided); the remaining two are the second accent and the contact form state.
+Nik chose option 1: the support color fills the one primary button on every page ("Read my CV" on Home, "Download PDF" on CV, "Send message" on Contact). Blue with white text on dark, orange with black text on light. Option 2 (a support block behind "master of a few") is dropped, and the mockup's accent control is gone. The rule this gives the builder is in section 4: a filled block is `--support`, a stroke or colored text is `--lead`.
 
-| | Option 1, `?accent=action` (recommended) | Option 2, `?accent=mark` |
-|---|---|---|
-| What | The support color fills the primary button on every page: "Read my CV" on Home, "Download PDF" on CV, "Send message" on Contact. Blue with white text on dark, orange with black text on light. | A solid support block behind "master of a few" in the tagline, text `--on-support`, like a marker stroke. |
-| Its job | "This is the thing to press." | "This is the part that matters." |
-| For | It turns the two accents into one rule a builder cannot get wrong: lead = lines and colored text, support = solid fills (button, Work panel, selection). Home gets its second color in the most useful spot. Nothing is added. | Ties the color to the tagline's meaning. |
-| Against | On dark the blue block is darker than the orange line above it, so the button is quieter than in round 1. In the screenshots it still reads as the clear action (white label, 11.78:1). | It reads like selected text or a link (both are blue blocks on the web). It hangs Home's color on a tagline Nik may change. And it adds a sixth thing to the first screen. |
-
-**Recommendation: option 1.** It gives the second accent a job, not a decoration, and makes the color system simpler at the same time.
+The mockup's one remaining control (the grey dashed bar at the top, not part of the design) is the contact form state.
 
 Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plus `#contact`. With `form=failed` or `form=limited`, every send in the mockup ends that way, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
 
 Also for Nik:
 - The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
 - Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
-- Nik to confirm: the CV summary wording, and that "Hermes" in his stack means the Hermes agent (the Hermes in Simple Icons is an unrelated parcel company, so it was not used).
+- Nik to confirm: the CV summary wording. (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
 
 ---
 
-## 14. Stack logo sources (round 3)
+## 14. Stack logo sources (round 4)
 
-Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` into a temp folder, nothing installed) and OpenAI's brand page (`openai.com/brand`, official logo kits). The SVG paths in the mockup are those files, unchanged.
+Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` into a temp folder, nothing installed), OpenAI's brand page (`openai.com/brand`, official logo kits) and, for the five products Simple Icons lacks, the official files in `docs/mockups/logo-sources/` (its `README.md` lists each source URL). The SVG paths in the mockup are those files, unchanged except where the table says so. Nik accepts the brand-terms risk of showing these marks on a personal portfolio (round 4), and no credit or licence line ships (his call).
 
 | Group | Item | Mark | Source |
 |---|---|---|---|
 | AI and automation | Claude | Claude | Simple Icons `claude` |
 | | Claude Code | Claude Code | Simple Icons `claudecode` |
-| | Codex | **Fallback `C`** | OpenAI's kit has only a Codex lockup (symbol + wordmark), and OpenAI's terms forbid cropping it; a full lockup would break the one-size row. |
+| | Codex | Codex app tile: a solid `currentColor` rounded square (rx 5.5 of 24) with the OpenAI Blossom knocked out of it | `logo-sources/codex.png` is OpenAI's own Codex app icon, and its mark is the same Blossom used for ChatGPT/OpenAI. Keeping the app-tile shape is why: it is the shape OpenAI ships for Codex, and it tells the two rows apart without a made-up mark. The Blossom inside is the same official path (15 of 24 units, centered), cut out with an SVG mask so it shows the page through it in both themes. |
 | | ChatGPT/OpenAI | OpenAI Blossom | OpenAI brand kit, `OAI_OpenAI-Blossom_Black.svg` (viewBox trimmed to the mark). Not in Simple Icons. |
 | | Gemini | Google Gemini | Simple Icons `googlegemini` |
-| | Antigravity CLI | **Fallback `A`** | Not in Simple Icons; no public press kit found. |
+| | Antigravity CLI | Google Antigravity | `logo-sources/antigravity.svg`, Google's one-color press-kit icon (covers the CLI). Fill set to `currentColor`, viewBox trimmed to the mark. |
 | | Cursor | Cursor | Simple Icons `cursor` |
 | | MCP | Model Context Protocol | Simple Icons `modelcontextprotocol` |
 | | n8n | n8n | Simple Icons `n8n` |
@@ -483,11 +477,13 @@ Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` in
 | | Netlify | Netlify | Simple Icons `netlify` |
 | | Sentry | Sentry | Simple Icons `sentry` |
 | | Jira | Jira | Simple Icons `jira` |
-| Content creation | CapCut | **Fallback `C`** | Not in Simple Icons (ByteDance's parent mark is, but that is a different brand); no public press kit found. |
-| | Google Veo | **Fallback `V`** | Not in Simple Icons; no public press kit found. |
+| Content creation | CapCut | CapCut | `logo-sources/capcut.png` (ByteDance's white-on-black PNG; no vector exists). Rendered as a CSS mask filled with `currentColor` (section 10, raster-only marks). |
+| | Google Veo | Veo play-and-sparkle | `logo-sources/veo.svg` (DeepMind's Veo nav icon). Its blue gradient fill is replaced with `currentColor` so it matches the monochrome row; the path is unchanged. viewBox trimmed to the mark. |
 | | ElevenLabs | ElevenLabs | Simple Icons `elevenlabs` |
-| | Hermes | **Fallback `H`** | Simple Icons `hermes` is the German parcel company, not this Hermes. |
+| | Hermes | Hermes Agent (Nous Research) | `logo-sources/hermes-agent.svg` (the Nous brand-kit file Hermes Agent's icon generator uses). Single path, fill `currentColor`, viewBox trimmed; Inkscape metadata dropped and coordinates rounded to whole units (1 unit = 0.005px at 24px), which halves the file without a visible change. It is drawn black-on-transparent, so on dark it reads as a negative; that is the one-treatment rule, accepted. |
 | Currently learning | TypeScript | TypeScript | Simple Icons `typescript` |
 | | Next.js | Next.js | Simple Icons `nextdotjs` |
 
-41 items: 33 official marks (31 Simple Icons slugs, React used twice, plus OpenAI's own kit), 8 fallback tiles. Trademark note: the marks name tools Nik uses; nothing implies endorsement. OpenAI's terms ask that its logo not be used more prominently than your own: at 24px in a list, it is not. Licenses to credit in the build: Ruby (CC BY-SA 2.5) and Sass (CC BY-NC-SA 3.0); a one-line credit in the repo README or a `/credits` comment is enough.
+41 items: 38 real marks (31 Simple Icons slugs with React used twice, OpenAI's Blossom, and the five official files above), 3 fallback tiles for the concepts (REST APIs, Webhooks, API authentication). Trademark note: the marks name tools Nik uses; nothing implies endorsement. No credit or licence line ships (Nik's call, round 4); the source files and their notes stay in `docs/mockups/logo-sources/` for the record.
+
+For the builder: copy the five new marks from the mockup's sprite (`#i-antigravity`, `#i-veo`, `#i-hermes`, `#i-codex` with its mask `#m-codex`) and the `.logo-mask` / `.logo-capcut` rule (the CapCut mask is an inline data URI; in the build it can be a file in `public/`). Do not re-derive them from the source files.

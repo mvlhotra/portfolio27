@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: final design round (round 4), ready for team review. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses), then with Nik's final calls (round 4: the second accent fills the primary button, and every product in the stack gets its real logo). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
+Status: design round 5, ready for team review. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons), then with the updated spec (round 3: Nik's stack on Work with logos, the CV rewritten for the web, the contact form's server responses), then with Nik's final calls (round 4: the second accent fills the primary button, and every product in the stack gets its real logo), then with the stack move (round 5: the stack leaves Work and becomes a filtered list on the CV page; Work is only "Coming soon, stay tuned."). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -16,7 +16,7 @@ Status: final design round (round 4), ready for team review. Written by opus (de
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." followed by his stack with logos (round 3), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Also settled in round 4: the second accent fills the one primary button on every page (section 4), and every product in the stack shows its real logo, including the ones without a Simple Icons entry (section 14). Still open: the intro wording (section 3, Nik to confirm).
+Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as only "Coming soon, stay tuned." (round 5), the stack with logos as a filtered list on the CV page, default Languages (round 5), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Also settled in round 4: the second accent fills the one primary button on every page (section 4), and every product in the stack shows its real logo, including the ones without a Simple Icons entry (section 14). Still open: the intro wording (section 3, Nik to confirm).
 
 ---
 
@@ -39,9 +39,11 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Hero | `Hey, I'm Nik.` | Fixed. The period is the lead accent color. |
 | Tagline | `Jack of all trades, master of a few.` (Nik, 2026-12-20; may change later) | Max 60 characters; the layout was also tested at 60. |
 | Intro (adapted from the resume's Professional Summary, Nik to confirm) | `I've spent 7+ years building B2B SaaS products, leading product engineering teams, and running my own AI-powered content marketing business for e-commerce brands. I do my best work where technology, problem-solving and people meet: understanding what a client needs, building the solution, and explaining it clearly to technical and business audiences.` | 2 sentences, 340 characters. Max 46ch per line below 1024, 58ch at 1024 and up. `e-commerce` is wrapped in `white-space: nowrap` (it broke at the hyphen at 390). Changes from the PDF: first person, "leading e-commerce brands" became "e-commerce brands" (the adjective is not in FACTS.md), "crafting solutions" became "building the solution". |
-| Work | `Coming soon, stay tuned.` | Nothing about what is in progress. |
-| Stack (Work) | h2 `Stack`, then Nik's seven groups in the spec's order and wording: AI and automation, Data and APIs, Languages, Frameworks, Deployment and tools, Content creation, Currently learning. Items exactly as listed in spec section 4, same order. | Longest item name: `API authentication` (18 chars); it wraps to two lines at 390, which is allowed. `ChatGPT/OpenAI` breaks only after the slash (`<wbr>`). |
-| Stack group notes | None, except Currently learning: `Learning now. Not on my CV yet.` | True from FACTS.md ("don't list TypeScript or Next.js"). Other groups get a note only when Nik writes one. |
+| Work | `Coming soon, stay tuned.` | The whole page body. Nothing about what is in progress, no stack (round 5). |
+| Stack (CV) | h2 `Stack`, then the category buttons (same seven names, same order; default `Languages`), then Nik's seven groups in the spec's order and wording: AI and automation, Data and APIs, Languages, Frameworks, Deployment and tools, Content creation, Currently learning. Items exactly as listed in spec section 4, same order. | Longest item name: `API authentication` (18 chars); it wraps to two lines at 390, which is allowed. `ChatGPT/OpenAI` breaks only after the slash (`<wbr>`). |
+| Stack group notes | None. Currently learning has no note either (Nik, round 5): its name says it. | |
+| Longest stack button | `Deployment and tools` (20 chars, about 160px at 16px 600) | Never wraps (`white-space: nowrap`); the strip scrolls instead (section 7, CV). |
+| CV skills (text) | `Client-facing: product demos, technical presentations, requirements gathering, stakeholder reporting, training` and `Working with AI: agentic workflows, parallel AI agents` | Both from the PDF. The PDF's three tool lines are gone from Skills: those tools are in the stack. |
 | Longest CV title | `Intermediate Software Developer, Team Lead` (42 chars) | Must not wrap mid-word at 390. |
 | Longest CV org line | `Accenture, Business Integration Architecture Analyst` | Wraps at 390, no truncation. |
 | CV client naming | "a provincial workers' compensation board" | Never name the client (FACTS.md). |
@@ -55,8 +57,7 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
 | Phone | None, anywhere. | |
 | CV summary | `I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.` | 3 sentences. Deliberately not the Home intro: Home says what kind of work Nik does; the CV summary says where he did it. Every clause traces to the PDF (one of the first developers, team lead, brand owners, agentic AI workflows). Nik to confirm the wording. |
-| CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. Skills keep the PDF's four groups, sentence case; TypeScript, Next.js and Shopify are not listed. |
-| CV to Work link | Last line of Skills: `Every tool, with logos: the stack on Work.` (the last words are the link) | Small size. The CV keeps resume skills; the full tool list lives once, on Work. |
+| CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. Skills keep only the two non-tool lines above; the tools live once, in the stack. TypeScript and Next.js appear only under the Currently learning button, never under Skills; Shopify nowhere. |
 | Rate limited | Heading `Your message didn't send.` Body: `Too many messages came from this connection in a short time. Nothing is lost: it is still in the form above. Wait a few minutes, then press Send message again, or message me on LinkedIn.` | Same block and placement as Send failed. |
 
 ---
@@ -209,12 +210,8 @@ The whole first screen at 1440x900 shows hero, tagline, line, intro and buttons 
 |---|---|---|---|
 | Title | h1 "Work", 40px below header. | 64px | 80px |
 | Panel | Full-bleed (edge to edge, ignores gutter) block of `--support` fill, padding 64px 20px, 48px below the title. Inside: h2-size line `Coming soon, stay tuned.` in `--on-support` (a `<p>`, not a heading), then the static "unfinished line" drawing (section 8) in `--on-support`, 48px below. Nothing else in the panel. | Padding 80px 32px, 64px below the title. | Spans content width (not full-bleed), padding 96px 64px; text in cols 1 to 8. |
-| Stack heading | h2 `Stack`, 64px below the panel. | 80px | 96px |
-| Stack group | 1px `--rule` line on top, 20px padding above the group heading (h3 size), first group 24px below the h2, 32px between groups. Items in **2 columns**, 16px column gap, starting 12px below the heading. | Same, 24px padding, **3 columns**, 24px gap. | The CV's two-column pattern: group heading (and note) in cols 1 to 3, items in cols 4 to 12 as **3 columns**, 32px gap. 32px padding, 48px between groups. |
-| Stack item | One row: logo (24px), 12px gap, name (body 18px, `--text`, line height 1.3). Min height 48px, 6px vertical padding, vertically centered. Names may wrap to 2 lines; the logo stays centered on the name. | same | same |
-| Currently learning | Last group, same layout, with the note `Learning now. Not on my CV yet.` (small, `--muted`) under its heading. Its heading and note, plus being last and kept apart by the rule, are what make it read as learning. No dimmed logos, no "beginner" badges or progress bars. | same | Note sits under the heading in cols 1 to 3. |
 
-The stack follows simibharaj.me's "my stack" directory (grouped, heading per group, logo + name rows) but without its tiles, hover cards or filters: plain rows on the page background, no borders around items, no cards. Items are not links in v1 (spec: links optional); 41 outbound links would add noise and no reader needs them. If Nik wants links later, the name becomes a text link (section 10) and the row stays the same.
+Nothing else on the page (round 5): the stack moved to the CV. The footer sits at the bottom of the viewport (site shell, page height).
 
 ### CV `/cv`
 | | 390 | 768 | 1440 |
@@ -223,7 +220,16 @@ The stack follows simibharaj.me's "my stack" directory (grouped, heading per gro
 | Summary | The CV summary from section 3 (not the PDF's Professional Summary, which Home already uses), body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
 | Sections | h2 Experience, Education, Skills. Each section starts with a 1px `--rule` line, 24px above the h2. | same, 32px | same, 48px |
 | Role entry | Stacked: dates (small, `--muted`, tabular), org line (`--muted`), h3 title, then for DUSQ Labs and Relay one context line (body, `--text`, 4px below the title), bullets (body). 32px between entries. | same | Two columns: cols 1 to 3 dates + org; cols 4 to 11 title, context line, bullets. 48px between entries. |
-| Skills | Plain comma-separated lines grouped by label (e.g. "Languages and frameworks: ..."), then the small line linking to the stack on Work, 24px below. No bars, chips, logos or ratings on the CV. | same | cols 4 to 11. |
+| Skills | Two plain lines with a bold label (section 3): Client-facing, Working with AI. No bars, chips or ratings. | same | cols 4 to 11. |
+| Stack section | The last section, after Skills, same section rule and h2 spacing. h2 `Stack`, then the filter strip, then the selected group's items 20px below. | items 24px below | items 32px below |
+| Filter strip | Full-bleed (ignores the gutter), one row that **scrolls sideways inside itself** (`overflow-x: auto`, scrollbar hidden, `overscroll-behavior-x: contain`); the page never scrolls sideways (checked: 0px overflow). Inner padding = gutter, so the first label lines up with the text. A label cut off at the screen edge is the cue that there is more. On load and on every change the pressed button is scrolled fully into the strip (20px margin), so the default Languages is visible at 390. A 1px `--rule` line runs under the whole strip, edge to edge. | Same (all seven need about 940px; 768 shows five and a half). | Fits in one row inside the content width (ends at about 944px of 1312), no scrolling, no bleed. |
+| Items | 2 columns (16px gap). The list reserves the tallest group's height (240px = 5 rows) so switching never moves the footer. | 3 columns, 24px gap, reserves 144px. | 4 columns across the full content width, 32px gap, reserves 144px. |
+| Stack item | One row: logo (24px), 12px gap, name (body 18px, `--text`, line height 1.3). Min height 48px, 6px vertical padding, vertically centered. Names may wrap to 2 lines; the logo stays centered on the name. | same | same |
+| Without JavaScript | The strip is `hidden` in the HTML and only JS shows it. Every group is listed in order, each with a 1px `--rule` on top and its name as an h3 (20px padding above, 32px between groups), 2 columns. | 3 columns, 24px padding. | Group name in cols 1 to 3, items in cols 4 to 12 as 3 columns (the CV's two-column pattern), 48px between groups. |
+
+**Why here (one line):** the stack replaces the PDF's tool lists in Skills, because they named the same tools and the stack shows them better (logos, Nik's grouping), while the client-facing skills are not tools and stay as text; it is its own section after Skills, not inside it, so TypeScript and Next.js under Currently learning never sit under a "Skills" heading (FACTS.md).
+
+With JS on, the group h3s become visually hidden (still read by screen readers, so the list keeps its name), each non-selected group gets `hidden`, and the strip shows. Filter behavior is in section 10 (stack filter button) and the motion in section 9.
 
 Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript, Next.js, Shopify. Headings use `text-wrap: balance` (the rendered scan flagged three role titles wrapping with one short word at 390). No email address in the page text (the PDF itself still carries it; see section 13).
 
@@ -317,18 +323,20 @@ Everything is CSS. No motion library, no JavaScript-driven animation (JS only ad
 | Button fill change | 150ms | `ease-out` | Hover |
 | Button press (`translateY(1px)`) | 80ms | `ease-out` | Active |
 
+| Stack filter underline slides to the pressed button (`transform: translateX() scaleX()` on one 2px bar, origin left; never animates `left` or `width`) | 260ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Click or Enter/Space on a stack button. No transition on first placement (added a frame later), so nothing slides on page load. |
+| Stack items of the newly selected group: opacity 0 to 1, `translateY(8px)` to 0, 30ms stagger by item index (`--i`) | 220ms each; 9 items finish in 460ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Same click. The old group is swapped out instantly (no exit animation), so fast repeated clicks never queue or overlap. Not on page load, not on scroll. |
 | Section reveal (opacity 0 to 1, `translateY(12px)` to 0) | 500ms | opacity `ease-out`, transform `cubic-bezier(0.22, 1, 0.36, 1)` | A block scrolls into view (IntersectionObserver, `rootMargin: 0px 0px -10% 0px`), once per block |
 
 Section reveal (Nik's pick), the rules that keep it subtle and safe:
-- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, the whole stack (one block, never group by group), each CV section (Experience, Education, Skills), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
+- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, each CV section (Experience, Education, Skills, Stack), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
 - The hiding is added by JavaScript only: the page ships fully visible. On load, JS adds `rv-on` to `<html>`, then marks only blocks whose top is below 90% of the viewport as `below` (hidden); blocks already on screen are never hidden, so nothing on the first screen blinks. If JS fails, or there is no IntersectionObserver, nothing is ever hidden.
 - Each block reveals once and is then left alone.
-- In practice at 1440x900 nothing on Home or Contact reveals, and on Work only the stack does; at 390 the Home intro, the stack and the CV sections do. That is the intended amount.
+- In practice at 1440x900 nothing on Home or Contact reveals, and on Work nothing does; at 390 the Home intro and the CV sections do. That is the intended amount.
 - On client-side navigation, the check re-runs for the new page.
 
 Not in v1: page transitions, theme-change transitions (theme switches instantly), parallax, cursor effects, looping or pulsing anything, scroll-jacking.
 
-`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible; JS does not add `rv-on`, and CSS also forces `.rv` visible in case it was added.
+`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible; JS does not add `rv-on`, and CSS also forces `.rv` visible in case it was added. The stack filter still works, with no slide and no stagger: the underline jumps and the new items are simply there.
 
 ---
 
@@ -341,6 +349,7 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 | Text link (in copy) | `--lead`, underline 1px, `text-underline-offset: 0.2em` | underline 2px | ring | color `--text` | The only link style in body copy. |
 | Nav link | `--text`, no underline; current: 2px `--lead` bar | 2px `--text` underline (non-current) | ring | | 44px min tap height. |
 | Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only interactive icons on the site. |
+| Stack filter button (the ghost button) | Text only: label `--text`, 600 16px, padding 0 10px (first one pulled -10px so its label meets the gutter), min height 48px, no fill, no border, `white-space: nowrap`. Pressed: the shared 2px `--lead` underline under the label, on the strip's 1px `--rule`. | 2px `--text` underline under the label (not pressed) | ring, `outline-offset: -2px` (inside, so the scrolling strip cannot clip it) | `translateY(1px)` | `<button type="button" aria-pressed aria-controls="sg-<category>">` in a `role="group"` with `aria-label="Stack category"`. Tab moves between them; Enter or Space selects. Exactly one is pressed; pressing the pressed one does nothing. This is the third button type (primary, secondary, ghost) and appears only here. It cannot be confused with the nav: it sits in the page body on its own hairline, and the nav has no hairline. |
 | Stack logo | 24x24, `fill: currentColor` (= `--text`), `aria-hidden` (the name beside it is the text) | none (not interactive) | | | Monochrome in both themes; see the Stack section below. |
 | Stack fallback tile | 24x24 square, 1.5px `currentColor` outline, radius 0, the item's initial centered: Archivo 800, 80% width, 15px | none | | | Only for concepts with no product, so no mark exists: REST APIs, Webhooks, API authentication (section 14). |
 | Input / textarea | Transparent, 1px `--field-border`, radius 0, padding 12px 14px, min height 48px (textarea 180px, vertical resize), 18px text | | ring with offset 0, border `--focus` | | Error: 2px `--error` border. Readonly (sending): text `--muted`. Never filled, so it cannot be mistaken for a button. |
@@ -379,10 +388,10 @@ Copy labels (final): `Read my CV`, `Contact`, `Download PDF`, `Send message`, `S
 From the designer role, applied here:
 - Gradients anywhere (backgrounds, buttons, text), gradient text, glow, neon edges, background grids, blobs, waves.
 - Glass, backdrop blur, shadows, rounded corners, borders around blocks, boxes inside boxes, a colored stripe on one side of anything.
-- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, any icon other than the three in section 10 (theme flip, GitHub, LinkedIn) and the stack logos on Work, monospace.
-- Card grids, three equal feature columns, testimonial blocks, logo strips, metric cards, skill bars or ratings, stack items in cards or bordered tiles, brand-colored stack logos, invented or redrawn logos, logos anywhere except Work and the footer.
+- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, any icon other than the three in section 10 (theme flip, GitHub, LinkedIn) and the stack logos on the CV, monospace.
+- Card grids, three equal feature columns, testimonial blocks, logo strips, metric cards, skill bars or ratings, stack items in cards or bordered tiles, brand-colored stack logos, invented or redrawn logos, logos anywhere except the CV stack and the footer.
 - Copy: "Get Started", "Learn More", "Unlock", "Seamless", "Powerful", "Leverage", "Hire me", "Let's build something", "passionate". Any number not in FACTS.md. Em dashes.
-- Motion: reveals beyond the blocks listed in section 9, staggered reveals, typewriter or cycling hero text, blinking cursors, scroll-down arrows, spinners, anything looping.
+- Motion: reveals beyond the blocks listed in section 9, staggered reveals (the one stagger is the stack filter's items on click, section 9), typewriter or cycling hero text, blinking cursors, scroll-down arrows, spinners, anything looping.
 - Fonts: any family other than Archivo.
 
 Specific to this site:
@@ -394,7 +403,8 @@ Specific to this site:
 - Placeholder text used as a label in the form.
 - Placeholder avatar, initials circle, or a photo (the clay avatar is out of scope for v1).
 - Muted gray for body paragraphs or nav.
-- Learning items shown as skills: TypeScript and Next.js appear only in the Currently learning group, never on the CV.
+- Learning items shown as skills: TypeScript and Next.js appear only in the stack's Currently learning group, never under Skills or in the Experience text.
+- Any stack on Work (round 5).
 
 ---
 
@@ -417,6 +427,8 @@ Specific to this site:
 
 `npm run detect -- src/` on today's code (2026-12-20): no findings, regex-only scan (10 files); the rendered-page scan was not run for this direction doc.
 
+Round 5 mockup scan (2026-12-20), served locally (`python3 -m http.server`): `npm run detect -- --json --viewport <w>` on CV and Work, dark and light, at 390x844, 768x1024 and 1440x900 (12 scans), plus CV at 390 with `?stack=ai-and-automation` and `?stack=currently-learning`, plus the file itself: all `[]`. Behavior checked in Playwright at 390 and 1440: click and keyboard (Shift+Tab, Enter) both switch the group and `aria-pressed`, the focus ring shows, the underline lands under the pressed label, the items carry the `stack-in` animation, it is `none` under reduced motion, and the page has 0px sideways overflow.
+
 Round 3 mockup scan (2026-12-20), served locally: `impeccable detect --json --viewport <w>` on Home, Work, CV and Contact, dark and light, at 390x844, 768x1024 and 1440x900 (24 scans), plus Contact in the errors, sending, failed, rate-limited and sent states, plus the file itself: all `[]`. The first pass flagged three CV role titles as unbalanced headings at 390 (advisory); fixed with `text-wrap: balance` and re-scanned clean.
 
 ---
@@ -427,11 +439,14 @@ Nik chose option 1: the support color fills the one primary button on every page
 
 The mockup's one remaining control (the grey dashed bar at the top, not part of the design) is the contact form state.
 
+Mockup stack state: `?stack=<category>` with `#cv` (for example `?stack=frameworks#cv`) opens the CV with that category pressed; screenshots `screens/cv-stack-dark-{390,1440}-<category>.png`, plus `-nojs` for the no-JavaScript list.
+
 Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plus `#contact`. With `form=failed` or `form=limited`, every send in the mockup ends that way, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
 
 Also for Nik:
 - The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
 - Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
+- Nik to confirm (round 5): the PDF's "PostgreSQL and SQL" is now just PostgreSQL in the stack (SQL is not in his stack list), and the two AI practices (agentic workflows, parallel AI agents) stay as a Skills line labeled `Working with AI` because they are not tools. Add SQL to Data and APIs, or change the label, if he wants.
 - Nik to confirm: the CV summary wording. (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
 
 ---

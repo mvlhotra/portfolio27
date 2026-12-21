@@ -6,27 +6,31 @@ import fs from "node:fs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(dir, "screens");
+fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const base = pathToFileURL(path.join(dir, "index.html")).href;
 
-const pages = ["home", "work", "cv"];
+const pages = ["home", "work", "cv", "contact"];
 const themes = ["dark", "light"];
 const widths = { 390: 844, 768: 1024, 1440: 900 };
-// Extra variant shots (not part of the required set).
-const variants = [
-  { name: "home-dark-1440-accentB", q: "accent=b", theme: "dark", w: 1440, page: "home" },
-  { name: "home-light-1440-accentB", q: "accent=b", theme: "light", w: 1440, page: "home" },
-  { name: "home-dark-390-accentB", q: "accent=b", theme: "dark", w: 390, page: "home" },
-  { name: "home-light-1440-toggleHeader", q: "toggle=header", theme: "light", w: 1440, page: "home" },
-  { name: "home-dark-1440-controls", q: "", theme: "dark", w: 1440, page: "home", controls: true },
-];
+// Variant and state shots (not part of the required set).
+const variants = [];
+for (const theme of themes) {
+  for (const w of [390, 1440]) variants.push({ name: `home-${theme}-${w}-accent2-mark`, q: "accent=mark", theme, w, page: "home" });
+  for (const s of ["errors", "sending", "sent", "failed"])
+    for (const w of [390, 1440]) variants.push({ name: `contact-${theme}-${w}-${s}`, q: `form=${s}`, theme, w, page: "contact" });
+}
+variants.push({ name: "home-dark-1440-controls", q: "", theme: "dark", w: 1440, page: "home", controls: true });
+// First screen only (no full page), to check the fold.
+for (const theme of themes) for (const w of [390, 1440])
+  variants.push({ name: `home-${theme}-${w}-fold`, q: "", theme, w, page: "home", full: false });
 
 const browser = await chromium.launch();
 async function shot({ name, q = "", theme, w, page, controls = false, full = true }) {
   const ctx = await browser.newContext({
     viewport: { width: w, height: widths[w] },
-    colorScheme: theme,
-    reducedMotion: "reduce", // capture the end state of the signature line
+    colorScheme: theme, // the mockup follows the system, as the site will
+    reducedMotion: "reduce", // capture the end state of the signature line and reveals
   });
   const p = await ctx.newPage();
   const qs = [q, controls ? "" : "shot=1"].filter(Boolean).join("&");

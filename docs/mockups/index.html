@@ -8,16 +8,18 @@
 <script>
   /* Theme before first paint (DESIGN.md 4). No stored choice = follow the system. */
   (function () {
+    var d = document.documentElement;
     try {
       var t = localStorage.getItem("theme");
-      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
     } catch (e) {}
-    /* Mockup variants come from the URL so a link reproduces a view. */
+    /* Mockup only: variants come from the URL so a link reproduces a view.
+       ?theme= forces a theme for scans and is never stored. */
     var p = new URLSearchParams(location.search);
-    var d = document.documentElement;
-    d.setAttribute("data-accent", p.get("accent") === "b" ? "b" : "a");
-    d.setAttribute("data-toggle", p.get("toggle") === "header" ? "header" : "footer");
-    d.setAttribute("data-motion", p.get("motion") === "reveal" ? "reveal" : "signature");
+    var th = p.get("theme");
+    if (th === "light" || th === "dark") d.setAttribute("data-theme", th);
+    d.setAttribute("data-accent", p.get("accent") === "mark" ? "mark" : "action");
+    d.setAttribute("data-form", ["errors", "sending", "sent", "failed"].indexOf(p.get("form")) >= 0 ? p.get("form") : "empty");
     if (p.has("shot")) d.setAttribute("data-shot", "");
   })();
 </script>
@@ -30,8 +32,10 @@
   color-scheme: dark;
   --bg: #0E0E12; --surface: #18181E; --text: #F3F1EC; --muted: #B4B0A8; --rule: #3A3A42;
   --lead: #FF7200; --on-lead: #000000; --support: #0A04BF; --on-support: #FFFFFF; --focus: #FF7200;
+  --error: #FF8A95; --field-border: #B4B0A8;
   --hover-fill: #F3F1EC; --hover-label: #000000;
   --sig-w: 2px; --sig-w-sm: 1.5px;
+  --show-sun: inline; --show-moon: none;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-10: 128px; --space-11: 192px;
@@ -42,16 +46,20 @@
     color-scheme: light;
     --bg: #F6F7F9; --surface: #E9EBEF; --text: #111116; --muted: #53545C; --rule: #C9CCD3;
     --lead: #0A04BF; --on-lead: #FFFFFF; --support: #FF7200; --on-support: #000000; --focus: #0A04BF;
+    --error: #B0102A; --field-border: #53545C;
     --hover-fill: #111116; --hover-label: #FFFFFF;
     --sig-w: 2.5px; --sig-w-sm: 2px;
+    --show-sun: none; --show-moon: inline;
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #F6F7F9; --surface: #E9EBEF; --text: #111116; --muted: #53545C; --rule: #C9CCD3;
   --lead: #0A04BF; --on-lead: #FFFFFF; --support: #FF7200; --on-support: #000000; --focus: #0A04BF;
+  --error: #B0102A; --field-border: #53545C;
   --hover-fill: #111116; --hover-label: #FFFFFF;
   --sig-w: 2.5px; --sig-w-sm: 2px;
+  --show-sun: none; --show-moon: inline;
 }
 @media (min-width: 640px)  { :root { --gutter: 32px; --cols: 8;  --gap: 24px; --section: 96px; } }
 @media (min-width: 1024px) { :root { --gutter: 64px; --cols: 12; --gap: 32px; --section: 128px; } }
@@ -64,7 +72,10 @@ body {
   font-family: "Archivo", system-ui, sans-serif; font-size: 18px; line-height: 1.55;
   font-stretch: 100%; font-weight: 400;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
 }
+main { flex: 1 0 auto; }
+.nw { white-space: nowrap; }
 ::selection { background: var(--support); color: var(--on-support); }
 h1, h2, h3, p, ul { margin: 0; }
 p, li { text-wrap: pretty; }
@@ -73,6 +84,7 @@ a { color: inherit; }
 .wrap { width: 100%; max-width: calc(1312px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); }
 .small { font-size: 15px; line-height: 1.45; letter-spacing: 0.005em; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Text link (DESIGN.md 10) */
 .link {
@@ -82,61 +94,49 @@ a { color: inherit; }
 .link:hover { text-decoration-thickness: 2px; }
 .link:active { color: var(--text); }
 
+/* Icon button: theme flip, GitHub, LinkedIn (DESIGN.md 10). 24px mark in a 44px target. */
+.icon-btn {
+  width: 44px; height: 44px; display: inline-grid; place-items: center; flex: none;
+  color: var(--text); background: transparent; border: 0; border-radius: 0; padding: 0; cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.icon-btn:hover { color: var(--lead); }
+.icon-btn svg { width: 24px; height: 24px; display: block; }
+.icon-btn .stroke { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .mark { fill: currentColor; }
+.theme-flip .sun { display: var(--show-sun); }
+.theme-flip .moon { display: var(--show-moon); }
+
 /* ---------- Header ---------- */
-.site-header { padding-top: 16px; }
-.site-header .wrap { display: flex; flex-direction: column; gap: 4px; }
-.name { font-size: 16px; font-weight: 700; text-decoration: none; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
-.nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.site-header { padding-top: 12px; }
+.site-header .wrap {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name flip" "nav nav";
+  align-items: center; row-gap: 0;
+}
+.name { grid-area: name; font-size: 16px; font-weight: 700; text-decoration: none; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.theme-flip { grid-area: flip; margin-right: -12px; }
+.nav { grid-area: nav; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .nav a {
   font-size: 16px; font-weight: 600; line-height: 1; text-decoration: none;
   min-height: 44px; display: inline-flex; align-items: center; position: relative;
 }
-.nav a:not([aria-current])::after, .nav a[aria-current]::after {
-  content: ""; position: absolute; left: 0; right: 0; top: calc(50% + 0.5em + 6px - 2px); height: 2px;
-}
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% + 0.5em + 6px - 2px); height: 2px; }
 .nav a[aria-current]::after { background: var(--lead); }
 .nav a:not([aria-current]):hover::after { background: var(--text); }
-.toggle.header-toggle { display: none; }
 @media (min-width: 640px) {
   .site-header { padding-top: 24px; }
-  .site-header .wrap { flex-direction: row; justify-content: space-between; align-items: center; }
+  .site-header .wrap { grid-template-columns: 1fr auto auto; grid-template-areas: "name nav flip"; column-gap: 20px; }
   .nav { gap: 32px; }
 }
-@media (min-width: 1024px) {
-  .site-header { padding-top: 32px; }
-  [data-toggle="header"] .toggle.header-toggle { display: flex; margin-left: 24px; }
-  [data-toggle="header"] .toggle.footer-toggle { display: none; }
-}
-
-/* ---------- Theme toggle ---------- */
-.toggle { display: flex; gap: 4px; }
-.toggle button {
-  font: inherit; font-size: 15px; letter-spacing: 0.005em; color: var(--text); background: transparent;
-  border: 0; border-radius: 0; padding: 0 12px; min-height: 44px; cursor: pointer; position: relative;
-}
-.toggle button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 0; }
-.toggle button:hover::after { height: 1px; background: var(--text); }
-.toggle button[aria-checked="true"] { background: var(--surface); }
-.toggle button[aria-checked="true"]::after { height: 2px; background: var(--lead); }
+@media (min-width: 1024px) { .site-header { padding-top: 32px; } .site-header .wrap { column-gap: 28px; } }
 
 /* ---------- Footer ---------- */
 .site-footer .wrap > .inner {
-  border-top: 1px solid var(--rule); padding: 32px 0;
-  display: flex; flex-direction: column; gap: 16px;
+  border-top: 1px solid var(--rule); padding: 24px 0 32px;
+  display: flex; align-items: center; gap: 8px;
 }
-.footer-links { display: flex; flex-direction: column; gap: 4px; }
-.footer-links a {
-  font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
-  min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start;
-  transition: text-decoration-thickness 150ms ease-out;
-}
-.footer-links a:hover { text-decoration-thickness: 2px; }
-.footer-links a:active { color: var(--lead); }
-@media (min-width: 640px) {
-  .site-footer .wrap > .inner { flex-direction: row; justify-content: space-between; align-items: center; }
-  .footer-links { flex-direction: row; gap: 32px; }
-}
-@media (min-width: 1024px) { .site-footer .wrap > .inner { padding: 48px 0; } }
+.site-footer .inner > .icon-btn:first-child { margin-left: -10px; }
+@media (min-width: 1024px) { .site-footer .wrap > .inner { padding: 40px 0 48px; } }
 
 /* ---------- Buttons (DESIGN.md 10) ---------- */
 .btn {
@@ -149,6 +149,22 @@ a { color: inherit; }
 .btn-primary { background: var(--lead); color: var(--on-lead); border: 0; }
 .btn-secondary { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
 .btn-primary:hover, .btn-secondary:hover { background: var(--hover-fill); color: var(--hover-label); }
+.btn[aria-disabled="true"] { cursor: progress; }
+.btn[aria-disabled="true"]:hover { background: var(--lead); color: var(--on-lead); }
+.btn[aria-disabled="true"]:active { transform: none; }
+
+/* Option 1 "action" (recommended): the support color is the fill of the one primary button on every page.
+   The lead color becomes line and text only. */
+[data-accent="action"] .btn-primary,
+[data-accent="action"] .btn[aria-disabled="true"]:hover { background: var(--support); color: var(--on-support); }
+[data-accent="action"] .btn-primary:hover { background: var(--hover-fill); color: var(--hover-label); }
+
+/* Option 2 "mark": a solid support block behind "master of a few" in the tagline. */
+.tagline .mk { color: inherit; }
+[data-accent="mark"] .tagline .mk {
+  background: var(--support); color: var(--on-support); padding: 0 0.2em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 
 /* ---------- Type roles (DESIGN.md 5) ---------- */
 .display {
@@ -167,46 +183,30 @@ a { color: inherit; }
 .h3 { font-weight: 700; letter-spacing: -0.005em; line-height: 1.3; font-size: 19px; }
 .lead-text { font-size: 20px; line-height: 1.4; }
 @media (min-width: 640px)  { .h1 { font-size: 80px; } .h2 { font-size: 30px; } .h3 { font-size: 20px; } .lead-text { font-size: 22px; } }
-@media (min-width: 1024px) { .h1 { font-size: 112px; } .h2 { font-size: 36px; } .lead-text { font-size: 24px; } }
+@media (min-width: 1024px) { .h1 { font-size: 112px; } .h2 { font-size: 36px; } .lead-text { font-size: 22px; } }
 
 /* ---------- Screens ---------- */
 main { padding-bottom: var(--section); }
 .screen[hidden] { display: none; }
-.page-top { padding-top: 48px; }
+.page-top { padding-top: 40px; }
 @media (min-width: 640px)  { .page-top { padding-top: 64px; } }
-@media (min-width: 1024px) { .page-top { padding-top: 96px; } }
+@media (min-width: 1024px) { .page-top { padding-top: 80px; } }
 
 /* Home */
 .tagline { color: var(--muted); margin-top: 12px; }
 .sig { margin-top: 32px; }
-.intro { margin-top: 32px; max-width: 40ch; }
-.building { margin-top: 24px; }
+.intro { margin-top: 28px; max-width: 46ch; }
 .actions { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
 @media (min-width: 640px) {
-  .tagline { margin-top: 16px; } .sig { margin-top: 48px; }
+  .tagline { margin-top: 16px; } .sig { margin-top: 40px; }
   .actions { flex-direction: row; gap: 16px; }
 }
 @media (min-width: 1024px) {
-  .tagline { margin-top: 24px; } .sig { margin-top: 64px; } .intro { margin-top: 48px; }
-  .actions { margin-top: 48px; }
+  .tagline { margin-top: 20px; } .sig { margin-top: 40px; } .intro { margin-top: 32px; max-width: 58ch; }
+  .actions { margin-top: 40px; }
 }
 
-/* Variant B: the support fill also marks "currently building" (work in progress) on Home. */
-.building-band { display: none; }
-[data-accent="b"] .building { display: none; }
-[data-accent="b"] .building-band {
-  display: block; margin-top: 24px; background: var(--support); color: var(--on-support);
-  margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter));
-  padding: 16px var(--gutter);
-}
-[data-accent="b"] .building-band a { color: var(--on-support); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-[data-accent="b"] .building-band a:hover { text-decoration-thickness: 2px; }
-[data-accent="b"] .building-band a:focus-visible { outline-color: var(--on-support); }
-@media (min-width: 1024px) {
-  [data-accent="b"] .building-band { margin-left: 0; margin-right: 0; padding: 16px 24px; display: inline-block; }
-}
-
-/* Signature line (DESIGN.md 8, revised: fixed-size loops, so the end dot keeps its size at every width) */
+/* Signature line (DESIGN.md 8: fixed-size loops, so the end dot keeps its size at every width) */
 .sig svg { display: block; width: calc(100% - 8px); height: 72px; overflow: visible; }
 .sig .loops { transform: scale(0.6); }
 .sig path, .sig line {
@@ -232,18 +232,13 @@ main { padding-bottom: var(--section); }
 .panel {
   margin-top: 48px; background: var(--support); color: var(--on-support);
   margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter));
-  padding: 48px var(--gutter);
+  padding: 64px var(--gutter);
 }
-.panel .h2 { max-width: 20ch; }
-.panel p { margin-top: 16px; max-width: 64ch; }
-.panel a { color: var(--on-support); text-decoration: underline; text-underline-offset: 0.2em; }
-.panel a:focus-visible { outline-color: var(--on-support); }
 .unfinished { margin-top: 48px; }
 .unfinished svg { display: block; width: 100%; height: 24px; overflow: visible; }
 .unfinished line { stroke: var(--on-support); stroke-width: var(--sig-w-sm); stroke-linecap: round; }
 .unfinished circle { transform: translateX(6px); fill: none; stroke: var(--on-support); stroke-width: var(--sig-w-sm); }
-.below { margin-top: 32px; color: var(--muted); }
-@media (min-width: 640px)  { .panel { margin-top: 64px; padding: 64px var(--gutter); } }
+@media (min-width: 640px)  { .panel { margin-top: 64px; padding: 80px var(--gutter); } }
 @media (min-width: 1024px) {
   .panel { margin-left: 0; margin-right: 0; padding: 96px 64px; }
   .panel .inner { max-width: 864px; }
@@ -257,11 +252,9 @@ main { padding-bottom: var(--section); }
 .cv-section { margin-top: 64px; border-top: 1px solid var(--rule); padding-top: 24px; }
 .cv-section > .h2 { margin-bottom: 32px; }
 .entry + .entry { margin-top: 32px; }
-.entry .meta { display: flex; flex-direction: column; gap: 4px; }
 .dates { color: var(--muted); font-variant-numeric: tabular-nums; }
 .org { color: var(--muted); }
 .entry .h3 { margin-top: 4px; }
-.entry .meta .h3 { order: 2; }
 .entry ul { margin-top: 12px; padding-left: 1.1em; max-width: 64ch; }
 .entry li + li { margin-top: 8px; }
 .entry li::marker { color: var(--muted); }
@@ -284,29 +277,48 @@ main { padding-bottom: var(--section); }
   .entry .side { grid-column: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
   .entry .body { grid-column: 4 / span 8; }
   .entry .h3 { margin-top: 0; }
-  .entry ul { margin-top: 12px; }
   .skills { grid-column: 4 / span 8; }
   .skills-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; }
 }
 
-/* Contact */
-.email-big { display: inline-block; margin-top: 32px; }
-.contact-line { margin-top: 16px; }
-.contact-links { margin-top: 32px; display: flex; flex-direction: column; gap: 4px; }
-.contact-links a { min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
-@media (min-width: 640px) {
-  .email-big { margin-top: 48px; }
-  .contact-links { flex-direction: row; gap: 32px; }
+/* Contact (DESIGN.md 7 and 10) */
+.contact-intro { margin-top: 24px; max-width: 46ch; }
+.form { margin-top: 40px; max-width: 560px; }
+.field + .field { margin-top: 28px; }
+.field label { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.field input, .field textarea {
+  display: block; width: 100%; margin-top: 8px;
+  font: inherit; font-size: 18px; line-height: 1.4; color: var(--text); background: transparent;
+  border: 1px solid var(--field-border); border-radius: 0; padding: 12px 14px; min-height: 48px;
 }
+.field textarea { min-height: 180px; resize: vertical; }
+.field input:focus-visible, .field textarea:focus-visible { outline-offset: 0; border-color: var(--focus); }
+.field input[readonly], .field textarea[readonly] { color: var(--muted); }
+.field [aria-invalid="true"] { border: 2px solid var(--error); padding: 11px 13px; }
+.field .err { display: none; margin-top: 8px; color: var(--error); font-size: 15px; line-height: 1.45; font-weight: 600; }
+.field [aria-invalid="true"] + .err { display: block; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-fail { display: none; margin-top: 32px; }
+.form-fail .h3 { color: var(--error); }
+.form-fail p { margin-top: 8px; max-width: 46ch; }
+[data-form="failed"] .form-fail { display: block; }
+.form .btn { margin-top: 32px; width: 100%; }
+.sent { display: none; margin-top: 40px; max-width: 46ch; }
+.sent p { margin-top: 12px; overflow-wrap: anywhere; }
+.sent .again { display: inline-block; margin-top: 24px; }
+[data-form="sent"] .form { display: none; }
+[data-form="sent"] .sent { display: block; }
+@media (min-width: 640px) { .form .btn { width: auto; } .contact-intro { margin-top: 32px; } .form { margin-top: 48px; } }
 
-/* Variant: section reveal. Only JS adds .rv-on, so content never hides without JS. */
-.rv-on .rv { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
-.rv-on .rv.in { opacity: 1; transform: none; }
+/* Section reveal (DESIGN.md 9). JS adds .rv-on, and only marks .below on blocks that start
+   under the fold, so nothing hides without JS and nothing on the first screen blinks. */
+.rv-on .rv.below { opacity: 0; transform: translateY(12px); }
+.rv-on .rv.below.in { opacity: 1; transform: none; transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Reduced motion (DESIGN.md 9) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rv-on .rv { opacity: 1; transform: none; }
+  .rv-on .rv.below { opacity: 1; transform: none; }
 }
 
 /* ---------- Mockup controls: NOT part of the design ---------- */
@@ -324,22 +336,19 @@ main { padding-bottom: var(--section); }
 
 <div class="mock" role="region" aria-label="Mockup controls">
   <strong>Mockup controls (not part of the design)</strong>
-  <label>Second accent
+  <label>Second accent on Home
     <select id="m-accent">
-      <option value="a">A: Work panel + selection only</option>
-      <option value="b">B: also the "currently building" band on Home</option>
+      <option value="action">1: fills the primary button (recommended)</option>
+      <option value="mark">2: marks "master of a few"</option>
     </select>
   </label>
-  <label>Theme toggle
-    <select id="m-toggle">
-      <option value="footer">Footer</option>
-      <option value="header">Header on desktop</option>
-    </select>
-  </label>
-  <label>Motion
-    <select id="m-motion">
-      <option value="signature">Signature only</option>
-      <option value="reveal">Signature + section reveal</option>
+  <label>Contact form state
+    <select id="m-form">
+      <option value="empty">Empty</option>
+      <option value="errors">Field errors</option>
+      <option value="sending">Sending</option>
+      <option value="sent">Sent</option>
+      <option value="failed">Failed</option>
     </select>
   </label>
 </div>
@@ -347,15 +356,16 @@ main { padding-bottom: var(--section); }
 <header class="site-header">
   <div class="wrap">
     <a class="name" href="#home">Nik Malhotra</a>
-    <div style="display:flex;align-items:center">
-      <nav class="nav" aria-label="Main">
-        <a href="#home" data-to="home">Home</a>
-        <a href="#work" data-to="work">Work</a>
-        <a href="#cv" data-to="cv">CV</a>
-        <a href="#contact" data-to="contact">Contact</a>
-      </nav>
-      <div class="toggle header-toggle" role="radiogroup" aria-label="Theme"></div>
-    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" data-to="home">Home</a>
+      <a href="#work" data-to="work">Work</a>
+      <a href="#cv" data-to="cv">CV</a>
+      <a href="#contact" data-to="contact">Contact</a>
+    </nav>
+    <button class="icon-btn theme-flip" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="stroke"><circle cx="12" cy="12" r="4.25"/><path d="M12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.28 5.28l1.6 1.6M17.12 17.12l1.6 1.6M5.28 18.72l1.6-1.6M17.12 6.88l1.6-1.6"/></g></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="stroke" d="M20.25 14.6A8.5 8.5 0 0 1 9.4 3.75a8.5 8.5 0 1 0 10.85 10.85Z"/></svg>
+    </button>
   </div>
 </header>
 
@@ -364,7 +374,7 @@ main { padding-bottom: var(--section); }
   <section class="screen" id="s-home" aria-labelledby="hero">
     <div class="wrap page-top">
       <h1 class="display" id="hero"><span class="l1">Hey, </span><span class="l2">I'm Nik<span class="dot">.</span></span></h1>
-      <p class="lead-text tagline">Jack of all trades, master of a few.</p>
+      <p class="lead-text tagline">Jack of all trades, <span class="mk">master of a few</span>.</p>
 
       <div class="sig play" aria-hidden="true">
         <svg focusable="false">
@@ -376,14 +386,12 @@ main { padding-bottom: var(--section); }
         </svg>
       </div>
 
-      <p class="lead-text intro">Full-stack developer with 4+ years in B2B software and 3 years working with e-commerce brands. I build integrations and AI workflows, based in Toronto.</p>
-
-      <p class="small building">Currently building: <a class="link" href="#work">Quiet Layer</a>, a K-beauty store with an AI support agent</p>
-      <p class="small building-band">Currently building: <a href="#work">Quiet Layer</a>, a K-beauty store with an AI support agent</p>
-
-      <div class="actions">
-        <a class="btn btn-primary" href="#cv">Read my CV</a>
-        <a class="btn btn-secondary" href="#contact">Contact</a>
+      <div class="rv">
+        <p class="lead-text intro">I've spent 7+ years building B2B SaaS products, leading product engineering teams, and running my own AI-powered content marketing business for <span class="nw">e-commerce</span> brands. I do my best work where technology, problem-solving and people meet: understanding what a client needs, building the solution, and explaining it clearly to technical and business audiences.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#cv">Read my CV</a>
+          <a class="btn btn-secondary" href="#contact">Contact</a>
+        </div>
       </div>
     </div>
   </section>
@@ -394,14 +402,12 @@ main { padding-bottom: var(--section); }
       <h1 class="h1" id="work-title">Work</h1>
       <div class="panel rv">
         <div class="inner">
-          <h2 class="h2">Coming soon, stay tuned.</h2>
-          <p>In progress: Quiet Layer, a K-beauty store with an AI support agent, and Trading Command Center [Nik to fill: one-line description].</p>
+          <p class="h2">Coming soon, stay tuned.</p>
           <div class="unfinished" aria-hidden="true">
             <svg focusable="false"><line x1="3" y1="12" x2="60%" y2="12"/><circle cx="60%" cy="12" r="6"/></svg>
           </div>
         </div>
       </div>
-      <p class="small below">Want the details now? Email <a class="link" href="mailto:[email removed]">[email removed]</a>.</p>
     </div>
   </section>
 
@@ -497,11 +503,41 @@ main { padding-bottom: var(--section); }
   <section class="screen" id="s-contact" aria-labelledby="contact-title" hidden>
     <div class="wrap page-top">
       <h1 class="h1" id="contact-title">Contact</h1>
-      <a class="link h2 email-big" href="mailto:[email removed]">[email removed]</a>
-      <p class="contact-line">Email is the fastest way to reach me.</p>
-      <div class="contact-links">
-        <a class="link" href="https://github.com/mvlhotra">GitHub</a>
-        <a class="link" href="https://linkedin.com/in/mvlhotra">LinkedIn</a>
+      <p class="lead-text contact-intro">Send me a message here and I'll reply by email.</p>
+
+      <form class="form rv" id="contact-form" novalidate>
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="e-name">
+          <p class="err" id="e-name">Enter your name.</p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="254" aria-describedby="e-email">
+          <p class="err" id="e-email">Enter an email address I can reply to, like name@example.com.</p>
+        </div>
+        <div class="field">
+          <label for="f-msg">Message</label>
+          <textarea id="f-msg" name="message" rows="6" maxlength="5000" aria-describedby="e-msg"></textarea>
+          <p class="err" id="e-msg">Write a message before sending.</p>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">Leave this empty</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="form-fail" role="alert" tabindex="-1" id="form-fail">
+          <p class="h3">Your message didn't send.</p>
+          <p>Nothing is lost: it is still in the form above. Wait a minute, then press Send message again. If it fails twice, message me on <a class="link" href="https://linkedin.com/in/mvlhotra">LinkedIn</a> instead.</p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="f-submit">Send message</button>
+      </form>
+
+      <div class="sent" role="status" tabindex="-1" id="sent">
+        <p class="h2">Message sent.</p>
+        <p>Thanks, <span id="sent-name">Alexandra</span>. I'll reply to <span id="sent-email">alexandra.montgomery-fitzgerald@northwindcommerce.com</span>.</p>
+        <a class="link again" href="#contact" id="again">Send another message</a>
       </div>
     </div>
   </section>
@@ -509,12 +545,12 @@ main { padding-bottom: var(--section); }
 
 <footer class="site-footer">
   <div class="wrap"><div class="inner">
-    <div class="footer-links">
-      <a href="mailto:[email removed]">[email removed]</a>
-      <a href="https://github.com/mvlhotra">GitHub</a>
-      <a href="https://linkedin.com/in/mvlhotra">LinkedIn</a>
-    </div>
-    <div class="toggle footer-toggle" role="radiogroup" aria-label="Theme"></div>
+    <a class="icon-btn" href="https://github.com/mvlhotra" aria-label="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="mark" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <a class="icon-btn" href="https://linkedin.com/in/mvlhotra" aria-label="LinkedIn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mark" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 4.37v6.293ZM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065Zm1.782 13.019H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z"/></svg>
+    </a>
   </div></div>
 </footer>
 
@@ -522,41 +558,42 @@ main { padding-bottom: var(--section); }
 (function () {
   var root = document.documentElement;
 
-  /* ----- Theme toggle: System / Light / Dark, stored in localStorage ----- */
-  function stored() { try { return localStorage.getItem("theme") || "system"; } catch (e) { return "system"; } }
-  function setTheme(v) {
-    try { v === "system" ? localStorage.removeItem("theme") : localStorage.setItem("theme", v); } catch (e) {}
-    v === "system" ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", v);
-    render();
+  /* ----- Theme flip: one button. Follows the system until clicked, then the choice is stored. ----- */
+  var mq = matchMedia("(prefers-color-scheme: light)");
+  var flip = document.querySelector(".theme-flip");
+  function current() {
+    var t = root.getAttribute("data-theme");
+    return t === "light" || t === "dark" ? t : (mq.matches ? "light" : "dark");
   }
-  var groups = document.querySelectorAll(".toggle");
-  var opts = [["system", "System"], ["light", "Light"], ["dark", "Dark"]];
-  groups.forEach(function (g) {
-    opts.forEach(function (o) {
-      var b = document.createElement("button");
-      b.type = "button"; b.setAttribute("role", "radio"); b.dataset.v = o[0]; b.textContent = o[1];
-      b.addEventListener("click", function () { setTheme(o[0]); });
-      b.addEventListener("keydown", function (e) {
-        var i = opts.findIndex(function (x) { return x[0] === o[0]; });
-        var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        var n = opts[(i + d + 3) % 3][0];
-        setTheme(n);
-        g.querySelector('[data-v="' + n + '"]').focus();
-      });
-      g.appendChild(b);
-    });
+  function label() {
+    flip.setAttribute("aria-label", current() === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  }
+  flip.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    label();
   });
-  function render() {
-    var cur = stored();
-    document.querySelectorAll(".toggle button").forEach(function (b) {
-      var on = b.dataset.v === cur;
-      b.setAttribute("aria-checked", on ? "true" : "false");
-      b.tabIndex = on ? 0 : -1;
+  mq.addEventListener("change", label);
+  label();
+
+  /* ----- Section reveal: only blocks that start below the fold, and never under reduced motion ----- */
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var io = null;
+  if (!reduced && "IntersectionObserver" in window) {
+    root.classList.add("rv-on");
+    io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -10% 0px" });
+  }
+  function prime(screen) {
+    if (!io) return;
+    screen.querySelectorAll(".rv:not(.in)").forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight * 0.9) { el.classList.add("in"); return; }
+      el.classList.add("below");
+      io.observe(el);
     });
   }
-  render();
 
   /* ----- Screens via hash ----- */
   var screens = ["home", "work", "cv", "contact"];
@@ -569,33 +606,75 @@ main { padding-bottom: var(--section); }
     });
     document.title = (id === "home" ? "Nik Malhotra" : id === "cv" ? "CV, Nik Malhotra" : id[0].toUpperCase() + id.slice(1) + ", Nik Malhotra") + " (design mockup)";
     window.scrollTo(0, 0);
-    observe();
+    prime(document.getElementById("s-" + id));
   }
   window.addEventListener("hashchange", show);
-
-  /* ----- Variant: section reveal ----- */
-  var io = null;
-  function observe() {
-    if (!io) return;
-    document.querySelectorAll(".rv:not(.in)").forEach(function (el) { io.observe(el); });
-  }
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (root.getAttribute("data-motion") === "reveal" && !reduced && "IntersectionObserver" in window) {
-    root.classList.add("rv-on");
-    io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -10% 0px" });
-  }
   show();
 
+  /* ----- Contact form states (mocked: the backend is not decided) ----- */
+  var form = document.getElementById("contact-form");
+  var f = { name: document.getElementById("f-name"), email: document.getElementById("f-email"), msg: document.getElementById("f-msg") };
+  var submit = document.getElementById("f-submit");
+  var sample = {
+    name: "Alexandra Montgomery-Fitzgerald",
+    email: "alexandra.montgomery-fitzgerald@northwindcommerce.com",
+    msg: "Hi Nik, I lead the solutions team at an e-commerce support company and found your site through LinkedIn. Are you open to a call next week about a forward deployed engineering role? Happy to share the job description first."
+  };
+  function setState(s) {
+    root.setAttribute("data-form", s);
+    var busy = s === "sending";
+    [f.name, f.email, f.msg].forEach(function (el) { el.readOnly = busy; });
+    submit.textContent = busy ? "Sending…" : "Send message";
+    busy ? submit.setAttribute("aria-disabled", "true") : submit.removeAttribute("aria-disabled");
+    form.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+  function validate() {
+    var bad = [];
+    f.name.setAttribute("aria-invalid", f.name.value.trim() ? "false" : "true");
+    f.email.setAttribute("aria-invalid", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "false" : "true");
+    f.msg.setAttribute("aria-invalid", f.msg.value.trim() ? "false" : "true");
+    [f.name, f.email, f.msg].forEach(function (el) { if (el.getAttribute("aria-invalid") === "true") bad.push(el); });
+    return bad;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (submit.getAttribute("aria-disabled") === "true") return;
+    if (form.querySelector("#f-website").value) return; /* honeypot: bots fill it, people never see it */
+    var bad = validate();
+    if (bad.length) { setState("errors"); bad[0].focus(); return; }
+    setState("sending");
+    /* Mock result: "failed" in the URL makes every send fail, otherwise it succeeds. */
+    var fail = new URLSearchParams(location.search).get("form") === "failed";
+    setTimeout(function () {
+      if (fail) { setState("failed"); document.getElementById("form-fail").focus(); return; }
+      document.getElementById("sent-name").textContent = f.name.value.trim().split(" ")[0];
+      document.getElementById("sent-email").textContent = f.email.value.trim();
+      setState("sent"); document.getElementById("sent").focus();
+    }, 1200);
+  });
+  [f.name, f.email, f.msg].forEach(function (el) {
+    el.addEventListener("input", function () { if (el.getAttribute("aria-invalid") === "true") validate(); });
+  });
+  document.getElementById("again").addEventListener("click", function (e) {
+    e.preventDefault();
+    form.reset(); [f.name, f.email, f.msg].forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    setState("empty"); f.name.focus();
+  });
+
+  /* Preset states from the mockup controls. */
+  var start = root.getAttribute("data-form");
+  if (start === "errors") { f.email.value = "alexandra@northwind"; validate(); }
+  if (start === "sending" || start === "failed") { f.name.value = sample.name; f.email.value = sample.email; f.msg.value = sample.msg; }
+  setState(start);
+
   /* ----- Mockup controls ----- */
-  [["m-accent", "accent"], ["m-toggle", "toggle"], ["m-motion", "motion"]].forEach(function (c) {
+  [["m-accent", "accent"], ["m-form", "form"]].forEach(function (c) {
     var el = document.getElementById(c[0]);
     el.value = root.getAttribute("data-" + c[1]);
     el.addEventListener("change", function () {
       var p = new URLSearchParams(location.search);
       p.set(c[1], el.value);
-      /* Reload so motion variants start clean. */
+      if (c[1] === "form" && location.hash !== "#contact") location.hash = "contact";
       location.search = p.toString();
     });
   });

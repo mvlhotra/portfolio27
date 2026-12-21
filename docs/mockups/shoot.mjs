@@ -1,4 +1,5 @@
-// Throwaway: screenshots the mockup. Run from the repo root: node docs/mockups/shoot.mjs
+// Throwaway: screenshots the mockup. Run from the repo root: node docs/mockups/shoot.mjs [name-prefix ...]
+// With prefixes, only matching shots are re-taken and the rest of screens/ is kept.
 import { chromium } from "@playwright/test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
@@ -6,7 +7,9 @@ import fs from "node:fs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(dir, "screens");
-fs.rmSync(out, { recursive: true, force: true });
+const only = process.argv.slice(2);
+const want = (name) => !only.length || only.some((o) => name.startsWith(o));
+if (!only.length) fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const base = pathToFileURL(path.join(dir, "index.html")).href;
 
@@ -16,7 +19,6 @@ const widths = { 390: 844, 768: 1024, 1440: 900 };
 // Variant and state shots (not part of the required set).
 const variants = [];
 for (const theme of themes) {
-  for (const w of [390, 1440]) variants.push({ name: `home-${theme}-${w}-accent2-mark`, q: "accent=mark", theme, w, page: "home" });
   for (const s of ["errors", "sending", "sent", "failed", "limited"])
     for (const w of [390, 1440]) variants.push({ name: `contact-${theme}-${w}-${s}`, q: `form=${s}`, theme, w, page: "contact" });
 }
@@ -27,6 +29,7 @@ for (const theme of themes) for (const w of [390, 1440])
 
 const browser = await chromium.launch();
 async function shot({ name, q = "", theme, w, page, controls = false, full = true }) {
+  if (!want(name)) return;
   const ctx = await browser.newContext({
     viewport: { width: w, height: widths[w] },
     colorScheme: theme, // the mockup follows the system, as the site will

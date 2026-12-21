@@ -82,3 +82,125 @@ light /cv 200 rgb(246, 247, 249) exit 0 "" ""
 light /contact 200 rgb(246, 247, 249) exit 0 "" ""
 light /missing 404 rgb(246, 247, 249) exit 0 "" ""
 ```
+
+## Re-review
+
+Reviewed `git diff main...neon/005`, the seven commits in `0a73563..db40e34` and the Fix round in `reports/005-neon.md`. All eight original findings are fixed on the current pages. Two integration issues remain. I ran the checks in Neon's worktree under `CODEX_SANDBOX=seatbelt`. Its tracked files and working tree stayed clean.
+
+### Open findings by severity
+
+1. **High. The checked-in CI job will fail all four privacy cases.** `.github/workflows/checks.yml:15-23` runs `npm run check` without supplying the variable now required by `tests/privacy.spec.ts:7-13,57`. I reproduced this locally with CI mode enabled. The four failures were exclusively the missing-variable assertion. Neon identified this in the report. The workflow is outside 005's allowed files. Nik needs a separate change to supply the protected value to trusted checks and define how to handle runs without access to it. Keep the nonblank assertion. A synthetic value alone cannot check the actual address.
+
+2. **Medium. The navigation test depends on temporary Home and CV content.** `tests/reveal.spec.ts:313-315,325-328` requires `rv-on` to be absent on both routes. DESIGN.md section 9 calls for reveal targets on both, and `src/components/Reveal.tsx:75-108` correctly enables the observer even for a target already on screen. Neither 006 nor 007 allows editing this test. At 1440x286 I added only the `rv` class to the Home intro and CV section in intercepted browser responses. Both negative assertions timed out in the same document. Work passed in between. In 005, check cleanup of the old Work target independently of the next page's targets. Keep a separate controlled case with zero targets to verify root cleanup.
+
+```text
+/ failed expect(locator).not.toHaveClass(expected) failed  Locator: locator('html') Expected pattern: not /\brv-on\b/ Received string: "iX1fDW_variable js rv-on" Timeout: 5000ms
+/ [ true, 'intro rv in', true ]
+/work pass
+/work [ true, 'panel rv below', true ]
+/cv failed expect(locator).not.toHaveClass(expected) failed  Locator: locator('html') Expected pattern: not /\brv-on\b/ Received string: "iX1fDW_variable js rv-on" Timeout: 5000ms
+/cv [ true, 'page rv in', true ]
+```
+
+### Original findings
+
+| # | Result | Verification |
+| --- | --- | --- |
+| 1 | Fixed | Required nonblank input, boolean assertions and recursive reads of all 11 emitted JS files (8 chunks and 3 manifests). Final RSC responses were `text/x-component` on all six paths checked. Negative probes below. |
+| 2 | Fixed | Four viewport/theme combinations each have separate JS and no-JS projects. Both unfiltered runs passed, including all 20 no-JS cases. No page setup failures. |
+| 3 | Fixed | Tab into a hidden or fading panel immediately stopped its transitions and showed the control. Blur kept it visible. |
+| 4 | Fixed | Five new tests per JS project cover both sides of the fold, scrolling, focus, live reduced motion, missing and throwing observers, and navigation. The reduced-motion smoke test waits for hydration. See the integration issue above. |
+| 5 | Fixed | The temporary `.home` and `.page` selectors are gone. The zero-specificity fallback at `globals.css:188-193` skips wrapped content. Heading offsets were 20, 32 and 64px at widths 390, 768 and 1440 with no overflow in either theme without JS. |
+| 6 | Fixed | The first-frame test seeds storage before navigation, delays bundles by 300ms and checks the first styled frame with a body while the label still reads `Switch theme`. All four projects matched the hydrated background. |
+| 7 | Fixed | Without JS, Tab skipped the flip on all six paths in both themes. Its box stayed 44x44. |
+| 8 | Fixed | In a single document, Work to CV cleared `rv-on` and left zero `.below` elements. Returning to Work restored one offscreen target. Contact cleared both again. |
+
+### Checks and probes
+
+`PRIVACY_EMAIL=probe-example@invalid.test npm run check` exited 0 twice. Selected output from the first run and the repeat's final line follows.
+
+```text
+✓ Types generated successfully
+> tsc --noEmit
+> eslint
+✓ Compiled successfully in 112ms
+✓ Generating static pages using 7 workers (6/6) in 131ms
+Running 104 tests using 5 workers
+  104 passed (9.8s)
+  104 passed (9.5s)
+```
+
+`env -u PRIVACY_EMAIL CI=true npm run check` exited 1 locally. This was a reproduction of the workflow's missing input, not a hosted Actions run.
+
+```text
+    Error: PRIVACY_EMAIL must be set and non-blank to run the privacy check
+  4 failed
+  100 passed (8.1s)
+```
+
+`npm run --silent test:e2e -- tests/privacy.spec.ts --project=desktop-dark` ran separately for unset, whitespace, matching HTML, matching manifest and the removed address supplied in memory. The four negatives each exited 1. Neither matching value appeared in stdout or stderr. The real-address check exited 0.
+
+```text
+missing exit 1 printedMarker n/a
+    Error: PRIVACY_EMAIL must be set and non-blank to run the privacy check
+blank exit 1 printedMarker n/a
+    Error: PRIVACY_EMAIL must be set and non-blank to run the privacy check
+html exit 1 printedMarker false
+    Error: HTML / must not contain the configured private address
+    Expected: false
+    Received: true
+manifest exit 1 printedMarker false
+    Error: Build JS .next/static/BV8G5qS64qgWAnGPeTY8_/_ssgManifest.js must not contain the configured private address
+    Expected: false
+    Received: true
+removed address exit 0 printedMarker false
+  1 passed (3.8s)
+```
+
+I also exercised the privacy test callback in memory with simulated responses and read errors. Each failure propagated.
+
+```text
+encoded RSC RSC / must not contain the URL-encoded private address markerPrinted false
+unreadable JS simulated read failure markerPrinted false
+unreadable runtime simulated runtime read failure markerPrinted false
+runtime leak Runtime script /example.js must not contain the configured private address markerPrinted false
+mailto DOM / must not contain mailto: markerPrinted false
+```
+
+Independent Chromium keyboard probe against `next start` at 1024x300. I inserted a button in the browser only and pressed Tab from the theme flip. Arrays give button focus, opacity, transform, transition duration, panel classes and animation count. Both focus outlines measured 2px.
+
+```text
+hidden {"before":[false,"0","matrix(1, 0, 0, 1, 0, 12)","0s","panel rv below",0],"focusin":[true,"1","none","0s","panel rv in",0],"after":[true,"1","none","0s","panel rv in",0],"outline":"2px"}
+blur [false,"1","none","0s","panel rv in",0]
+midfade {"before":[false,"0.10874","matrix(1, 0, 0, 1, 0, 8.63255)","0.5s, 0.5s","panel rv below in",2],"focusin":[true,"1","none","0s","panel rv in",0],"after":[true,"1","none","0s","panel rv in",0],"outline":"2px"}
+blur [false,"1","none","0s","panel rv in",0]
+```
+
+`npm run detect -- src/` exited 0 with this warning.
+
+```text
+12 files scanned with regex matching only (.css, .ts, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.
+```
+
+`npm run --silent detect -- --cdp 9437 --target <url>` against `next start` on port 3235 at 1440x900. Final columns are stdout and stderr.
+
+```text
+dark / 200 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+dark /work 200 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+dark /cv 200 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+dark /contact 200 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+dark /missing 404 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+dark /work/missing 404 rgb(14, 14, 18) overflow 0 exit 0 "" ""
+light / 200 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+light /work 200 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+light /cv 200 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+light /contact 200 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+light /missing 404 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+light /work/missing 404 rgb(246, 247, 249) overflow 0 exit 0 "" ""
+```
+
+All 18 PNGs matched fresh Chromium captures byte for byte after fonts settled. Visual sign-off stays with Opus. Both `git diff --check main...neon/005` and `git diff --check 0a73563..neon/005` exited 0 without output. The 15 paths in the fix round are in scope.
+
+**Merge verdict: Hold until CI supplies the privacy input and the navigation test supports Home and CV reveal targets.**

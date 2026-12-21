@@ -6,10 +6,7 @@ export default function Contact() {
   return (
     <section className="page">
       <h1>Contact</h1>
-      <p>
-        The fastest way to reach me is email:{" "}
-        <a href="mailto:[email removed]">[email removed]</a>
-      </p>
+      <p>A contact form is coming soon.</p>
     </section>
   );
 }

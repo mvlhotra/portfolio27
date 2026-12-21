@@ -12,10 +12,10 @@ export default function Home() {
         integrations and AI workflows, based in Toronto.
       </p>
       <p className="now">
-        Currently building:{" "}
-        <Link href="/projects/quiet-layer">
-          Quiet Layer, a K-beauty store with an AI support agent
-        </Link>
+        <Link className="link" href="/work">
+          Work
+        </Link>{" "}
+        is coming soon.
       </p>
     </section>
   );

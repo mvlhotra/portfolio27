@@ -21,15 +21,35 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "desktop",
-      use: { viewport: { width: 1440, height: 900 } },
+      name: "desktop-dark",
+      use: {
+        viewport: { width: 1440, height: 900 },
+        colorScheme: "dark",
+      },
     },
     {
-      name: "phone",
+      name: "desktop-light",
+      use: {
+        viewport: { width: 1440, height: 900 },
+        colorScheme: "light",
+      },
+    },
+    {
+      name: "phone-dark",
       use: {
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
+        colorScheme: "dark",
+      },
+    },
+    {
+      name: "phone-light",
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        colorScheme: "light",
       },
     },
   ],

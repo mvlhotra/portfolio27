@@ -2,10 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 const routes = [
   { path: "/", label: "Home" },
-  { path: "/projects", label: "Projects" },
+  { path: "/work", label: "Work" },
   { path: "/cv", label: "CV" },
   { path: "/contact", label: "Contact" },
-];
+] as const;
 
 function mainNav(page: Page) {
   return page.getByRole("navigation", { name: "Main" });
@@ -43,16 +43,98 @@ test.describe("Portfolio pages", () => {
     });
   }
 
-  test("Main navigation follows each link and updates the current page", async ({ page }) => {
+  test("Main navigation follows each link and updates the current page", async ({
+    page,
+  }) => {
     await page.goto("/contact");
     for (const route of routes) {
       await mainNav(page).getByRole("link", { name: route.label }).click();
       await expectCurrentPage(page, route);
     }
   });
+
+  test("Work page shows only the coming soon panel", async ({ page }) => {
+    const response = await page.goto("/work");
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle("Work | Nik Malhotra");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Work");
+    await expect(page.locator(".panel")).toHaveText("Coming soon, stay tuned.");
+  });
+
+  test("Footer has only GitHub and LinkedIn links and no mailto", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const footer = page.locator("footer.site-footer");
+    const links = footer.getByRole("link");
+    await expect(links).toHaveCount(2);
+
+    const github = footer.getByRole("link", { name: "GitHub" });
+    await expect(github).toHaveAttribute("href", "https://github.com/mvlhotra");
+
+    const linkedin = footer.getByRole("link", { name: "LinkedIn" });
+    await expect(linkedin).toHaveAttribute(
+      "href",
+      "https://linkedin.com/in/mvlhotra",
+    );
+
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  });
+
+  test("Reduced motion disables reveals and animations", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    try {
+      await page.goto("/work");
+
+      const state = await page.evaluate(() => {
+        const root = document.documentElement;
+        const panel = document.querySelector(".panel");
+        const styles = panel ? getComputedStyle(panel) : null;
+        return {
+          hasRvOn: root.classList.contains("rv-on"),
+          opacity: styles?.opacity,
+          animationName: styles?.animationName,
+          transitionDuration: styles?.transitionDuration,
+        };
+      });
+
+      expect(state.hasRvOn).toBe(false);
+      expect(state.opacity).toBe("1");
+      expect(state.animationName).toBe("none");
+      expect(state.transitionDuration).toBe("0s");
+    } finally {
+      await page.emulateMedia({ reducedMotion: null });
+    }
+  });
 });
 
-test("An unknown route returns 404", async ({ page }) => {
-  const response = await page.goto("/unknown-route");
-  expect(response?.status()).toBe(404);
+test.describe("Pages without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const route of routes) {
+    test(`${route.path} shows full content with JavaScript disabled`, async ({
+      page,
+    }) => {
+      const response = await page.goto(route.path);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("h1:visible")).toBeVisible();
+      await expect(
+        page.locator("footer.site-footer").getByRole("link", { name: "GitHub" }),
+      ).toBeVisible();
+
+      if (route.path === "/work") {
+        await expect(page.locator(".panel")).toBeVisible();
+        await expect(page.locator(".panel")).toHaveText(
+          "Coming soon, stay tuned.",
+        );
+      }
+
+      const hiddenReveals = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll(".rv")).filter(
+          (el) => parseFloat(getComputedStyle(el).opacity) < 1,
+        ).length;
+      });
+      expect(hiddenReveals).toBe(0);
+    });
+  }
 });

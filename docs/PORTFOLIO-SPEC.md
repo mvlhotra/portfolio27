@@ -1,0 +1,106 @@
+# Portfolio v1 spec
+
+**Status:** draft for team review. Nik approves before any build.
+**Owner:** Nik. **Written by:** lead (orchestrator), from Nik's decisions on 2026-12-20.
+**Design direction:** `DESIGN.md` (to be rewritten by the designer from this spec; this file says *what*, `DESIGN.md` says *how it looks*).
+**Inspiration:** `docs/MOODBOARD.md` (decocode.cz is the closest fit; byintention.de second).
+
+## 1. Goal
+Ship a bold, minimal, polished personal site that Nik can put on his resume and LinkedIn before his Gorgias hiring manager interview on Jan 1. It must look finished today, even though the project case studies come later.
+
+**Audience:** hiring managers and engineers at AI and e-commerce software companies. They skim in under a minute, on desktop and phone.
+
+**Success looks like:** in 5 seconds a visitor knows who Nik is and how to reach him, and the site itself reads as careful, intentional work (no template feel, nothing broken on any screen size or theme).
+
+## 2. Decisions made (do not reopen without Nik)
+| Topic | Decision |
+|---|---|
+| Greeting | "Hey, I'm Nik." as the hero. The tagline under it is still open (see section 9). |
+| Style | Bold and minimal, just polished. Large type, a few thin line drawings, a nominal amount of motion. |
+| Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. |
+| Themes | Dark and light mode. Default to the visitor's system setting (`prefers-color-scheme`). |
+| Font | A free font (no paid license). The designer picks and justifies it. |
+| Motion | A nominal amount: subtle, purposeful, and fully off under `prefers-reduced-motion`. |
+| Pages | Home, Work, CV, Contact. |
+| Work | Shows "coming soon, stay tuned" for v1. Case studies are added later as projects ship. |
+| CV | A web CV page, plus a download of Nik's PDF (Nik provides the PDF). |
+| Hosting | Vercel (Netlify is the fallback). Nik creates the account and owns deploys. A custom domain comes later. |
+| Avatar | A clay-style caricature of Nik is wanted later. Not in v1. |
+
+## 3. Color rules (contrast is non-negotiable)
+Measured WCAG contrast:
+
+| | on black | on white |
+|---|---|---|
+| Blue `#0A04BF` | 1.8:1, fails | 11.8:1 |
+| Orange `#FF7200` | 7.7:1 | 2.7:1, fails for text |
+
+Other pairs: white on blue 11.8:1, black on orange 7.7:1, orange on blue 4.3:1 (large text only).
+
+Therefore each theme has a lead accent and a support accent:
+- **Dark mode:** orange leads (text emphasis, links, lines, focus rings). Blue appears only as solid filled shapes carrying white text, never as text, thin lines or small dots on dark.
+- **Light mode:** blue leads (text emphasis, links, lines, line drawings, focus rings). Orange appears only as solid fills carrying black text, or as large shapes; never as text on white.
+- All text pairs meet WCAG AA (4.5:1 body, 3:1 large text and UI). The designer lists every token pair with its measured ratio in `DESIGN.md`.
+
+## 4. Pages
+### Site shell (every page)
+- Top bar: "Nik Malhotra" (links home) and nav: Home, Work, CV, Contact. Current page marked (`aria-current="page"`).
+- A theme toggle is **proposed** (system / light / dark, remembering the visitor's choice). Nik to confirm (section 9). Whatever is chosen, the first paint must already be in the right theme (no flash of the wrong theme).
+- Footer: email and links (GitHub, LinkedIn) as Nik confirms them. No social icons grid, no newsletter.
+- Fully usable by keyboard with visible focus; works at 390, 768 and 1440 wide with no horizontal scroll.
+
+### Home `/`
+- Hero: "Hey, I'm Nik." very large, plus the tagline once Nik picks it (placeholder `[Nik to fill: tagline]` until then).
+- A short intro (2 or 3 sentences, from verified facts only: see section 6), a "currently building" line, and clear paths to CV and Contact.
+- One signature line drawing or motion moment (designer's call), not more.
+
+### Work `/work`
+- Replaces `/projects`. For v1: a clear, designed "Coming soon, stay tuned." page, optionally with one honest line about what is being built (Quiet Layer, Trading Command Center) with no claims of results.
+- `/projects` and `/projects/<slug>` redirect to `/work` for v1 (permanent redirect is not required; a temporary one is fine). Keep `src/content/projects.ts` for later.
+
+### CV `/cv`
+- A scannable web CV, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills).
+- A "Download PDF" link to the PDF Nik supplies (served from `public/`).
+- Nik reads the CV page before it merges.
+
+### Contact `/contact`
+- Email (`[email removed]`, already public on the site) and the links Nik confirms. No contact form in v1.
+
+### 404
+- A designed not-found page, rendered in the server HTML (not blank until JavaScript), with status 404 for unknown routes. The fix path is known from the earlier review: `src/proxy.ts` or a config change (see `reports/001-neon.md`, follow-up section).
+
+## 5. Motion budget
+- Allowed: one signature moment on Home (for example a line drawing that draws itself once), gentle reveal on scroll for sections, hover and focus transitions.
+- Not allowed: parallax, cursor followers, looping or pulsing elements, scroll-jacking, anything that hides content if JavaScript fails.
+- Everything respects `prefers-reduced-motion: reduce` (content shown immediately, no movement).
+- No motion library unless the designer justifies it; CSS first.
+
+## 6. Content rules
+- Never invent results, numbers, clients or testimonials. Missing content is `[Nik to fill]`.
+- Facts about Nik come only from `~/career-pivot/resume/FACTS.md` and his PDF.
+- No em dashes in any copy. Copy follows the banned-copy list in the designer role (no "Get Started", "Learn More", "Unlock", "Seamless" and so on).
+
+## 7. Quality gates (every build brief inherits these)
+- `npm run check` passes (typecheck, lint, build, Playwright at desktop and phone).
+- Playwright smoke tests updated for the new routes (`/work`, redirects) and run in **both themes**.
+- `npm run detect` on every rendered route in both themes: no anti-patterns. Shared-file changes mean scanning every route.
+- Screenshots at 390, 768 and 1440 wide, dark and light, for the designer's verdict.
+- Roles: designer, builder and code reviewer are three different engineers. Nik merges and deploys.
+
+## 8. Out of scope for v1
+Project case studies, the clay avatar, a blog or writing section, a contact form, analytics, a custom domain, i18n.
+
+## 9. Open items for Nik
+1. Tagline under "Hey, I'm Nik." (we can draft options together).
+2. Theme toggle: system default only, or system default plus a visible toggle that remembers the choice? (Proposed: with toggle.)
+3. The CV PDF.
+4. Which links to show: GitHub (`mvlhotra`?), LinkedIn URL, anything else.
+5. The short intro and "currently building" line wording (drafted from FACTS.md for Nik to edit).
+
+## 10. Proposed build order (after Nik approves this spec and DESIGN.md)
+1. **Theme and tokens + site shell** (both themes, toggle if approved, nav, footer, font): builder neon, code review astra, visual verdict opus.
+2. **Home** (hero, intro, signature line drawing/motion) and **404**: same roles.
+3. **Work (coming soon) + redirects** and **Contact**: astra builds (small), neon reviews code, opus verdict.
+4. **CV** from the PDF and FACTS.md: neon builds, astra reviews, Nik reads before merge.
+5. Deploy to Vercel (Nik).
+Steps 3 and 4 can run in parallel after step 1 merges.

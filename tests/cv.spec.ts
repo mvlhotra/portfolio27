@@ -138,9 +138,39 @@ test.describe("CV page and stack filter", () => {
     await expect(page).toHaveTitle("CV | Nik Malhotra");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("CV");
 
-    // Section order: Stack, Experience, Education; no Skills section.
+    // Section order: summary, In progress, Stack, Experience, Education; no Skills section.
     const h2Texts = await page.locator("main h2").allTextContents();
-    expect(h2Texts).toEqual(["Stack", "Experience", "Education"]);
+    expect(h2Texts).toEqual([
+      "In progress",
+      "Stack",
+      "Experience",
+      "Education",
+    ]);
+
+    const blockOrder = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll("main .summary, main .cv-section > h2"),
+      ).map((el) =>
+        el.classList.contains("summary")
+          ? "summary"
+          : (el.textContent ?? "").trim(),
+      ),
+    );
+    expect(blockOrder).toEqual([
+      "summary",
+      "In progress",
+      "Stack",
+      "Experience",
+      "Education",
+    ]);
+
+    const inProgressItems = page.locator(
+      'main section[aria-labelledby="in-progress"] li',
+    );
+    await expect(inProgressItems).toHaveText([
+      "Claude Forward Deployed Engineering learning path, Anthropic Partner Network",
+      "CCDV-F certification",
+    ]);
 
     // Download PDF link points at the real file in public/.
     const downloadLink = page.getByRole("link", { name: "Download PDF" });
@@ -550,6 +580,7 @@ test.describe("CV page and stack filter", () => {
       });
 
       // Press and hold mouse down to verify computed :active transform is "none".
+      await aiBtn.scrollIntoViewIfNeeded();
       const box = await aiBtn.boundingBox();
       expect(box).not.toBeNull();
       await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
@@ -856,7 +887,7 @@ test.describe("CV page and stack filter", () => {
             btnRight: btnRect.right,
             filterLeft: filterRect.left,
             filterRight: filterRect.right,
-            stackBottom: stack.getBoundingClientRect().bottom,
+            stackBottom: stack.offsetTop + stack.offsetHeight,
             expOffsetTop: expSection.offsetTop,
           };
         });
@@ -892,7 +923,7 @@ test.describe("CV page and stack filter", () => {
             .closest("section") as HTMLElement;
           return {
             scrollLeft: filter.scrollLeft,
-            stackBottom: stack.getBoundingClientRect().bottom,
+            stackBottom: stack.offsetTop + stack.offsetHeight,
             expOffsetTop: expSection.offsetTop,
           };
         });
@@ -937,7 +968,9 @@ test.describe("CV page and stack filter", () => {
 
       return {
         headings: readBlocks("h1, h2, h3"),
-        proseAndControls: readBlocks("p, button, a, .entry li, .stack-list .nm"),
+        proseAndControls: readBlocks(
+          "p, button, a, .in-progress-list li, .entry li, .stack-list .nm",
+        ),
         groups,
       };
     });

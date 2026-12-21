@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>N. (hero N with the lead period)</title>
+  <style>.i{fill:#0E0E12}.l{fill:#0A04BF}.s{stroke:#0A04BF}@media (prefers-color-scheme:dark){.i{fill:#F6F7F9}.l{fill:#FF7200}.s{stroke:#FF7200}}</style>
+  <path class="i" d="M1 3H7.5L14.5 16.5V3H21V29H14.5L7.5 15.5V29H1Z"/>
+  <rect class="l" x="23.5" y="22.5" width="6.5" height="6.5"/>
+</svg>

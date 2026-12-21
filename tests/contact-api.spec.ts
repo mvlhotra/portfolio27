@@ -153,3 +153,48 @@ test("production route rejects GET and accepts JSON without exposing settings", 
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({ ok: true });
 });
+
+test("native posts return only an outcome code for delivery, rejection and throttling", async () => {
+  async function native(outcome: string, values = visitor) {
+    const result = await POST(new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { "x-forwarded-for": `192.0.2.${connection}` },
+      body: new URLSearchParams(values),
+    }));
+    expect(result.status).toBe(303);
+    expect(result.headers.get("location")).toBe(`/contact/result/${outcome}`);
+    expect(await result.text()).toBe("");
+  }
+
+  await native("long", { ...visitor, message: "a".repeat(5001) });
+  await native("sent", { ...visitor, message: "a\r\nb" });
+  expect(JSON.parse(String(calls[0].body)).text).toContain("\n\na\nb");
+  provider = async () => new Response("provider detail", { status: 500 });
+  for (let i = 0; i < 4; i++) await native("failed");
+  await native("limited");
+  expect(calls).toHaveLength(5);
+});
+
+test("native outcome HTML and RSC contain no private address or settings", async ({ request }) => {
+  const forbidden = [
+    ...Object.values(config),
+    process.env.PRIVACY_EMAIL,
+    "mailto:",
+    "provider detail",
+    ...Object.keys(config),
+  ];
+  for (const code of ["name", "email", "message", "long", "failed", "limited", "sent"]) {
+    for (const rsc of [false, true]) {
+      const response = await request.get(`/contact/result/${code}`, {
+        headers: rsc ? { RSC: "1" } : {},
+      });
+      expect(response.status()).toBe(200);
+      const text = (await response.text()).toLowerCase();
+      for (const value of forbidden) {
+        if (!value) continue;
+        expect(text.includes(value.toLowerCase())).toBe(false);
+        expect(text.includes(encodeURIComponent(value).toLowerCase())).toBe(false);
+      }
+    }
+  }
+});

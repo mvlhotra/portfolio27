@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mock } from "node:test";
 import { POST } from "../src/app/api/contact/route";
+import { MAX_BUCKETS, resetRateLimit } from "../src/lib/contact/rate-limit";
 
 const visitor = { name: "Test", email: "visitor@example.test", message: "Line 1\nLine 2" };
 const config = {
@@ -145,6 +146,74 @@ test("limits attempts per connection and expires the window", async () => {
   mock.method(Date, "now", () => now + 301_000);
   await post(visitor, 200, { ok: true });
   expect(calls).toHaveLength(7);
+});
+
+test("rate-limit prefers trusted headers, uses rightmost XFF hop and handles leading commas", async () => {
+  async function postWith(headers: Record<string, string>, status: number) {
+    const result = await POST(new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(visitor),
+    }));
+    expect(result.status).toBe(status);
+  }
+
+  // Rotating spoofed leftmost XFF entries with the same rightmost hop still hits the limit.
+  for (let i = 0; i < 5; i++) {
+    await postWith({ "x-forwarded-for": `10.0.0.${i}, 198.51.100.40` }, 200);
+  }
+  await postWith({ "x-forwarded-for": "10.0.0.99, 198.51.100.40" }, 429);
+
+  // Leading and trailing commas do not collapse distinct rightmost hops into "local".
+  for (let i = 0; i < 6; i++) {
+    await postWith({ "x-forwarded-for": `, 198.51.100.${50 + i}, ` }, 200);
+  }
+  for (let i = 0; i < 4; i++) {
+    await postWith({ "x-forwarded-for": ", 198.51.100.50" }, 200);
+  }
+  await postWith({ "x-forwarded-for": ", 198.51.100.50" }, 429);
+
+  // Platform headers take precedence over lower-priority headers in order.
+  const order = ["x-vercel-forwarded-for", "x-nf-client-connection-ip", "x-real-ip", "x-forwarded-for"];
+  for (let h = 0; h < 3; h++) {
+    const header = order[h];
+    const ip = `203.0.113.${10 + h}`;
+    for (let i = 0; i < 5; i++) {
+      const lower = Object.fromEntries(order.slice(h + 1).map((k) => [k, `10.1.${h}.${i}`]));
+      await postWith({ [header]: ip, ...lower }, 200);
+    }
+    const lower = Object.fromEntries(order.slice(h + 1).map((k) => [k, `10.1.${h}.99`]));
+    await postWith({ [header]: ip, ...lower }, 429);
+  }
+});
+
+test("evicts oldest bucket when rate-limit map is full instead of failing closed", async () => {
+  for (let i = 0; i < MAX_BUCKETS; i++) {
+    const ip = `198.18.${Math.floor(i / 256)}.${i % 256}`;
+    const result = await POST(new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-real-ip": ip },
+      body: JSON.stringify(visitor),
+    }));
+    expect(result.status).toBe(200);
+  }
+
+  // Fresh legitimate IP succeeds (oldest entry evicted) and is still rate-limited on its 6th try.
+  for (let i = 0; i < 5; i++) {
+    const result = await POST(new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-real-ip": "192.0.2.250" },
+      body: JSON.stringify(visitor),
+    }));
+    expect(result.status).toBe(200);
+  }
+  const blocked = await POST(new Request("http://localhost/api/contact", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-real-ip": "192.0.2.250" },
+    body: JSON.stringify(visitor),
+  }));
+  expect(blocked.status).toBe(429);
+  resetRateLimit();
 });
 
 test("production route rejects GET and accepts JSON without exposing settings", async ({ request }) => {

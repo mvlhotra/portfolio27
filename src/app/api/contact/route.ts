@@ -1,3 +1,4 @@
+import { rateLimited } from "@/lib/contact/rate-limit";
 import { fields, parseContact, singleLine, type Contact, type Errors } from "@/lib/contact/validation";
 
 // Enough for the maximum fields even with percent-encoded UTF-8.
@@ -31,22 +32,6 @@ async function readBody(request: Request, native: boolean) {
   const input: unknown = JSON.parse(body);
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   return input as Record<string, unknown>;
-}
-
-// Per warm instance. Entries are ordered by the start of their fixed window.
-const attempts = new Map<string, { count: number; expires: number }>();
-function rateLimited(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const now = Date.now();
-  for (const [key, entry] of attempts) {
-    if (entry.expires > now) break;
-    attempts.delete(key);
-  }
-  const entry = attempts.get(ip);
-  if (entry) return ++entry.count > 5;
-  if (attempts.size >= 4096) return true;
-  attempts.set(ip, { count: 1, expires: now + 5 * 60_000 });
-  return false;
 }
 
 async function send({ name, email, message }: Contact) {

@@ -1,0 +1,59 @@
+/* Work page styles (DESIGN.md 7 Work, 8 Unfinished line). */
+.panel {
+  margin-top: var(--space-7);
+  background: var(--support);
+  color: var(--on-support);
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+  padding: var(--space-8) var(--gutter);
+}
+
+.unfinished {
+  margin-top: var(--space-7);
+}
+
+.unfinished svg {
+  display: block;
+  width: 100%;
+  height: 24px;
+  overflow: visible;
+}
+
+.unfinished line {
+  stroke: var(--on-support);
+  stroke-width: var(--sig-w-sm);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.unfinished circle {
+  transform: translateX(6px);
+  fill: none;
+  stroke: var(--on-support);
+  stroke-width: var(--sig-w-sm);
+  vector-effect: non-scaling-stroke;
+}
+
+@media (min-width: 640px) {
+  .panel {
+    margin-top: var(--space-8);
+    padding: 80px var(--gutter);
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    margin-left: 0;
+    margin-right: 0;
+    padding: var(--space-9) var(--space-8);
+  }
+
+  .panel .inner {
+    max-width: 864px;
+  }
+
+  .unfinished line,
+  .unfinished circle {
+    stroke-width: var(--sig-w);
+  }
+}

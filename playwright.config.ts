@@ -4,6 +4,44 @@ const port = 3102;
 const baseURL = `http://127.0.0.1:${port}`;
 const singleProcess = process.env.CODEX_SANDBOX === "seatbelt";
 
+const desktop = { width: 1440, height: 900 };
+const phone = { width: 390, height: 844 };
+
+const matrix = [
+  {
+    name: "desktop-dark",
+    use: {
+      viewport: desktop,
+      colorScheme: "dark" as const,
+    },
+  },
+  {
+    name: "desktop-light",
+    use: {
+      viewport: desktop,
+      colorScheme: "light" as const,
+    },
+  },
+  {
+    name: "phone-dark",
+    use: {
+      viewport: phone,
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: "dark" as const,
+    },
+  },
+  {
+    name: "phone-light",
+    use: {
+      viewport: phone,
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: "light" as const,
+    },
+  },
+];
+
 export default defineConfig({
   testDir: "./tests",
   forbidOnly: !!process.env.CI,
@@ -20,17 +58,18 @@ export default defineConfig({
     reuseContext: singleProcess,
   },
   projects: [
-    {
-      name: "desktop",
-      use: { viewport: { width: 1440, height: 900 } },
-    },
-    {
-      name: "phone",
+    ...matrix.map(({ name, use }) => ({
+      name,
+      grepInvert: /@nojs/,
+      use,
+    })),
+    ...matrix.map(({ name, use }) => ({
+      name: `${name}-nojs`,
+      grep: /@nojs/,
       use: {
-        viewport: { width: 390, height: 844 },
-        isMobile: true,
-        hasTouch: true,
+        ...use,
+        javaScriptEnabled: false,
       },
-    },
+    })),
   ],
 });

@@ -326,10 +326,6 @@ main { padding-bottom: var(--section); }
 .entry li::marker { color: var(--muted); }
 .entry .note { margin-top: 4px; }
 .entry .ctx { margin-top: 4px; max-width: 64ch; }
-.skills .skills-more { margin-top: 24px; }
-.skills p { max-width: 64ch; }
-.skills p + p { margin-top: 16px; }
-.skills b { font-weight: 700; }
 @media (min-width: 640px) {
   .cv-title { flex-direction: row; justify-content: space-between; align-items: baseline; }
   .cv-title .btn { width: auto; }
@@ -345,8 +341,6 @@ main { padding-bottom: var(--section); }
   .entry .side { grid-column: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
   .entry .body { grid-column: 4 / span 8; }
   .entry .h3 { margin-top: 0; }
-  .skills { grid-column: 4 / span 8; }
-  .skills-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; }
 }
 
 /* Contact (DESIGN.md 7 and 10) */
@@ -691,14 +685,6 @@ main { padding-bottom: var(--section); }
           <div class="side"><p class="small dates">Sep 2012 to Apr 2017</p><p class="small org">University of Alberta, Edmonton, AB</p></div>
           <div class="body"><h3 class="h3">BCom, Management Information Systems</h3><p class="note">Graduated with Distinction</p></div>
         </article>
-      </section>
-
-      <section class="cv-section rv" aria-labelledby="skl">
-        <h2 class="h2" id="skl">Skills</h2>
-        <div class="skills-wrap"><div class="skills">
-          <p><b>Client-facing:</b> product demos, technical presentations, requirements gathering, stakeholder reporting, training</p>
-          <p><b>Working with AI:</b> agentic workflows, parallel AI agents</p>
-        </div></div>
       </section>
     </div>
   </section>

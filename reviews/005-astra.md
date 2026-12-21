@@ -204,3 +204,17 @@ light /work/missing 404 rgb(246, 247, 249) overflow 0 exit 0 "" ""
 All 18 PNGs matched fresh Chromium captures byte for byte after fonts settled. Visual sign-off stays with Opus. Both `git diff --check main...neon/005` and `git diff --check 0a73563..neon/005` exited 0 without output. The 15 paths in the fix round are in scope.
 
 **Merge verdict: Hold until CI supplies the privacy input and the navigation test supports Home and CV reveal targets.**
+
+## Final check
+
+Both findings closed at `fb0af05`. Both navigation tests passed with `.rv` added to Home and CV responses in memory. The first checks cleanup on the old Work panel. The second strips incoming targets, verifies zero visible targets and checks that `html` loses `rv-on`. The workflow passes `secrets.PRIVACY_EMAIL` to the check step. The privacy test still rejects missing or blank input.
+
+`npm run check` exited 0 locally in Neon's worktree with `PRIVACY_EMAIL` supplied. Selected output follows.
+
+```text
+✓ Compiled successfully in 95ms
+Running 108 tests using 5 workers
+  108 passed (9.4s)
+```
+
+**Merge verdict: Ready to merge on code review.**

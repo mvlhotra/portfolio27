@@ -16,7 +16,7 @@ Status: design round 9, ready for team review. Written by opus (designer) on 202
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as only "Coming soon, stay tuned." (round 5), the stack with logos as a filtered list on the CV page, default Languages (round 5), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Also settled in round 4: the second accent fills the one primary button on every page (section 4), and every product in the stack shows its real logo, including the ones without a Simple Icons entry (section 14). Still open: the intro wording (section 3, Nik to confirm).
+Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed, email kept in the PDF), a contact form instead of a visible email address, Work as only "Coming soon, stay tuned." (round 5), the stack with logos as a filtered list on the CV page, default Languages (round 5), at the top of the CV (round 6), no Skills section on the CV (round 8), the stack list height animating to fit the selected group (round 9, option B), and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Also settled in round 4: the second accent fills the one primary button on every page (section 4), and every product in the stack shows its real logo, including the ones without a Simple Icons entry (section 14). Still open: the intro wording (section 3, Nik to confirm).
 
 ---
 
@@ -56,7 +56,7 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Sent | Heading `Message sent.` Body: `Thanks, <first name>. I'll reply to <their email>.` Link: `Send another message`. | Longest test values: name `Alexandra Montgomery-Fitzgerald`, email `alexandra.montgomery-fitzgerald@northwindcommerce.com` (wraps with `overflow-wrap: anywhere`). |
 | CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
 | Phone | None, anywhere. | |
-| CV summary | `I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.` | 3 sentences. Deliberately not the Home intro: Home says what kind of work Nik does; the CV summary says where he did it. Every clause traces to the PDF (one of the first developers, team lead, brand owners, agentic AI workflows). Nik to confirm the wording. |
+| CV summary | `I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.` | 3 sentences. Deliberately not the Home intro: Home says what kind of work Nik does; the CV summary says where he did it. Every clause traces to the PDF (one of the first developers, team lead, brand owners, agentic AI workflows). Nik reads it with the whole CV page before the CV build merges (spec section 4). |
 | CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. No Skills section (round 8); the tools live once, in the stack. TypeScript and Next.js appear only under the Currently learning button; Shopify nowhere. |
 | Rate limited | Heading `Your message didn't send.` Body: `Too many messages came from this connection in a short time. Nothing is lost: it is still in the form above. Wait a few minutes, then press Send message again, or message me on LinkedIn.` | Same block and placement as Send failed. |
 
@@ -455,12 +455,13 @@ Mockup stack state: `?stack=<category>` with `#cv` (for example `?stack=framewor
 Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plus `#contact`. With `form=failed` or `form=limited`, every send in the mockup ends that way, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
 
 Also for Nik:
-- The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
+- Resolved (spec section 2, CV): the downloadable PDF keeps `[email removed]` in its header (only the phone number is removed). The site's own text and HTML never show the address.
 - Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
 - Resolved in round 7: SQL is in Data and APIs, right before PostgreSQL (spec updated).
 - Resolved in round 8: no Skills section on the CV (spec updated); the Client-facing and Working with AI lines are gone and the CV ends after Education.
 - Resolved in round 9: the stack list height fits the selected group and animates (option B, spec updated); option A and its mockup control are gone.
-- Nik to confirm: the CV summary wording. (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
+- The CV summary wording: Nik reads it with the whole CV page before the CV build merges (spec section 4). (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
+- Still with Nik, from spec section 9: Resend account and sending setup (the key only in Vercel), a sharper tagline later, the clay avatar later, and whether to rewrite the git history that holds `[email removed]`.
 
 ---
 
@@ -490,10 +491,10 @@ Checked 2026-12-20 against Simple Icons 16.41.0 (CC0; `npm pack simple-icons` in
 | | cURL | curl | Simple Icons `curl` |
 | Languages | JavaScript | JavaScript | Simple Icons `javascript` (MIT) |
 | | Python | Python | Simple Icons `python` |
-| | Ruby | Ruby | Simple Icons `ruby` (CC BY-SA 2.5: credit the Ruby logo in the site's credits or source if the build keeps it) |
+| | Ruby | Ruby | Simple Icons `ruby` (CC BY-SA 2.5; no credit line ships, Nik's call in round 4, see below) |
 | | HTML | HTML5 | Simple Icons `html5` |
 | | CSS | CSS | Simple Icons `css` |
-| | Sass | Sass | Simple Icons `sass` (CC BY-NC-SA 3.0: credit required, and non-commercial use only; a personal portfolio should qualify, Nik to confirm) |
+| | Sass | Sass | Simple Icons `sass` (CC BY-NC-SA 3.0, non-commercial; a personal portfolio, and no credit line ships, Nik's call in round 4, see below) |
 | Frameworks | Ruby on Rails | Ruby on Rails | Simple Icons `rubyonrails` |
 | | React | React | Simple Icons `react` |
 | | React Native | React | Simple Icons `react` (Simple Icons lists React Native as using the same official mark) |

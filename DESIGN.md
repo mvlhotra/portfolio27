@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Direction for Nik Malhotra's portfolio. antislop is the filter; this file is the direction.
+Direction for Nik Malhotra's portfolio. impeccable is the filter; this file is the direction.
 
 ## Identity
 - Personal portfolio for a full-stack developer moving into forward deployed engineering.

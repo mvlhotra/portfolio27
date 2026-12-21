@@ -57,13 +57,15 @@ Therefore each theme has a lead accent and a support accent:
 ### Work `/work`
 - Replaces `/projects`. For v1: "Coming soon, stay tuned." (nothing about what is in progress), then **the stack**.
 - Stack layout, modeled on simibharaj.me's "my stack" section: items grouped by category with a heading per group; each item is a tidy row or tile with the official logo (monochrome or brand color, consistent across all items), the name, and an optional outbound link. Optional one-line note per group in Nik's voice. A search or category filter is allowed only if it stays simple and works without JavaScript showing everything.
-- Items come only from Nik's verified experience (resume and FACTS.md). Draft list for Nik to confirm:
+- The stack list (Nik's, 2026-12-20), in this order:
+  - AI and automation: Claude, Claude Code, Codex, ChatGPT/OpenAI, Gemini, Antigravity CLI, Cursor, MCP, n8n
+  - Data and APIs: REST APIs, GraphQL, webhooks, API authentication, JSON, PostgreSQL, Postman, cURL
   - Languages: JavaScript, Python, Ruby, HTML, CSS, Sass
-  - Frameworks and runtime: Ruby on Rails, React, React Native, Node.js, Express.js, GraphQL
-  - Data and APIs: PostgreSQL, REST APIs, webhooks, Postman, cURL
-  - AI and automation: Claude, Claude Code, ChatGPT/OpenAI, Gemini, Cursor, MCP, n8n, Hermes
-  - Tools: GitHub, Sentry, Jira, Notion, Asana, ClickUp, CapCut
-  Not listed (per FACTS.md): TypeScript, Next.js, Shopify, AWS, Terraform.
+  - Frameworks: Ruby on Rails, React, React Native, Node.js, Express.js
+  - Deployment and tools: GitHub, SemaphoreCI, Docker, Vercel, Netlify, Sentry, Jira
+  - Content creation: CapCut, Google Veo, ElevenLabs, Hermes
+  - Currently learning: TypeScript, Next.js (shown as learning, never as skills)
+- Every item gets a logo (Nik). Concepts with no official mark (REST APIs, webhooks, API authentication, and any product without a usable official logo) get one consistent designed fallback tile (for example a short text mark, as simibharaj.me does for "SQL"), never an invented logo.
 - Logos: Simple Icons (CC0) or each brand's official mark; never redrawn.
 - `/projects` and `/projects/<slug>` redirect to `/work` for v1 (permanent redirect is not required; a temporary one is fine). Keep `src/content/projects.ts` for later.
 
@@ -101,7 +103,6 @@ Project case studies, the clay avatar, a blog or writing section, analytics, a c
 
 ## 9. Open items for Nik
 1. Contact form: **Resend** (decided). Nik creates the Resend account and verifies a sending setup; the API key lives only in Vercel's environment settings, never in the repo. Goal: no address visible to scrapers.
-2. Confirm the stack list on the Work page (section 4).
 3. The second accent's job on Home, now that the "currently building" band is out (designer proposes).
 4. Later: a sharper tagline, and the clay avatar.
 5. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.

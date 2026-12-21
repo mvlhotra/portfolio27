@@ -14,6 +14,7 @@ Copied option A unchanged and rendered both raster icons from it in Chromium. Ad
 
 ## Checks run and results
 
+Follow-up rendered the preview’s 140×140 SVG centered on the opaque 180×180 dark Apple tile with 20 px padding. `npm run check` exited 0 with `288 passed (21.8s)`. All 24 rendered scans returned `[]` and the source scan reported `33 files scanned with regex matching only (.css, .ts, .tsx).`
 `npm run check` exited 0. TypeScript and ESLint passed. Selected output follows.
 
 ```text

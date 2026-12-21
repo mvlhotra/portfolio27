@@ -43,7 +43,7 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | Stack (CV) | h2 `Stack`, then the category buttons (same seven names, same order; default `Languages`), then Nik's seven groups in the spec's order and wording: AI and automation, Data and APIs, Languages, Frameworks, Deployment and tools, Content creation, Currently learning. Items exactly as listed in spec section 4, same order. | Longest item name: `API authentication` (18 chars); it wraps to two lines at 390, which is allowed. `ChatGPT/OpenAI` breaks only after the slash (`<wbr>`). |
 | Stack group notes | None. Currently learning has no note either (Nik, round 5): its name says it. | |
 | Longest stack button | `Deployment and tools` (20 chars, about 160px at 16px 600) | Never wraps (`white-space: nowrap`); the strip scrolls instead (section 7, CV). |
-| CV skills (text) | `Client-facing: product demos, technical presentations, requirements gathering, stakeholder reporting, training` and `Working with AI: agentic workflows, parallel AI agents` | Both from the PDF. The PDF's three tool lines are gone from Skills: those tools are in the stack. |
+| CV skills | None (round 8, Nik): the CV has no Skills section. The PDF's tool lines live in the stack; its Client-facing and Working with AI lines are cut from the page. | The CV ends after Education. |
 | Longest CV title | `Intermediate Software Developer, Team Lead` (42 chars) | Must not wrap mid-word at 390. |
 | Longest CV org line | `Accenture, Business Integration Architecture Analyst` | Wraps at 390, no truncation. |
 | CV client naming | "a provincial workers' compensation board" | Never name the client (FACTS.md). |
@@ -57,7 +57,7 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 | CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
 | Phone | None, anywhere. | |
 | CV summary | `I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.` | 3 sentences. Deliberately not the Home intro: Home says what kind of work Nik does; the CV summary says where he did it. Every clause traces to the PDF (one of the first developers, team lead, brand owners, agentic AI workflows). Nik to confirm the wording. |
-| CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. Skills keep only the two non-tool lines above; the tools live once, in the stack. TypeScript and Next.js appear only under the Currently learning button, never under Skills; Shopify nowhere. |
+| CV body | Rewritten for the web from the PDF and FACTS.md (round 3): same facts and the same numbers, shorter sentences, one plain context line under the two roles a reader may not know (DUSQ Labs, Relay). Full text in the mockup's CV screen; that text is the source for the build. | No number that is not in the PDF. Ranges written `10 to 100+` and `3 to 5` (no dashes). Never name the provincial client. No Skills section (round 8); the tools live once, in the stack. TypeScript and Next.js appear only under the Currently learning button; Shopify nowhere. |
 | Rate limited | Heading `Your message didn't send.` Body: `Too many messages came from this connection in a short time. Nothing is lost: it is still in the form above. Wait a few minutes, then press Send message again, or message me on LinkedIn.` | Same block and placement as Send failed. |
 
 ---
@@ -218,16 +218,15 @@ Nothing else on the page (round 5): the stack moved to the CV. The footer sits a
 |---|---|---|---|
 | Title row | h1 "CV", then primary button "Download PDF" below it, full width. | h1 left, button right, baseline aligned. | same as 768. |
 | Summary | The CV summary from section 3 (not the PDF's Professional Summary, which Home already uses), body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
-| Sections | In this order: h2 Stack, Experience, Education, Skills (round 6: the stack is first, directly under the summary and the Download PDF button). Each section starts with a 1px `--rule` line, 24px above the h2. | same, 32px | same, 48px |
+| Sections | In this order: h2 Stack, Experience, Education, and nothing after (round 8: no Skills section; round 6: the stack is first, directly under the summary and the Download PDF button). Each section starts with a 1px `--rule` line, 24px above the h2. | same, 32px | same, 48px |
 | Role entry | Stacked: dates (small, `--muted`, tabular), org line (`--muted`), h3 title, then for DUSQ Labs and Relay one context line (body, `--text`, 4px below the title), bullets (body). 32px between entries. | same | Two columns: cols 1 to 3 dates + org; cols 4 to 11 title, context line, bullets. 48px between entries. |
-| Skills | Two plain lines with a bold label (section 3): Client-facing, Working with AI. No bars, chips or ratings. | same | cols 4 to 11. |
 | Stack section | The first section, directly under the summary, above Experience (round 6), same section rule and h2 spacing. h2 `Stack`, then the filter strip, then the selected group's items 20px below. | items 24px below | items 32px below |
 | Filter strip | Full-bleed (ignores the gutter), one row that **scrolls sideways inside itself** (`overflow-x: auto`, scrollbar hidden, `overscroll-behavior-x: contain`); the page never scrolls sideways (checked: 0px overflow). Inner padding = gutter, so the first label lines up with the text. A label cut off at the screen edge is the cue that there is more. On load and on every change the pressed button is scrolled fully into the strip (20px margin), so the default Languages is visible at 390. A 1px `--rule` line runs under the whole strip, edge to edge. | Same (all seven need about 940px; 768 shows five and a half). | Fits in one row inside the content width (ends at about 944px of 1312), no scrolling, no bleed. |
 | Items | 2 columns (16px gap). List height: option A or B below (Nik to pick). A reserves 252px (5 rows, one name on 2 lines: AI and automation and Data and APIs both measure 251px; the old 240px was 11px short and moved Experience). | 3 columns, 24px gap. A reserves 144px. | 4 columns across the full content width, 32px gap. A reserves 144px. |
 | Stack item | One row: logo (24px), 12px gap, name (body 18px, `--text`, line height 1.3). Min height 48px, 6px vertical padding, vertically centered. Names may wrap to 2 lines; the logo stays centered on the name. | same | same |
 | Without JavaScript | The strip is `hidden` in the HTML and only JS shows it. Every group is listed in order, each with a 1px `--rule` on top and its name as an h3 (20px padding above, 32px between groups), 2 columns. | 3 columns, 24px padding. | Group name in cols 1 to 3, items in cols 4 to 12 as 3 columns (the CV's two-column pattern), 48px between groups. |
 
-**Why here (one line):** the stack replaces the PDF's tool lists in Skills, because they named the same tools and the stack shows them better (logos, Nik's grouping), while the client-facing skills are not tools and stay as text; it is its own section after Skills, not inside it, so TypeScript and Next.js under Currently learning never sit under a "Skills" heading (FACTS.md). It sits at the top (Nik, round 6) so the tools are the first thing a skimming reader sees after the summary; the reserved list height matters more there, because switching groups must never push Experience up or down.
+**Why here (one line):** the stack replaces the PDF's tool lists, because they named the same tools and the stack shows them better (logos, Nik's grouping); there is no Skills heading on the page (round 8), so TypeScript and Next.js under Currently learning never sit under one (FACTS.md). It sits at the top (Nik, round 6) so the tools are the first thing a skimming reader sees after the summary; the reserved list height matters more there, because switching groups must never push Experience up or down.
 
 **List height, A or B (round 7, Nik to pick; mockup control "Stack list height", `?height=a|b`):**
 - **A, reserved:** the list keeps the tallest group's height (above), so Experience never moves. Cost: a gap under short groups. Under the default Languages it is 108px at 390 and 48px at 768 and 1440; under Currently learning (1 row) it is 204px at 390.
@@ -333,7 +332,7 @@ Everything is CSS. No motion library, no JavaScript-driven animation (JS only ad
 | Section reveal (opacity 0 to 1, `translateY(12px)` to 0) | 500ms | opacity `ease-out`, transform `cubic-bezier(0.22, 1, 0.36, 1)` | A block scrolls into view (IntersectionObserver, `rootMargin: 0px 0px -10% 0px`), once per block |
 
 Section reveal (Nik's pick), the rules that keep it subtle and safe:
-- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, each CV section (Stack, Experience, Education, Skills), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
+- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, each CV section (Stack, Experience, Education), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
 - The hiding is added by JavaScript only: the page ships fully visible. On load, JS adds `rv-on` to `<html>`, then marks only blocks whose top is below 90% of the viewport as `below` (hidden); blocks already on screen are never hidden, so nothing on the first screen blinks. If JS fails, or there is no IntersectionObserver, nothing is ever hidden.
 - Each block reveals once and is then left alone.
 - In practice at 1440x900 nothing on Home or Contact reveals, and on Work nothing does; at 390 the Home intro and the CV sections do. That is the intended amount.
@@ -410,7 +409,7 @@ Specific to this site:
 - Placeholder text used as a label in the form.
 - Placeholder avatar, initials circle, or a photo (the clay avatar is out of scope for v1).
 - Muted gray for body paragraphs or nav.
-- Learning items shown as skills: TypeScript and Next.js appear only in the stack's Currently learning group, never under Skills or in the Experience text.
+- Learning items shown as skills: TypeScript and Next.js appear only in the stack's Currently learning group, never in the Experience text. No Skills section on the CV (round 8).
 - Any stack on Work (round 5).
 
 ---
@@ -459,7 +458,8 @@ Mockup states for the form: `?form=empty|errors|sending|sent|failed|limited` plu
 Also for Nik:
 - The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
 - Resolved in round 3: the CV summary no longer repeats the Home intro (section 3).
-- Resolved in round 7: SQL is in Data and APIs, right before PostgreSQL (spec updated). Still Nik to confirm (round 5): the two AI practices (agentic workflows, parallel AI agents) stay as a Skills line labeled `Working with AI` because they are not tools.
+- Resolved in round 7: SQL is in Data and APIs, right before PostgreSQL (spec updated).
+- Resolved in round 8: no Skills section on the CV (spec updated); the Client-facing and Working with AI lines are gone and the CV ends after Education.
 - Nik to pick (round 7): stack list height A (reserved) or B (fits, animates). Recommendation B; see section 7, CV.
 - Nik to confirm: the CV summary wording. (Hermes is Hermes Agent by Nous Research, confirmed by Nik in round 4.)
 

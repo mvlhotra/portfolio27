@@ -20,6 +20,7 @@ test.describe("Theme system and toggle", () => {
     await page.goto("/");
     await page.evaluate(() => {
       localStorage.removeItem("theme");
+      sessionStorage.removeItem("__capture_first_frame");
       document.documentElement.removeAttribute("data-theme");
     });
   });
@@ -34,6 +35,7 @@ test.describe("Theme system and toggle", () => {
     await page.emulateMedia({ colorScheme: null });
     await page.evaluate(() => {
       localStorage.removeItem("theme");
+      sessionStorage.removeItem("__capture_first_frame");
       document.documentElement.removeAttribute("data-theme");
     });
   });
@@ -124,33 +126,95 @@ test.describe("Theme system and toggle", () => {
       : "dark";
     const savedTheme = oppositeOf(systemTheme);
 
-    await page.goto("/work");
-    await page.locator("button.theme-flip").click();
+    // Seed the saved preference before navigating, and arm the first-frame
+    // probe gated on sessionStorage so nothing leaks across reused pages.
+    await page.evaluate((theme) => {
+      localStorage.setItem("theme", theme);
+      sessionStorage.setItem("__capture_first_frame", "1");
+    }, savedTheme);
 
-    // Prevent all Next.js client scripts from running so only the blocking head
-    // script and server HTML/CSS determine the first-painted theme.
-    await page.route("**/_next/static/**/*.js", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/javascript",
-        body: "",
-      }),
-    );
+    await page.addInitScript(() => {
+      try {
+        if (sessionStorage.getItem("__capture_first_frame") !== "1") return;
+      } catch {
+        return;
+      }
 
-    await page.goto("/work", { waitUntil: "domcontentloaded" });
+      const w = window as unknown as {
+        __firstFrame?: {
+          dataTheme: string | null;
+          hasJsClass: boolean;
+          htmlBg: string;
+          bodyBg: string;
+          flipLabel: string | null;
+        };
+      };
 
-    const preHydration = await page.evaluate(() => ({
-      dataTheme: document.documentElement.getAttribute("data-theme"),
-      hasJsClass: document.documentElement.classList.contains("js"),
-      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
-      bodyBg: getComputedStyle(document.body).backgroundColor,
-    }));
+      const capture = () => {
+        if (w.__firstFrame) return;
+        if (!document.body || document.styleSheets.length === 0) {
+          requestAnimationFrame(capture);
+          return;
+        }
+        const flip = document.querySelector("button.theme-flip");
+        w.__firstFrame = {
+          dataTheme: document.documentElement.getAttribute("data-theme"),
+          hasJsClass: document.documentElement.classList.contains("js"),
+          htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+          bodyBg: getComputedStyle(document.body).backgroundColor,
+          flipLabel: flip?.getAttribute("aria-label") ?? null,
+        };
+      };
 
-    expect(preHydration.dataTheme).toBe(savedTheme);
-    expect(preHydration.hasJsClass).toBe(true);
-    expect(preHydration.htmlBg).toBe(BG[savedTheme]);
-    expect(preHydration.bodyBg).toBe(BG[savedTheme]);
+      requestAnimationFrame(capture);
+    });
 
-    await page.unroute("**/_next/static/**/*.js");
+    // Delay Next.js client bundles so the first paintable frame with a body is
+    // sampled before React hydrates.
+    const delayScripts = async (route: Parameters<Parameters<typeof page.route>[1]>[0]) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.continue();
+    };
+    await page.route("**/_next/static/**/*.js", delayScripts);
+
+    try {
+      await page.goto("/work", { waitUntil: "load" });
+
+      const firstFrame = await page.evaluate(() => {
+        const w = window as unknown as {
+          __firstFrame?: {
+            dataTheme: string | null;
+            hasJsClass: boolean;
+            htmlBg: string;
+            bodyBg: string;
+            flipLabel: string | null;
+          };
+        };
+        return w.__firstFrame ?? null;
+      });
+
+      expect(firstFrame).not.toBeNull();
+      expect(firstFrame?.flipLabel).toBe("Switch theme");
+      expect(firstFrame?.dataTheme).toBe(savedTheme);
+      expect(firstFrame?.hasJsClass).toBe(true);
+      expect(firstFrame?.htmlBg).toBe(BG[savedTheme]);
+      expect(firstFrame?.bodyBg).toBe(BG[savedTheme]);
+
+      // Confirm the hydrated page agrees with the first frame.
+      await expect(page.locator("button.theme-flip")).toHaveAttribute(
+        "aria-label",
+        expectedLabel(savedTheme),
+      );
+      const hydrated = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute("data-theme"),
+        htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+        bodyBg: getComputedStyle(document.body).backgroundColor,
+      }));
+      expect(hydrated.dataTheme).toBe(savedTheme);
+      expect(hydrated.htmlBg).toBe(BG[savedTheme]);
+      expect(hydrated.bodyBg).toBe(BG[savedTheme]);
+    } finally {
+      await page.unroute("**/_next/static/**/*.js", delayScripts);
+    }
   });
 });

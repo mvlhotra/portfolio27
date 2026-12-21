@@ -22,8 +22,8 @@ Ship a bold, minimal, polished personal site that Nik can put on his resume and 
 | Font | A free font (no paid license). The designer picks and justifies it. |
 | Motion | The signature line drawing plus a subtle reveal on sections (Nik's pick from the mockup). Fully off under `prefers-reduced-motion`. |
 | Pages | Home, Work, CV, Contact. |
-| Work | Shows only "Coming soon, stay tuned." for v1, no list of what is in progress. Case studies are added later. |
-| CV | A web CV page, plus a download of Nik's PDF (Nik provides the PDF). |
+| Work | "Coming soon, stay tuned." (no list of what is in progress) plus Nik's tech stack as logos, laid out cleanly like simibharaj.me's "my stack" directory. Case studies are added later. |
+| CV | A web CV page written fresh (not a copy-paste of the resume) from verified facts only, plus a download of Nik's resume PDF (email kept in the PDF; phone removed). |
 | Hosting | Vercel (Netlify is the fallback). Nik creates the account and owns deploys. A custom domain comes later. |
 | Avatar | A clay-style caricature of Nik is wanted later. Not in v1. |
 
@@ -55,16 +55,25 @@ Therefore each theme has a lead accent and a support accent:
 - One signature line drawing or motion moment (designer's call), not more.
 
 ### Work `/work`
-- Replaces `/projects`. For v1: a designed page saying "Coming soon, stay tuned." and nothing about what is in progress.
+- Replaces `/projects`. For v1: "Coming soon, stay tuned." (nothing about what is in progress), then **the stack**.
+- Stack layout, modeled on simibharaj.me's "my stack" section: items grouped by category with a heading per group; each item is a tidy row or tile with the official logo (monochrome or brand color, consistent across all items), the name, and an optional outbound link. Optional one-line note per group in Nik's voice. A search or category filter is allowed only if it stays simple and works without JavaScript showing everything.
+- Items come only from Nik's verified experience (resume and FACTS.md). Draft list for Nik to confirm:
+  - Languages: JavaScript, Python, Ruby, HTML, CSS, Sass
+  - Frameworks and runtime: Ruby on Rails, React, React Native, Node.js, Express.js, GraphQL
+  - Data and APIs: PostgreSQL, REST APIs, webhooks, Postman, cURL
+  - AI and automation: Claude, Claude Code, ChatGPT/OpenAI, Gemini, Cursor, MCP, n8n, Hermes
+  - Tools: GitHub, Sentry, Jira, Notion, Asana, ClickUp, CapCut
+  Not listed (per FACTS.md): TypeScript, Next.js, Shopify, AWS, Terraform.
+- Logos: Simple Icons (CC0) or each brand's official mark; never redrawn.
 - `/projects` and `/projects/<slug>` redirect to `/work` for v1 (permanent redirect is not required; a temporary one is fine). Keep `src/content/projects.ts` for later.
 
 ### CV `/cv`
-- A scannable web CV, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills).
+- A scannable web CV, **rewritten for the web rather than copied from the resume**: same facts, tighter and more readable phrasing, built only from Nik's PDF and `~/career-pivot/resume/FACTS.md` (verified facts and naming rules, e.g. never name the provincial client; don't list TypeScript or Shopify as skills; no numbers that are not in those sources).
 - A "Download PDF" link to `public/Nik-Malhotra-Resume.pdf`: Nik's resume with the phone number redacted (Nik's call, 2026-12-20).
 - Nik reads the CV page before it merges.
 
 ### Contact `/contact`
-- A contact form (name, email, message) that delivers to Nik's inbox; his address is never shown or sent to the browser. Validation on client and server, a spam honeypot, rate limiting, and clear sending / sent / error states (on failure, tell the visitor plainly and keep their message). The email service is an open item (section 9). No phone number.
+- A contact form (name, email, message) that delivers to Nik's inbox; his address is never shown or sent to the browser. Validation on client and server, a spam honeypot, rate limiting, and clear sending / sent / error states (on failure, tell the visitor plainly and keep their message). The email service is Resend, through a server-side route on Vercel. No phone number.
 
 ### 404
 - A designed not-found page, rendered in the server HTML (not blank until JavaScript), with status 404 for unknown routes. The fix path is known from the earlier review: `src/proxy.ts` or a config change (see `reports/001-neon.md`, follow-up section).
@@ -91,10 +100,11 @@ Therefore each theme has a lead accent and a support accent:
 Project case studies, the clay avatar, a blog or writing section, analytics, a custom domain, i18n.
 
 ## 9. Open items for Nik
-1. Contact form email service (Nik creates the account; the API key lives only in Vercel's environment settings, never in the repo).
-2. The second accent's job on Home, now that the "currently building" band is out (designer proposes).
-3. Later: a sharper tagline, and the clay avatar.
-4. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.
+1. Contact form: **Resend** (decided). Nik creates the Resend account and verifies a sending setup; the API key lives only in Vercel's environment settings, never in the repo. Goal: no address visible to scrapers.
+2. Confirm the stack list on the Work page (section 4).
+3. The second accent's job on Home, now that the "currently building" band is out (designer proposes).
+4. Later: a sharper tagline, and the clay avatar.
+5. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.
 
 ## 10. Proposed build order (after Nik approves this spec and DESIGN.md)
 1. **Theme and tokens + site shell** (both themes, toggle if approved, nav, footer, font): builder neon, code review astra, visual verdict opus.

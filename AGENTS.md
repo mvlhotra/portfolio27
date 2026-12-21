@@ -39,7 +39,7 @@ The brief's header names who holds each role.
 
 - Stack: Next.js (App Router) + TypeScript, plain CSS in `src/app/globals.css`. See the Next.js notes below before writing code: this Next.js version differs from older ones.
 - UI and copy follow `DESIGN.md` (the direction) and the impeccable skill (`.claude/skills/impeccable`, `.agents/skills/impeccable`, `.agent/skills/impeccable`), which is the anti-slop filter. Its design hook gives early warnings on files you edit: fix what it flags, do not silence it. It misses patterns written only in CSS, so it is not the gate.
-- Before finishing any UI change, run `npx impeccable detect` on the rendered page of every page you changed (`npx impeccable detect http://localhost:<port><path>` against `next start`), plus `npx impeccable detect src/`, and include the real output in your report. The rendered scan is the gate.
+- Before finishing any UI change, run `npm run detect -- http://localhost:<port><path>` against `next start` for every page you changed, plus `npm run detect -- src/`, and include the real output in your report. (`npm run detect` runs the impeccable version committed in this repo, not whatever npm has latest.) The rendered scan is the gate.
 - No em dashes in any text you write.
 - No secrets, tokens or personal data in code, commits or reports.
 - Keep commits small, with clear messages.

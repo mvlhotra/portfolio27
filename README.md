@@ -24,4 +24,4 @@ To rerun just the browser tests against the last build, use `npm run test:e2e`.
 - `src/app/` holds the pages: home, projects, CV and contact.
 - `src/components/SiteNav.tsx` is the top bar.
 - `src/app/globals.css` holds all styles.
-- `DESIGN.md` is the visual direction. The impeccable skill (in `.claude/`, `.agents/` and `.agent/`) is the anti-slop filter every AI tool working on this repo follows; `npx impeccable detect src/` runs its checks.
+- `DESIGN.md` is the visual direction. The impeccable skill (in `.claude/`, `.agents/` and `.agent/`) is the anti-slop filter every AI tool working on this repo follows; `npm run detect -- src/` scans the code, and `npm run detect -- http://localhost:<port>/<page>` scans a rendered page, which is the real gate for UI changes.

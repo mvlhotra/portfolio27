@@ -85,6 +85,10 @@ test.describe("Portfolio pages", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     try {
       await page.goto("/work");
+      await expect(page.locator("button.theme-flip")).toHaveAttribute(
+        "aria-label",
+        /^Switch to (light|dark) theme$/,
+      );
 
       const state = await page.evaluate(() => {
         const root = document.documentElement;
@@ -108,19 +112,24 @@ test.describe("Portfolio pages", () => {
   });
 });
 
-test.describe("Pages without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
+test.describe("Pages without JavaScript @nojs", () => {
   for (const route of routes) {
     test(`${route.path} shows full content with JavaScript disabled`, async ({
       page,
     }) => {
       const response = await page.goto(route.path);
       expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).not.toHaveClass(/\bjs\b/);
       await expect(page.locator("h1:visible")).toBeVisible();
       await expect(
         page.locator("footer.site-footer").getByRole("link", { name: "GitHub" }),
       ).toBeVisible();
+
+      const flip = page.locator("button.theme-flip");
+      await expect(flip).toBeHidden();
+      const flipBox = await flip.boundingBox();
+      expect(flipBox?.width).toBe(44);
+      expect(flipBox?.height).toBe(44);
 
       if (route.path === "/work") {
         await expect(page.locator(".panel")).toBeVisible();

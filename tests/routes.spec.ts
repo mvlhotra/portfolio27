@@ -40,15 +40,15 @@ test.describe("Not found (404)", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test.describe("with JavaScript disabled", () => {
-    test.use({ javaScriptEnabled: false });
-
+  test.describe("with JavaScript disabled @nojs", () => {
     test("/missing answers 404 with heading and links in server HTML", async ({
       page,
     }) => {
       const response = await page.goto("/missing");
       expect(response?.status()).toBe(404);
       await expect(page).toHaveTitle("Page not found | Nik Malhotra");
+      await expect(page.locator("html")).not.toHaveClass(/\bjs\b/);
+      await expect(page.locator("button.theme-flip")).toBeHidden();
 
       const heading = page.getByRole("heading", {
         level: 1,

@@ -302,7 +302,7 @@ main { padding-bottom: var(--section); }
    everything below moves with it. JS sets the pixel heights; reduced motion makes it instant. */
 .stack-groups.sizing { overflow: hidden; transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (min-width: 1024px) {
-  .stack-filter { margin: 0; overflow: visible; }
+  .stack-filter { margin: 0; } /* still scrolls inside itself until all seven fit (about 940px; 1024 leaves 896) */
   .stack-track { padding: 0; }
   .filtering .stack-groups { margin-top: 32px; }
   .filtering .stack-list { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
@@ -378,6 +378,7 @@ main { padding-bottom: var(--section); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv-on .rv.below { opacity: 1; transform: none; }
+  .btn:active, .stack-btn:active { transform: none; }
 }
 
 /* ---------- Mockup controls: NOT part of the design ---------- */
@@ -764,7 +765,8 @@ main { padding-bottom: var(--section); }
   label();
 
   /* ----- Section reveal: only blocks that start below the fold, and never under reduced motion ----- */
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reducedMq = matchMedia("(prefers-reduced-motion: reduce)");
+  var reduced = reducedMq.matches;
   var io = null;
   if (!reduced && "IntersectionObserver" in window) {
     root.classList.add("rv-on");
@@ -775,7 +777,7 @@ main { padding-bottom: var(--section); }
   function prime(screen) {
     if (!io) return;
     screen.querySelectorAll(".rv:not(.in)").forEach(function (el) {
-      if (el.getBoundingClientRect().top < innerHeight * 0.9) { el.classList.add("in"); return; }
+      if (el.getBoundingClientRect().top < innerHeight) { el.classList.add("in"); return; } /* only fully offscreen blocks hide */
       el.classList.add("below");
       io.observe(el);
     });
@@ -788,10 +790,14 @@ main { padding-bottom: var(--section); }
   var sInd = stack.querySelector(".stack-ind");
   var sGroups = [].slice.call(stack.querySelectorAll(".stack-group"));
   var sWrap = stack.querySelector(".stack-groups");
-  sWrap.addEventListener("transitionend", function (e) {
-    if (e.target !== sWrap || e.propertyName !== "height") return;
-    sWrap.classList.remove("sizing"); sWrap.style.height = "";
+  /* Never leave a stale inline height: clear it when the transition ends or is cancelled,
+     on resize, and when the reduced-motion preference changes. */
+  function unsize() { sWrap.classList.remove("sizing"); sWrap.style.height = ""; }
+  ["transitionend", "transitioncancel"].forEach(function (t) {
+    sWrap.addEventListener(t, function (e) { if (e.target === sWrap && e.propertyName === "height") unsize(); });
   });
+  addEventListener("resize", unsize);
+  reducedMq.addEventListener("change", unsize);
   sGroups.forEach(function (g) { [].forEach.call(g.querySelectorAll("li"), function (li, i) { li.style.setProperty("--i", i); }); });
   function sActive() { return stack.querySelector('.stack-btn[aria-pressed="true"]'); }
   function placeStack() {
@@ -807,7 +813,7 @@ main { padding-bottom: var(--section); }
   }
   function selectStack(cat, animate) {
     /* Grow or shrink from the current height (even mid-animation) to the new group's. */
-    var fit = animate && !reduced;
+    var fit = animate && !reducedMq.matches;
     var from = fit ? sWrap.getBoundingClientRect().height : 0;
     sBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.cat === cat ? "true" : "false"); });
     sGroups.forEach(function (g) {
@@ -843,7 +849,7 @@ main { padding-bottom: var(--section); }
     document.querySelectorAll(".nav a").forEach(function (a) {
       a.dataset.to === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
-    document.title = (id === "home" ? "Nik Malhotra" : id === "cv" ? "CV, Nik Malhotra" : id[0].toUpperCase() + id.slice(1) + ", Nik Malhotra") + " (design mockup)";
+    document.title = (id === "home" ? "Nik Malhotra" : id === "cv" ? "CV | Nik Malhotra" : id[0].toUpperCase() + id.slice(1) + " | Nik Malhotra") + " (design mockup)";
     window.scrollTo(0, 0);
     if (id === "cv") placeStack();
     prime(document.getElementById("s-" + id));

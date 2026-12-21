@@ -2,7 +2,7 @@
 
 Direction for Nik Malhotra's portfolio, v1. The spec (`docs/PORTFOLIO-SPEC.md`) says *what*; this file says *how it looks*. Where this file and the spec disagree, the spec wins and the designer fixes this file. impeccable is the anti-slop filter; `npm run detect` on the rendered page is the gate.
 
-Status: draft for Nik's approval. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF) and with what the mockup showed. A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
+Status: draft for Nik's approval, round 2. Written by opus (designer) on 2026-12-20; updated the same day with Nik's answers (tagline, toggle, links, CV PDF), then with his mockup feedback (round 2: second accent job, intro from the resume summary, one-button theme flip, Work copy, section reveal, contact form, logo icons). A throwaway mockup is at `docs/mockups/index.html` (screenshots in `docs/mockups/screens/`). Nothing here is built in `src/` yet.
 
 ---
 
@@ -12,11 +12,11 @@ Status: draft for Nik's approval. Written by opus (designer) on 2026-12-20; upda
 |---|---|
 | Visitor | Hiring managers and engineers at AI and e-commerce software companies, arriving from a resume or LinkedIn link. Desktop and phone. They skim in under a minute. |
 | Mode | Experience (impeccable): the person is the artifact; chrome recedes. |
-| In 5 seconds they must get | 1. This is Nik ("Hey, I'm Nik."). 2. What he does (tagline + one-line intro). 3. Where to go next: the CV, or email. |
+| In 5 seconds they must get | 1. This is Nik ("Hey, I'm Nik."). 2. What he does (tagline + the two-sentence intro). 3. Where to go next: the CV, or the contact form. |
 | Read of the site itself | Careful, intentional work: nothing misaligned, nothing broken at any width or in either theme. |
 | What it must never feel like | A template. If the name were swapped, the hero wordmark, the signature line and the color logic must still make it Nik's. |
 
-Settled by Nik (2026-12-20): the tagline, the theme toggle (defaults to the system setting, remembers the choice), the GitHub and LinkedIn URLs, and the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed). No phone number appears anywhere on the site. Still open: the intro wording and the Trading Command Center one-liner.
+Settled by Nik (2026-12-20): the tagline, a single sun/moon theme flip (defaults to the system setting, remembers the choice once clicked), the GitHub and LinkedIn URLs shown as logo icons, the CV PDF at `/Nik-Malhotra-Resume.pdf` (phone number removed), a contact form instead of a visible email address, Work as "Coming soon, stay tuned." only, and motion = signature drawing + subtle section reveal. No phone number and no email address appear anywhere on the site. Still open: which job the second accent takes on Home (section 13), and the intro wording (section 3, Nik to confirm).
 
 ---
 
@@ -38,14 +38,18 @@ All copy below is either already on the site, from `~/career-pivot/resume/FACTS.
 |---|---|---|
 | Hero | `Hey, I'm Nik.` | Fixed. The period is the lead accent color. |
 | Tagline | `Jack of all trades, master of a few.` (Nik, 2026-12-20; may change later) | Max 60 characters; the layout was also tested at 60. |
-| Intro (today's copy, Nik to confirm) | `Full-stack developer with 4+ years in B2B software and 3 years working with e-commerce brands. I build integrations and AI workflows, based in Toronto.` | Max 3 sentences, max 40ch per line on Home. |
-| Currently building | `Currently building: Quiet Layer, a K-beauty store with an AI support agent` | One line at 1440, wraps at 390. Links to `/work`. |
-| Work line | `In progress: Quiet Layer, a K-beauty store with an AI support agent, and Trading Command Center [Nik to fill: one-line description].` | No results, no numbers. |
+| Intro (adapted from the resume's Professional Summary, Nik to confirm) | `I've spent 7+ years building B2B SaaS products, leading product engineering teams, and running my own AI-powered content marketing business for e-commerce brands. I do my best work where technology, problem-solving and people meet: understanding what a client needs, building the solution, and explaining it clearly to technical and business audiences.` | 2 sentences, 340 characters. Max 46ch per line below 1024, 58ch at 1024 and up. `e-commerce` is wrapped in `white-space: nowrap` (it broke at the hyphen at 390). Changes from the PDF: first person, "leading e-commerce brands" became "e-commerce brands" (the adjective is not in FACTS.md), "crafting solutions" became "building the solution". |
+| Work | `Coming soon, stay tuned.` | The only text on the page besides the title. Nothing about what is in progress. |
 | Longest CV title | `Intermediate Software Developer, Team Lead` (42 chars) | Must not wrap mid-word at 390. |
 | Longest CV org line | `Accenture, Business Integration Architecture Analyst` | Wraps at 390, no truncation. |
 | CV client naming | "a provincial workers' compensation board" | Never name the client (FACTS.md). |
-| Email | `[email removed]` | |
-| Links | GitHub `https://github.com/mvlhotra`, LinkedIn `https://linkedin.com/in/mvlhotra` | Text links labelled `GitHub` and `LinkedIn`, no icons. |
+| Email | Not shown anywhere on the site, not in the HTML, not sent to the browser. | Contact is the form. |
+| Links | GitHub `https://github.com/mvlhotra`, LinkedIn `https://linkedin.com/in/mvlhotra` | Brand logo icons with `aria-label="GitHub"` / `aria-label="LinkedIn"` (section 10). |
+| Contact intro | `Send me a message here and I'll reply by email.` | One line at 1440, two at 390. |
+| Form labels and button | `Name`, `Email`, `Message`, `Send message` (sending: `Sending…`) | |
+| Field errors | `Enter your name.` / `Enter an email address I can reply to, like name@example.com.` / `Write a message before sending.` | Shown under the field. |
+| Send failed | Heading `Your message didn't send.` Body: `Nothing is lost: it is still in the form above. Wait a minute, then press Send message again. If it fails twice, message me on LinkedIn instead.` (LinkedIn is a link.) | |
+| Sent | Heading `Message sent.` Body: `Thanks, <first name>. I'll reply to <their email>.` Link: `Send another message`. | Longest test values: name `Alexandra Montgomery-Fitzgerald`, email `alexandra.montgomery-fitzgerald@northwindcommerce.com` (wraps with `overflow-wrap: anywhere`). |
 | CV download | `/Nik-Malhotra-Resume.pdf` (in `public/`, phone number removed) | Label `Download PDF`. |
 | Phone | None, anywhere. | |
 | CV body | The PDF text, verbatim, with the CV page's own sentence-case skill labels. | Never name the provincial client (the PDF already doesn't). |
@@ -61,15 +65,17 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | Token | Hex | Job |
 |---|---|---|
 | `--bg` | `#0E0E12` | Page background (near-black, faint blue tint, a nod to the blue accent). |
-| `--surface` | `#18181E` | Only behind the theme toggle's selected option and `<code>` if ever used. Not for cards. |
+| `--surface` | `#18181E` | Reserved (`<code>` if ever used). Not for cards. |
 | `--text` | `#F3F1EC` | All body text, headings, nav. |
 | `--muted` | `#B4B0A8` | Secondary text only: dates, footer meta, the tagline. Never body paragraphs. |
 | `--rule` | `#3A3A42` | Hairline rules (decorative, see note). |
-| `--lead` | `#FF7200` | Lead accent: links, hero period, signature line, current-nav underline, primary button fill. |
-| `--on-lead` | `#000000` | Text on `--lead` fills. |
-| `--support` | `#0A04BF` | Support accent: large solid fills only (Work panel, text selection). |
+| `--lead` | `#FF7200` | Lead accent, line and text only: links, hero period, signature line, current-nav underline, icon hover, focus ring. |
+| `--on-lead` | `#000000` | Text on `--lead`, only if option 2 in section 13 wins (primary button fill). |
+| `--support` | `#0A04BF` | Support accent, solid fills only: the primary button (option 1, recommended), the Work panel, text selection. |
 | `--on-support` | `#FFFFFF` | Text on `--support` fills. |
 | `--focus` | `#FF7200` | Focus ring. |
+| `--error` | `#FF8A95` | Field error border and message, send-failed heading. Pink-red on purpose, so it is not confused with the orange lead. |
+| `--field-border` | `#B4B0A8` (= `--muted`) | 1px input and textarea border. |
 
 ### Light (default when the system is light)
 
@@ -80,11 +86,13 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | `--text` | `#111116` | All body text, headings, nav. |
 | `--muted` | `#53545C` | Secondary text only. |
 | `--rule` | `#C9CCD3` | Hairline rules (decorative). |
-| `--lead` | `#0A04BF` | Lead accent: links, hero period, signature line, current-nav underline, primary button fill. |
-| `--on-lead` | `#FFFFFF` | Text on `--lead` fills. |
-| `--support` | `#FF7200` | Support accent: large solid fills only (Work panel, text selection). |
+| `--lead` | `#0A04BF` | Lead accent, line and text only (same jobs as dark). |
+| `--on-lead` | `#FFFFFF` | Text on `--lead`, only if option 2 wins. |
+| `--support` | `#FF7200` | Support accent, solid fills only (same jobs as dark). |
 | `--on-support` | `#000000` | Text on `--support` fills. |
 | `--focus` | `#0A04BF` | Focus ring. |
+| `--error` | `#B0102A` | Same job as dark. |
+| `--field-border` | `#53545C` (= `--muted`) | Same job as dark. |
 
 ### Measured contrast (WCAG 2.x relative luminance, computed, not estimated)
 
@@ -96,9 +104,12 @@ Theme selection: `:root` holds dark values; light values apply under `@media (pr
 | `--muted` on `--surface` | 8.18 | 6.31 | All text |
 | `--lead` on `--bg` | 7.03 | 10.99 | All text, lines, focus ring |
 | `--lead` on `--surface` | 6.45 | 9.87 | All text, focus ring |
-| `--on-lead` on `--lead` | 7.66 (black on orange) | 11.78 (white on blue) | Button labels |
-| `--on-support` on `--support` | 11.78 (white on blue) | 7.66 (black on orange) | All text in the Work panel |
-| `--support` on `--bg` | 1.64 | 2.56 | **Fills only, never text or lines.** A fill this size has no 3:1 duty: it carries no information by its edge. |
+| `--on-lead` on `--lead` | 7.66 (black on orange) | 11.78 (white on blue) | Button labels (option 2 only) |
+| `--on-support` on `--support` | 11.78 (white on blue) | 7.66 (black on orange) | Primary button labels (option 1), all text in the Work panel |
+| `--error` on `--bg` | 8.55 | 6.63 | Error text and the 2px error border |
+| `--error` on `--surface` | 7.84 | not used | |
+| `--field-border` on `--bg` | 8.91 | 7.02 | Input boundary (needs 3:1 as a UI component: passes) |
+| `--support` on `--bg` | 1.64 | 2.56 | **Fills only, never text or lines.** A fill carries no information by its edge; the primary button is identified by its label (11.78 / 7.66) and its solid block, so its edge has no 3:1 duty (WCAG 1.4.11 exempts it). Checked in the screenshots: the blue button on near-black reads clearly as a block. |
 | `--rule` on `--bg` | 1.71 | 1.50 | **Decorative only.** Never the sole boundary of anything clickable. |
 | `--lead` on `--support` | 4.30 | 4.30 | **Banned** (fails body text; not worth the large-text exception). |
 | `--text` on `--lead` | 2.43 (dark text token on orange is light) | 1.60 | **Banned.** Use `--on-lead`. |
@@ -109,7 +120,9 @@ Spec reference values, re-measured: blue on black 1.78, orange on white 2.74, or
 ### Color rules
 - Dark: orange is the only colored text or line. Blue appears only as a solid fill carrying white text, or as `::selection` background (white text). Never blue text, blue lines, blue dots, blue borders on dark.
 - Light: blue is the only colored text or line. Orange appears only as a solid fill carrying black text, or as `::selection` background (black text). Never orange text, orange lines, orange dots on light.
-- Per page, the lead accent appears on at most: links, the hero period (Home), one drawing, the current-nav underline, one primary button. Everything else is `--text` or `--muted`.
+- Lead = lines and text. Support = solid fills. With option 1 (recommended) nothing on the site breaks this split, so the builder has one rule: if it is a filled block, it is `--support`; if it is a stroke or colored text, it is `--lead`.
+- Per page, the lead accent appears on at most: links, the hero period (Home), one drawing, the current-nav underline, icon hover. Everything else is `--text` or `--muted`.
+- `--error` is the only other hue, and only in the contact form's error and failed states. Errors never rely on color alone: every error has a text message.
 - Solid colors only. No gradients, no opacity tints of the accents, no `rgba()` hairlines (use `--rule`).
 
 ---
@@ -126,16 +139,17 @@ Load: `subsets: ["latin"]`, `axes: ["wdth"]`, `display: "swap"`. No second famil
 | h1 (page title) | 52px | 80px | 112px | 800 | 80% | -0.03em | 0.95 |
 | h2 (CV sections, Work panel line) | 26px | 30px | 36px | 700 | 90% | -0.015em | 1.15 |
 | h3 (CV role title) | 19px | 20px | 20px | 700 | 100% | -0.005em | 1.3 |
-| Lead (Home intro) | 20px | 22px | 24px | 400 | 100% | 0 | 1.4 |
+| Lead (Home intro, tagline, Contact intro) | 20px | 22px | 22px | 400 | 100% | 0 | 1.4 |
 | Body | 18px | 18px | 18px | 400 | 100% | 0 | 1.55 |
-| Small (meta, footer, dates, toggle) | 15px | 15px | 15px | 400 | 100% | 0.005em | 1.45 |
+| Small (meta, dates, field errors) | 15px | 15px | 15px | 400 | 100% | 0.005em | 1.45 |
 | Button / nav | 16px | 16px | 16px | 600 | 100% | 0 | 1 |
 
 Implementation: `clamp()` between the 390 and 1440 values is allowed (e.g. display `clamp(76px, 13.5vw, 194px)`) as long as the three checkpoints are hit within 4px.
 
 Rules:
 - Hero: one line at widths of 1024px and up; two lines (`Hey, I'm` / `Nik.`) below that. Never three lines, never a hyphen. `I'm` and `Nik.` never split from their neighbor (`white-space: nowrap` on `I'm Nik.` at 1024 and up).
-- Nothing smaller than 15px. Body measure max 64ch; Home intro max 40ch.
+- Nothing smaller than 15px. Body measure max 64ch; Home intro max 46ch below 1024 and 58ch at 1024 and up (the intro is now 2 sentences from the resume; 40ch made it 9 lines and pushed the buttons below the fold at 1440x900). Lead size stays 22px at 1440 for the same reason.
+- Form labels: 16px, 600. Input text: 18px, 400 (18px also stops iOS zooming on focus).
 - Sentence case everywhere. No uppercase headings, no `text-transform: uppercase` anywhere.
 - CV dates use `font-variant-numeric: tabular-nums`.
 - **Mono: not used in v1.** No mono labels, nav, buttons or numbers. If a code sample ever ships, it uses the system mono stack inside `<code>` only.
@@ -164,52 +178,64 @@ Radius: `0` everywhere. Shadows: none. Borders: only `--rule` hairlines named in
 ### Site shell
 | | 390 | 768 | 1440 |
 |---|---|---|---|
-| Header | Row 1: "Nik Malhotra" (16px, 700). Row 2: nav Home, Work, CV, Contact, left aligned, 44px tap height, 20px between items. Padding 16px top. | One row: name left, nav right. Padding 24px top. | Same as 768, padding 32px top. |
+| Header | Row 1: "Nik Malhotra" (16px, 700) left, theme flip right (its icon aligned to the gutter edge, the 44px target overhangs by 10px). Row 2: nav Home, Work, CV, Contact, left aligned, 44px tap height, 20px between items. Padding 12px top. | One row: name left; nav, then the theme flip, right. 20px between nav and flip. Padding 24px top. | Same as 768, 28px between nav and flip, padding 32px top. |
 | Current page | 2px `--lead` underline, 6px below the baseline, full word width. `aria-current="page"`. Text stays `--text`. | same | same |
 | Non-current nav | `--text` (not muted). | same | same |
-| Footer | 1px `--rule` line across the content width. Below it, stacked: `[email removed]`, GitHub, LinkedIn (links, small size), then the theme toggle. Padding 32px top, 32px bottom. | One row: links left, toggle right. | Same as 768, padding 48px. |
-| Theme toggle | Text-only segmented control: `System  Light  Dark`, see section 10. | | |
+| Footer | 1px `--rule` line across the content width. Below it: GitHub and LinkedIn icons in a row, 8px apart, the first icon's mark aligned to the gutter. Nothing else. Padding 24px top, 32px bottom. | same | Padding 40px top, 48px bottom. |
+| Page height | `body` is a column flex at `min-height: 100dvh`, `main` grows, so the footer sits at the bottom of short pages (Work, Contact sent). | same | same |
+| Theme flip | In the header at every width (section 10). | | |
 
 ### Home `/`
-Vertical order: hero, tagline, signature line, intro, currently-building line, buttons.
+Vertical order: hero, tagline, signature line, intro, buttons. No "currently building" line.
 
 | | 390 | 768 | 1440 |
 |---|---|---|---|
-| Hero | 2 lines, starts 48px below header. | 2 lines, 64px below header. | 1 line, 96px below header, `margin-left: -0.04em` optical alignment. |
-| Tagline | `--muted`, lead size, 12px below hero. | same, 16px below. | same, 24px below, cols 1 to 8. |
-| Signature line | Full content width, 32px below tagline. | 48px below. | 64px below. |
-| Intro | Lead size, `--text`, 32px below line. | cols 1 to 6. | cols 1 to 6, 48px below line. |
-| Currently building | Small size; the project name is a link. 24px below intro. | same | same |
-| Buttons | Stacked, full width: primary "Read my CV" (`/cv`), secondary "Contact" (`/contact`). 32px below. | Side by side, left aligned. | Side by side, left aligned, 48px below. |
+| Hero | 2 lines, starts 40px below header. | 2 lines, 64px below header. | 1 line, 80px below header, `margin-left: -0.04em` optical alignment. |
+| Tagline | `--muted`, lead size, 12px below hero. | same, 16px below. | same, 20px below. |
+| Signature line | Full content width, 32px below tagline. | 40px below. | 40px below. |
+| Intro | Lead size, `--text`, 28px below line, max 46ch. | same | 32px below line, max 58ch. |
+| Buttons | Stacked, full width: primary "Read my CV" (`/cv`), secondary "Contact" (`/contact`). 32px below. | Side by side, left aligned. | Side by side, left aligned, 40px below. |
 | Page bottom | 64px before footer. | 96px | 128px |
 
-The whole first screen at 1440x900 shows hero, tagline, line, intro and buttons without scrolling. At 390x844 hero, tagline, line and intro are above the fold.
+The whole first screen at 1440x900 shows hero, tagline, line, intro and buttons without scrolling (checked: buttons end at y 848). At 390x844 hero, tagline, line and most of the intro are above the fold; the buttons are one short scroll down.
 
 ### Work `/work`
 | | 390 | 768 | 1440 |
 |---|---|---|---|
-| Title | h1 "Work", 48px below header. | 64px | 96px |
-| Panel | Full-bleed (edge to edge, ignores gutter) block of `--support` fill, padding 48px 20px. Inside: h2-size line `Coming soon, stay tuned.` in `--on-support`, then the Work line (body size, `--on-support`). Then the static "unfinished line" drawing (section 8) in `--on-support`. | Padding 64px 32px. | Spans content width (not full-bleed), padding 96px 64px; text in cols 1 to 8. |
-| Below | Small `--muted` line: `Want the details now? Email [email removed].` (email is a link). 32px below panel. | same | same |
+| Title | h1 "Work", 40px below header. | 64px | 80px |
+| Panel | Full-bleed (edge to edge, ignores gutter) block of `--support` fill, padding 64px 20px, 48px below the title. Inside: h2-size line `Coming soon, stay tuned.` in `--on-support` (a `<p>`, not a heading: it is the page's only sentence), then the static "unfinished line" drawing (section 8) in `--on-support`, 48px below. Nothing else. | Padding 80px 32px, 64px below the title. | Spans content width (not full-bleed), padding 96px 64px; text in cols 1 to 8. |
 
 ### CV `/cv`
 | | 390 | 768 | 1440 |
 |---|---|---|---|
 | Title row | h1 "CV", then primary button "Download PDF" below it, full width. | h1 left, button right, baseline aligned. | same as 768. |
-| Summary | 2 to 3 sentences from FACTS.md, body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
+| Summary | The PDF's Professional Summary verbatim, body size, 32px below. | cols 1 to 6. | cols 1 to 8. |
 | Sections | h2 Experience, Education, Skills. Each section starts with a 1px `--rule` line, 24px above the h2. | same, 32px | same, 48px |
 | Role entry | Stacked: dates (small, `--muted`, tabular), h3 title, org line (`--muted`), bullets (body). 32px between entries. | same | Two columns: cols 1 to 3 dates + org; cols 4 to 11 title + bullets. 48px between entries. |
 | Skills | Plain comma-separated lines grouped by label (e.g. "Languages and frameworks: ..."). No bars, chips, logos or ratings. | same | cols 4 to 11. |
 
-Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript, Next.js, Shopify.
+Content comes only from Nik's PDF and FACTS.md. Not listed as skills: TypeScript, Next.js, Shopify. No email address in the page text (the PDF itself still carries it; see section 13).
 
 ### Contact `/contact`
 | | 390 | 768 | 1440 |
 |---|---|---|---|
 | Title | h1 "Contact". | | |
-| Email | `[email removed]` as a link at h2 size, `--lead`, underlined. 32px below title. | 48px | 48px |
-| Line | `Email is the fastest way to reach me.` body, 16px below. | | |
-| Links | GitHub, LinkedIn as text links (URLs in section 3), one per line, 32px below. | One row, 32px apart. | same |
+| Intro | `Send me a message here and I'll reply by email.` Lead size, 24px below title. | 32px | 32px |
+| Form | 40px below intro, full width. Fields stacked: label above input, 28px between fields. | 48px below intro, max 560px wide. | same (fits cols 1 to 6). |
+| Submit | Primary button `Send message`, full width, 32px below the last field (or below the failed message). | Auto width, left aligned. | same |
+| Social | None on the page: the footer icons sit directly below. | | |
+
+Form states (all designed in the mockup, `?form=` or the control):
+
+| State | What the visitor sees |
+|---|---|
+| Empty | Labels, empty fields (no placeholders), `Send message`. |
+| Field errors | On submit only (then live as they fix it). The field border turns 2px `--error`; the message sits 8px under the field, 15px 600 `--error`, linked by `aria-describedby`; `aria-invalid="true"`; focus moves to the first invalid field. No summary box: three fields do not need one. |
+| Sending | Button label `Sending…`, `aria-disabled="true"` (not `disabled`, so it keeps focus), cursor `progress`. Fields `readonly`, text drops to `--muted`. Form `aria-busy="true"`. No spinner (nothing loops). |
+| Sent | The form is replaced by h2-size `Message sent.` and `Thanks, <first name>. I'll reply to <their email>.` (`role="status"`, focus moves to it), then the text link `Send another message`, which clears and restores the empty form. |
+| Failed | Everything they typed stays. Above the button: h3-size `Your message didn't send.` in `--error`, then body `Nothing is lost: it is still in the form above. Wait a minute, then press Send message again. If it fails twice, message me on LinkedIn instead.` `role="alert"`, focus moves to it. The button stays `Send message`. |
+
+Not visible: a honeypot field (`website`, off-screen, `tabindex="-1"`, `aria-hidden`); a filled honeypot is accepted silently and dropped. Server-side: the same three checks, `maxlength` 100 / 254 / 5000, and rate limiting (spec section 4). The email service is open (spec section 9); the design does not depend on it.
 
 ### 404
 | | 390 | 768 | 1440 |
@@ -228,7 +254,7 @@ What they are: single SVG strokes, `fill: none`, `stroke: var(--lead)`, `stroke-
 | Drawing | Where | Description | Motion |
 |---|---|---|---|
 | Signature line | Home only (the one signature) | "Jack of all trades, master of a few": a loose stroke that loops three times on the left, then runs straight and taut to the right edge, ending in a filled dot (r 6 in viewBox units, `fill: var(--lead)`). | Draws once on load (section 9). |
-| Unfinished line | Work panel | The same straight segment, stopping at 60% of the width, ending in an open circle (r 6, stroke only). Stroke color `--on-support`. | Static. |
+| Unfinished line | Work panel | The same straight segment, stopping at 60% of the width, ending in an open circle (r 6, stroke only). Stroke color `--on-support`. It says "not finished yet" without saying what. | Static. |
 | Broken line | 404 | The straight segment with a 48-unit gap at 50% width, the right half dropped 12 units lower. | Static. |
 | Hairline rules | Footer top, CV section tops | 1px `--rule`. Not drawings; listed so nothing else gets one. | Static. |
 
@@ -256,7 +282,7 @@ The designer re-checks the rendered loops at the verdict; the builder may not re
 
 ## 9. Motion budget
 
-Everything is CSS. No motion library, no JavaScript-driven animation, nothing that hides content if CSS or JS fails.
+Everything is CSS. No motion library, no JavaScript-driven animation (JS only adds classes for the reveal), nothing that hides content if CSS or JS fails.
 
 | What moves | Duration | Easing | Trigger |
 |---|---|---|---|
@@ -267,9 +293,18 @@ Everything is CSS. No motion library, no JavaScript-driven animation, nothing th
 | Button fill change | 150ms | `ease-out` | Hover |
 | Button press (`translateY(1px)`) | 80ms | `ease-out` | Active |
 
-Not in v1: scroll reveals (the spec allows them; the designer cuts them because Home is one screen and the CV must be scannable at once; Nik to confirm), page transitions, theme-change transitions (theme switches instantly), parallax, cursor effects, looping or pulsing anything, scroll-jacking.
+| Section reveal (opacity 0 to 1, `translateY(12px)` to 0) | 500ms | opacity `ease-out`, transform `cubic-bezier(0.22, 1, 0.36, 1)` | A block scrolls into view (IntersectionObserver, `rootMargin: 0px 0px -10% 0px`), once per block |
 
-`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible.
+Section reveal (Nik's pick), the rules that keep it subtle and safe:
+- Blocks that reveal: the Home intro + buttons (as one block), the Work panel, each CV section (Experience, Education, Skills), the contact form. Nothing else; never the hero, header, footer, single lines or list items one by one (no stagger).
+- The hiding is added by JavaScript only: the page ships fully visible. On load, JS adds `rv-on` to `<html>`, then marks only blocks whose top is below 90% of the viewport as `below` (hidden); blocks already on screen are never hidden, so nothing on the first screen blinks. If JS fails, or there is no IntersectionObserver, nothing is ever hidden.
+- Each block reveals once and is then left alone.
+- In practice at 1440x900 nothing on Home, Work or Contact reveals (it is all on the first screen); at 390 the Home intro and the CV sections do. That is the intended amount.
+- On client-side navigation, the check re-runs for the new page.
+
+Not in v1: page transitions, theme-change transitions (theme switches instantly), parallax, cursor effects, looping or pulsing anything, scroll-jacking.
+
+`@media (prefers-reduced-motion: reduce)`: `animation: none` and `transition: none` on everything; the signature line renders fully drawn with the dot visible; JS does not add `rv-on`, and CSS also forces `.rv` visible in case it was added.
 
 ---
 
@@ -281,14 +316,27 @@ Nothing outside this list ships. Focus ring for every interactive element: `outl
 |---|---|---|---|---|---|
 | Text link (in copy) | `--lead`, underline 1px, `text-underline-offset: 0.2em` | underline 2px | ring | color `--text` | The only link style in body copy. |
 | Nav link | `--text`, no underline; current: 2px `--lead` bar | 2px `--text` underline (non-current) | ring | | 44px min tap height. |
-| Footer link | `--text`, small, underline 1px `--text` | underline 2px | ring | color `--lead` | |
-| Primary button | Fill `--lead`, label `--on-lead`, 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF". |
+| Icon button (theme flip, GitHub, LinkedIn) | 24px mark, `--text`, in a 44x44 target, no border, no fill | color `--lead` | ring | | The only icons on the site. |
+| Input / textarea | Transparent, 1px `--field-border`, radius 0, padding 12px 14px, min height 48px (textarea 180px, vertical resize), 18px text | | ring with offset 0, border `--focus` | | Error: 2px `--error` border. Readonly (sending): text `--muted`. Never filled, so it cannot be mistaken for a button. |
+| Primary button | Fill `--support`, label `--on-support` (option 1; option 2 keeps `--lead` / `--on-lead`), 600 16px, padding 16px 24px, min height 48px, radius 0, no border | Fill `--text`, label `--bg` (18.6 / 18.8:1) | ring | `translateY(1px)` | Max one per page: Home "Read my CV", CV "Download PDF", Contact "Send message". Busy: `aria-disabled`, no hover change. |
 | Secondary button | Transparent, label `--text`, 1.5px `--text` border, same size as primary | Fill `--text`, label `--bg` | ring | `translateY(1px)` | Home "Contact" only. |
-| Theme toggle | `role="radiogroup"` `aria-label="Theme"`; three text buttons `System` `Light` `Dark` (small size, `--text`), 44px tap height. Selected: `--surface` fill + 2px `--lead` underline, `aria-checked="true"`. | underline 1px | ring | | Defaults to `System` (follows `prefers-color-scheme`). Stores Light or Dark in `localStorage` and restores it before first paint; `System` clears it. Arrow keys move between options. Lives in the footer (placement is an open question, section 13). |
+| Theme flip | One `<button type="button">` (icon button). Shows the theme you will switch **to**: a moon in light, a sun in dark. `aria-label` = `Switch to dark theme` / `Switch to light theme`. | color `--lead` | ring | | See below. |
+
+Theme flip behavior:
+- No stored choice: follow `prefers-color-scheme`, and keep following it live if the system changes.
+- Click: switch to the other theme, set `data-theme` on `<html>`, store `light` or `dark` in `localStorage` (`theme` key). From then on the stored choice wins. There is no way back to "follow the system" in the UI (Nik asked for one button); clearing site data resets it.
+- First paint: the blocking inline script in `<head>` (section 4) applies the stored choice, so there is no flash. The icon itself is chosen by CSS from the same tokens (`--show-sun` / `--show-moon`), so it is right before any JS runs. The server renders `aria-label="Switch theme"`; the client sets the exact label on mount.
+- Icons: drawn for this site, 24x24 viewBox, stroke `currentColor` 1.75, round caps and joins. Sun: a circle r 4.25 and eight 2.25-unit rays. Moon: a single crescent path. Paths are in the mockup; copy them, do not swap in an icon library.
+- Placement: header, at every width. Reason (one line): it is the only spot that is on screen at first paint on every page at 390 and 1440, and at 390 it fills the empty right side of the name row instead of adding a row.
+
+Brand icons:
+- GitHub: the official Invertocat mark (GitHub's 16x16 `mark-github` path). LinkedIn: the official "in" bug (LinkedIn's square mark). Both single-color `currentColor` fills, never in brand colors, never redrawn or outlined. Paths are in the mockup.
+- They are filled while the sun/moon is stroked. That is deliberate, not mixed icon styles: brand marks must stay as their owners draw them; the site's own icons are line drawings like the signature.
+- Each is an `<a>` with `aria-label` (`GitHub`, `LinkedIn`) and the SVG `aria-hidden`. They open in the same tab.
 
 Buttons and links never look alike: buttons are filled or outlined blocks; links are underlined text. Nothing that is not clickable is underlined, filled with an accent or outlined.
 
-Copy labels (final): `Read my CV`, `Contact`, `Download PDF`. Banned labels in section 11.
+Copy labels (final): `Read my CV`, `Contact`, `Download PDF`, `Send message`, `Send another message`. Banned labels in section 11.
 
 ---
 
@@ -297,16 +345,19 @@ Copy labels (final): `Read my CV`, `Contact`, `Download PDF`. Banned labels in s
 From the designer role, applied here:
 - Gradients anywhere (backgrounds, buttons, text), gradient text, glow, neon edges, background grids, blobs, waves.
 - Glass, backdrop blur, shadows, rounded corners, borders around blocks, boxes inside boxes, a colored stripe on one side of anything.
-- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, icons of any kind (including social icons), monospace.
+- Small all-caps labels, numbered section labels ("01 / ..."), pills and badges ("NEW", "AI", "Open to work"), "available" or "live" dots, emoji, any icon other than the three in section 10 (theme flip, GitHub, LinkedIn), monospace.
 - Card grids, three equal columns, testimonial blocks, logo strips, metric cards, skill bars, tech-stack icon rows.
 - Copy: "Get Started", "Learn More", "Unlock", "Seamless", "Powerful", "Leverage", "Hire me", "Let's build something", "passionate". Any number not in FACTS.md. Em dashes.
-- Motion: scroll fade-ins, typewriter or cycling hero text, blinking cursors, scroll-down arrows, anything looping.
+- Motion: reveals beyond the blocks listed in section 9, staggered reveals, typewriter or cycling hero text, blinking cursors, scroll-down arrows, spinners, anything looping.
 - Fonts: any family other than Archivo.
 
 Specific to this site:
 - Blue text, blue lines or blue small shapes on dark. Orange text, orange lines or orange small shapes on light.
 - More than one line drawing that animates. Any drawing on CV or Contact.
 - More than one primary button per page.
+- Nik's email address anywhere in the site's HTML, text or links (the contact form replaces it).
+- A "currently building" line or band, or any list of in-progress work, in v1.
+- Placeholder text used as a label in the form.
 - Placeholder avatar, initials circle, or a photo (the clay avatar is out of scope for v1).
 - Muted gray for body paragraphs or nav.
 
@@ -326,21 +377,28 @@ Specific to this site:
 | `@media (max-width: 560px)` one-off breakpoint | Replace with 640 / 1024 breakpoints. |
 | Reduced-motion block that only kills `transition` | Extend to `animation` and render the signature line fully drawn. |
 | CV page "coming soon" copy | Replace with the web CV (spec step 4). |
-| Footer with email only | Replace with the footer spec (email, links, toggle). |
+| Footer with email only | Replace with the footer spec (GitHub and LinkedIn icons only). Remove `[email removed]` and every `mailto:` link from the site. |
 | Body `font-size: 18px` without a scale | Replace with section 5. |
 
 `npm run detect -- src/` on today's code (2026-12-20): no findings, regex-only scan (10 files); the rendered-page scan was not run for this direction doc.
 
 ---
 
-## 13. Open questions for Nik (compare them in the mockup)
+## 13. Open question for Nik: the second accent's job on Home (compare in the mockup)
 
-Open `docs/mockups/index.html` in a browser. The grey dashed bar at the top is the mockup's own controls, not part of the design. Each choice is in the URL, so a link reproduces a view.
+Open `docs/mockups/index.html` in a browser. The grey dashed bar at the top is the mockup's own controls, not part of the design. Each choice is in the URL, so a link reproduces a view. The controls for toggle placement and motion are gone (both decided); the remaining two are the second accent and the contact form state.
 
-| Question | A (as written above) | B |
+| | Option 1, `?accent=action` (recommended) | Option 2, `?accent=mark` |
 |---|---|---|
-| Second accent (`?accent=`) | `a`: the support color fills the Work panel and the text selection only. | `b`: also fills the Home "Currently building" line as a solid band (full-bleed below 1024, the intro's width at 1440). Why this job: the support color then means "work in progress" everywhere it appears, so the Home band and the Work panel read as the same thing, and Home gets a second color without adding a new element. Text stays `--on-support` (11.78 / 7.66). |
-| Theme toggle placement (`?toggle=`) | `footer` | `header`: after the nav at 1024 and up; still in the footer below 1024. |
-| Motion (`?motion=`) | `signature`: only the signature line moves. | `reveal`: plus a 500ms fade and 12px rise on the Work panel and CV sections as they scroll in. Added by JavaScript only, so nothing hides without it; off under reduced motion. |
+| What | The support color fills the primary button on every page: "Read my CV" on Home, "Download PDF" on CV, "Send message" on Contact. Blue with white text on dark, orange with black text on light. | A solid support block behind "master of a few" in the tagline, text `--on-support`, like a marker stroke. |
+| Its job | "This is the thing to press." | "This is the part that matters." |
+| For | It turns the two accents into one rule a builder cannot get wrong: lead = lines and colored text, support = solid fills (button, Work panel, selection). Home gets its second color in the most useful spot. Nothing is added. | Ties the color to the tagline's meaning. |
+| Against | On dark the blue block is darker than the orange line above it, so the button is quieter than in round 1. In the screenshots it still reads as the clear action (white label, 11.78:1). | It reads like selected text or a link (both are blue blocks on the web). It hangs Home's color on a tagline Nik may change. And it adds a sixth thing to the first screen. |
 
-Designer's recommendation: B for the accent, footer for the toggle (the header stays to four words; the toggle is a set-once control), and signature-only motion (the CV must scan in one pass).
+**Recommendation: option 1.** It gives the second accent a job, not a decoration, and makes the color system simpler at the same time.
+
+Mockup states for the form: `?form=empty|errors|sending|sent|failed` plus `#contact`. With `form=failed`, every send in the mockup fails, so the failure path can be clicked through; otherwise a valid send succeeds after 1.2s.
+
+Also for Nik:
+- The downloadable PDF (`/Nik-Malhotra-Resume.pdf`) still shows `[email removed]` in its header. The site's text no longer does, but anyone who downloads the CV gets the address. If the goal is to keep it off the site entirely, the PDF needs a version without it (a resume normally carries an email, so this is Nik's call).
+- The Home intro and the CV summary now say nearly the same thing. Acceptable for v1 (Home is the short version, the CV is the document), but if Nik wants the CV page leaner, the CV summary is the one to cut.

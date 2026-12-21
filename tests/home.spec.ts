@@ -1,15 +1,53 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test("Home shows the greeting and tagline and keeps the dot inside the content width", async ({
-  page,
-}) => {
+test.afterEach(async ({ page }) => {
+  const errors = (await page.consoleMessages())
+    .filter((message) => message.type() === "error")
+    .map((message) => message.text());
+  expect(errors).toEqual([]);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Home shows the greeting, tagline and approved intro on load", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByRole("heading", { level: 1, name: "Hey, I'm Nik." });
   await expect(hero).toBeVisible();
   await expect(
     page.getByText("Jack of all trades, master of a few.", { exact: true }),
   ).toBeVisible();
+  const intro = page.locator(".home .intro");
+  await expect(intro).toBeVisible();
+  await expect(intro).toHaveText(
+    "I've spent 7+ years building B2B SaaS products, leading product engineering teams, " +
+      "and running my own AI-powered content marketing business for e-commerce brands. " +
+      "I do my best work where technology, problem-solving and people meet: understanding " +
+      "what a client needs, building the solution, and explaining it clearly to technical and business audiences.",
+    { useInnerText: true },
+  );
+  // Wait for Reveal to run so the server-rendered opacity cannot pass early.
+  const reveal = page.locator(".home .rv");
+  await expect(reveal).toHaveClass(/\bin\b/);
+  await expect(reveal).toHaveCSS("opacity", "1");
+});
 
+test("Tab shows a focus ring on both Home actions", async ({ page, colorScheme }) => {
+  await page.goto("/");
+  const focus = colorScheme === "dark" ? "rgb(255, 114, 0)" : "rgb(10, 4, 191)";
+  await page.getByRole("banner").getByRole("button").focus();
+  for (const name of ["Read my CV", "Contact"]) {
+    await page.keyboard.press("Tab");
+    const link = page.getByRole("main").getByRole("link", { name, exact: true });
+    await expect(link).toBeFocused();
+    expect(await link.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await expect(link).toHaveCSS("outline-width", "2px");
+    await expect(link).toHaveCSS("outline-color", focus);
+    await expect(link).toHaveCSS("outline-offset", "3px");
+  }
+});
+
+test("the signature stays inside the content width", async ({ page }) => {
+  await page.goto("/");
   // The phone projects run at 390px. Check the desktop layout here too.
   await page.evaluate(() => document.fonts.ready);
   const layout = await page

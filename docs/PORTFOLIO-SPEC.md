@@ -17,7 +17,7 @@ Ship a bold, minimal, polished personal site that Nik can put on his resume and 
 |---|---|
 | Greeting | "Hey, I'm Nik." as the hero, with the tagline "Jack of all trades, master of a few." for now (Nik may change it later). |
 | Style | Bold and minimal, just polished. Large type, a few thin line drawings, a nominal amount of motion. |
-| Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. Both accents appear on Home (mockup variant B), but not as a "currently building" banner. |
+| Accents | Blue `#0A04BF` and orange `#FF7200`, solid colors, with black and white where needed. No gradients. Both accents appear on Home: the second accent fills the one primary button on each page (Nik picked option 1, 2026-12-20); the lead accent is for lines and colored text. No "currently building" banner. |
 | Themes | Dark and light mode. Default to the visitor's system setting (`prefers-color-scheme`). One flip button (sun/moon icon) switches theme; once used, the choice is saved and wins over the system setting. |
 | Font | A free font (no paid license). The designer picks and justifies it. |
 | Motion | The signature line drawing plus a subtle reveal on sections (Nik's pick from the mockup). Fully off under `prefers-reduced-motion`. |
@@ -103,7 +103,6 @@ Project case studies, the clay avatar, a blog or writing section, analytics, a c
 
 ## 9. Open items for Nik
 1. Contact form: **Resend** (decided). Nik creates the Resend account and verifies a sending setup; the API key lives only in Vercel's environment settings, never in the repo. Goal: no address visible to scrapers.
-3. The second accent's job on Home, now that the "currently building" band is out (designer proposes).
 4. Later: a sharper tagline, and the clay avatar.
 5. Note: `[email removed]` is already in this public repo's git history and in the resume PDF. Removing it from the live site still cuts casual scraping; the history stays as is unless Nik wants it rewritten.
 

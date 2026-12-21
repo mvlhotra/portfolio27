@@ -301,6 +301,19 @@ html.js .stack-list {
   margin-bottom: var(--space-6);
 }
 
+.in-progress-list {
+  padding-left: 1.1em;
+  max-width: 64ch;
+}
+
+.in-progress-list li + li {
+  margin-top: var(--space-2);
+}
+
+.in-progress-list li::marker {
+  color: var(--muted);
+}
+
 .entry + .entry {
   margin-top: var(--space-6);
 }

@@ -5,6 +5,7 @@ import StackSprite from "@/components/cv/StackSprite";
 import {
   CV_EDUCATION,
   CV_EXPERIENCE,
+  CV_IN_PROGRESS,
   CV_PDF_HREF,
   CV_SUMMARY,
 } from "@/content/cv";
@@ -48,6 +49,18 @@ export default function CVPage() {
         <div className="grid">
           <p className="summary">{CV_SUMMARY}</p>
         </div>
+
+        <section className="cv-section rv" aria-labelledby="in-progress">
+          <h2 className="h2" id="in-progress">
+            In progress
+          </h2>
+
+          <ul className="in-progress-list">
+            {CV_IN_PROGRESS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
 
         <section
           className="cv-section stack rv"

@@ -18,6 +18,11 @@ export const CV_PDF_HREF = "/Nik-Malhotra-Resume.pdf";
 export const CV_SUMMARY =
   "I build software and I work with the people who use it. At Relay I was one of the first developers on the platform, then a team lead. At DUSQ Labs, my own business, I worked directly with brand owners and built the AI workflows behind the content.";
 
+export const CV_IN_PROGRESS: readonly string[] = [
+  "Claude Forward Deployed Engineering learning path, Anthropic Partner Network",
+  "CCDV-F certification",
+];
+
 export const CV_EXPERIENCE: readonly ExperienceEntry[] = [
   {
     dates: "Aug 2023 to Sep 2026",

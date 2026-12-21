@@ -46,17 +46,40 @@ test("Tab shows a focus ring on both Home actions", async ({ page, colorScheme }
   }
 });
 
-test("the signature stays inside the content width", async ({ page }) => {
+test("the signature joins the loops to the dot at the content edge", async ({ page }) => {
   await page.goto("/");
-  // The phone projects run at 390px. Check the desktop layout here too.
   await page.evaluate(() => document.fonts.ready);
-  const layout = await page
-    .locator(".signature circle:visible")
-    .evaluate((dot) => ({
-      dotRight: dot.getBoundingClientRect().right,
-      contentRight: document.querySelector(".tagline")!.getBoundingClientRect().right,
+  const layout = await page.locator(".signature circle:visible").evaluate((circle) => {
+    const svg = circle.closest("svg")!;
+    const path = svg.querySelector("path")!;
+    // Include the phone scale when comparing the endpoint with viewport boxes.
+    const end = path.getPointAtLength(path.getTotalLength())
+      .matrixTransform(path.getScreenCTM()!);
+    // Horizontal SVG lines have zero height, so :visible excludes the active one.
+    const lines = Array.from(svg.querySelectorAll("line"))
+      .map((line) => line.getBoundingClientRect())
+      .filter((rect) => rect.width > 0);
+    const dot = circle.getBoundingClientRect();
+    return {
+      loopX: end.x,
+      loopY: end.y,
+      lines: lines.map(({ left, right, top, height }) => ({ left, right, top, height })),
+      dotX: dot.left + dot.width / 2,
+      dotY: dot.top + dot.height / 2,
+      dotRight: dot.right,
+      contentRight: document.querySelector(".home .tagline")!.getBoundingClientRect().right,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
-    }));
+    };
+  });
+  expect(layout.lines).toHaveLength(1);
+  const [line] = layout.lines;
+  expect(line.left).toBeCloseTo(layout.loopX);
+  expect(line.top).toBeCloseTo(layout.loopY);
+  expect(line.height).toBe(0);
+  expect(line.right).toBeCloseTo(layout.dotX);
+  expect(line.top).toBeCloseTo(layout.dotY);
+  // DESIGN.md section 8 reserves 8px for the dot beyond the SVG viewport.
+  expect(layout.contentRight - line.right).toBeCloseTo(8);
   expect(layout.dotRight).toBeLessThanOrEqual(layout.contentRight);
   expect(layout.overflow).toBe(0);
 });
@@ -76,7 +99,9 @@ for (const [name, path] of [
 
 async function expectDrawnSignature(page: Page) {
   const signature = page.locator(".signature");
-  await expect(signature.locator("path")).toHaveCSS("stroke-dashoffset", "0px");
+  const path = signature.locator("path");
+  await expect(path).toBeVisible();
+  await expect(path).toHaveCSS("stroke-dashoffset", "0px");
   // A horizontal SVG line has zero height, so :visible excludes it.
   const offsets = await signature.locator("line").evaluateAll((lines) =>
     lines
@@ -85,17 +110,48 @@ async function expectDrawnSignature(page: Page) {
   );
   expect(offsets).toEqual(["0px"]);
   await expect(signature.locator(".end")).toHaveCSS("opacity", "1");
-  await expect(signature.locator("circle:visible")).toBeVisible();
+  const dot = signature.locator("circle:visible");
+  await expect(dot).toBeVisible();
+  await expect(dot).toHaveCSS("opacity", "1");
+  await expect(dot).toHaveCSS("fill-opacity", "1");
+  await expect(dot).toHaveCSS("fill", await path.evaluate((el) => getComputedStyle(el).stroke));
 }
 
 test("the signature draws once and stays drawn", async ({ page }) => {
   await page.goto("/");
-  const iterations = await page.locator(".signature").evaluate(async (svg) => {
+  const draw = await page.locator(".signature").evaluate(async (svg) => {
     const animations = svg.getAnimations({ subtree: true });
+    const path = svg.querySelector("path")!;
+    const line = Array.from(svg.querySelectorAll("line"))
+      .find((el) => el.getBoundingClientRect().width > 0)!;
+    const dot = svg.querySelector(".end")!;
+    // Seek synchronously to each stroke's draw window, independent of load time.
+    function sample(ms: number) {
+      for (const animation of animations) animation.currentTime = ms;
+      return {
+        loops: parseFloat(getComputedStyle(path).strokeDashoffset),
+        run: parseFloat(getComputedStyle(line).strokeDashoffset),
+        dot: getComputedStyle(dot).opacity,
+      };
+    }
+    const duringLoops = sample(500);
+    const duringRun = sample(1200);
     await Promise.all(animations.map((animation) => animation.finished));
-    return animations.map((animation) => animation.effect?.getTiming().iterations);
+    return {
+      duringLoops,
+      duringRun,
+      iterations: animations.map((animation) => animation.effect?.getTiming().iterations),
+    };
   });
-  expect(iterations).toEqual([1, 1, 1]);
+  expect(draw.iterations).toEqual([1, 1, 1]);
+  expect(draw.duringLoops.loops).toBeGreaterThan(0);
+  expect(draw.duringLoops.loops).toBeLessThan(1);
+  expect(draw.duringLoops.run).toBe(1);
+  expect(draw.duringLoops.dot).toBe("0");
+  expect(draw.duringRun.loops).toBe(0);
+  expect(draw.duringRun.run).toBeGreaterThan(0);
+  expect(draw.duringRun.run).toBeLessThan(1);
+  expect(draw.duringRun.dot).toBe("0");
   await expectDrawnSignature(page);
 });
 

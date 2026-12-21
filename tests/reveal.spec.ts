@@ -30,6 +30,9 @@ test.describe("Section reveal", () => {
     await page.emulateMedia({ reducedMotion: null });
     await page.evaluate(() => {
       sessionStorage.removeItem("__rv_fail_mode");
+      const w = window as { __rvStripObserver?: MutationObserver };
+      w.__rvStripObserver?.disconnect();
+      delete w.__rvStripObserver;
     });
 
     const defaultViewport = testInfo.project.use.viewport;
@@ -302,7 +305,7 @@ test.describe("Section reveal", () => {
     }
   });
 
-  test("client navigation re-observes targets and clears rv-on on teardown", async ({
+  test("client navigation cleans up old targets and re-observes on return", async ({
     page,
   }, testInfo) => {
     const width = testInfo.project.use.viewport?.width ?? 1440;
@@ -312,7 +315,6 @@ test.describe("Section reveal", () => {
     await page.setViewportSize({ width, height: shortHeight });
     await page.goto("/");
     await waitForHydration(page);
-    await expect(page.locator("html")).not.toHaveClass(/\brv-on\b/);
 
     const nav = page.getByRole("navigation", { name: "Main" });
 
@@ -322,10 +324,23 @@ test.describe("Section reveal", () => {
     await expect(page.locator("html")).toHaveClass(/\brv-on\b/);
     await expect(page.locator(".panel")).toHaveClass(/\bbelow\b/);
 
-    // Work -> CV (no .rv targets): teardown clears rv-on.
-    await nav.getByRole("link", { name: "CV" }).click();
-    await expect(page).toHaveURL("/cv");
-    await expect(page.locator("html")).not.toHaveClass(/\brv-on\b/);
+    const workPanel = await page.locator(".panel").elementHandle();
+    expect(workPanel).not.toBeNull();
+
+    try {
+      // Work -> CV: teardown must clear .below on the old Work target
+      // regardless of whether CV has its own .rv targets.
+      await nav.getByRole("link", { name: "CV" }).click();
+      await expect(page).toHaveURL("/cv");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("CV");
+      await expect
+        .poll(() =>
+          workPanel!.evaluate((el) => el.classList.contains("below")),
+        )
+        .toBe(false);
+    } finally {
+      await workPanel?.dispose();
+    }
 
     // CV -> Work: re-observes and reveals on scroll.
     await nav.getByRole("link", { name: "Work" }).click();
@@ -345,5 +360,78 @@ test.describe("Section reveal", () => {
         }),
       )
       .toEqual({ opacity: "1", transform: "none" });
+  });
+
+  test("navigating to a route with zero reveal targets clears rv-on", async ({
+    page,
+  }, testInfo) => {
+    const width = testInfo.project.use.viewport?.width ?? 1440;
+    const panelTop = await measureWorkPanelTop(page, width);
+    const shortHeight = Math.max(180, Math.floor(panelTop) - 40);
+
+    await page.setViewportSize({ width, height: shortHeight });
+    await page.goto("/work");
+    await waitForHydration(page);
+    await expect(page.locator("html")).toHaveClass(/\brv-on\b/);
+    await expect(page.locator(".panel")).toHaveClass(/\bbelow\b/);
+
+    const workPanel = await page.locator(".panel").elementHandle();
+    expect(workPanel).not.toBeNull();
+
+    // Strip .rv from any incoming targets on the destination route before
+    // Reveal's effect runs, so this test stays independent of future CV targets.
+    await page.evaluate(() => {
+      const main = document.querySelector("main");
+      const currentWorkPanel = document.querySelector(".panel");
+      if (!main) throw new Error("Missing <main>");
+
+      const stripOtherTargets = () => {
+        for (const el of main.querySelectorAll(".rv")) {
+          if (el !== currentWorkPanel) {
+            el.classList.remove("rv");
+          }
+        }
+      };
+
+      stripOtherTargets();
+      const mo = new MutationObserver(stripOtherTargets);
+      mo.observe(main, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      (window as { __rvStripObserver?: MutationObserver }).__rvStripObserver =
+        mo;
+    });
+
+    try {
+      const nav = page.getByRole("navigation", { name: "Main" });
+      await nav.getByRole("link", { name: "CV" }).click();
+      await expect(page).toHaveURL("/cv");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("CV");
+
+      const visibleTargets = await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll("main .rv")).filter(
+            (el) => el.getClientRects().length > 0,
+          ).length,
+      );
+      expect(visibleTargets).toBe(0);
+
+      await expect(page.locator("html")).not.toHaveClass(/\brv-on\b/);
+      await expect
+        .poll(() =>
+          workPanel!.evaluate((el) => el.classList.contains("below")),
+        )
+        .toBe(false);
+    } finally {
+      await page.evaluate(() => {
+        const w = window as { __rvStripObserver?: MutationObserver };
+        w.__rvStripObserver?.disconnect();
+        delete w.__rvStripObserver;
+      });
+      await workPanel?.dispose();
+    }
   });
 });

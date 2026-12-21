@@ -27,10 +27,19 @@ Nik Malhotra's personal portfolio: a developer moving into forward deployed engi
 6. Write your report to `reports/<brief-id>-<engineer>.md` using `reports/TEMPLATE.md`, and commit it on your branch with your work.
 7. Never merge, rebase `main`, push, deploy, or change git config.
 
+## Who does what on design work
+
+No one reviews their own work. On any UI job, three different engineers fill three roles:
+- **Designer:** writes the direction (references, tokens, layout, what to cut) and judges the rendered screenshots. Does not write the production code.
+- **Builder:** implements the approved direction. Does not approve their own work.
+- **Reviewer:** reviews the builder's code and runs the checks. Is never the builder.
+The brief's header names who holds each role.
+
 ## House rules
 
 - Stack: Next.js (App Router) + TypeScript, plain CSS in `src/app/globals.css`. See the Next.js notes below before writing code: this Next.js version differs from older ones.
-- UI and copy follow `DESIGN.md` and the antislop rules (`antislop.md`, `.claude/skills/`). The owner's antislop mode for this repo is **during**.
+- UI and copy follow `DESIGN.md` (the direction) and the impeccable skill (`.claude/skills/impeccable`, `.agents/skills/impeccable`, `.agent/skills/impeccable`), which is the anti-slop filter. Its design hook gives early warnings on files you edit: fix what it flags, do not silence it. It misses many patterns written only in CSS (it does catch some, such as gradient text and overused fonts), so it is not the gate.
+- Before finishing any UI change, run `npm run detect -- http://localhost:<port><path>` against `next start` for every page you changed, plus `npm run detect -- src/`, and include the real output in your report. (`npm run detect` runs the impeccable version committed in this repo, not whatever npm has latest.) The rendered scan is the gate. A change to a shared file (`src/app/globals.css`, `src/app/layout.tsx`, `src/components/SiteNav.tsx`) counts as changing every page: scan every route.
 - No em dashes in any text you write.
 - No secrets, tokens or personal data in code, commits or reports.
 - Keep commits small, with clear messages.
@@ -53,17 +62,3 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-<!-- antislop:start -->
-## antislop
-For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read `DESIGN.md` for direction, then `antislop.md` (core) as the filter, then the skill for the task:
-- UI / visual: `.claude/skills/antislop-ui/SKILL.md`
-- Copy & text: `.claude/skills/antislop-copywriting/SKILL.md`
-- People: `.claude/skills/antislop-human/SKILL.md`
-- Mobile / responsive: `.claude/skills/antislop-layoutmobile/SKILL.md`
-- Code comments: `.claude/skills/antislop-code/SKILL.md`
-- Pixel clone or measured design spec: `.claude/skills/antislop-pixel/SKILL.md`
-Before starting UI, web, copy, or code comment work, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice. For a task with no UI, copy, interface, or comment surface, do not load or apply antislop and do not ask the mode question.
-Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
-If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
-To update antislop later: run `npx antislop-ai --update`, or copy the new release's `skills/` folders into `.claude/skills/` and its `antislop.md` into the repo root.
-<!-- antislop:end -->

@@ -64,13 +64,13 @@ Therefore each theme has a lead accent and a support accent:
 - **Stack on the CV page** (moved from Work, Nik 2026-12-20), placed **at the top of the CV page**, above Experience (Nik). A filtered list: a row of category buttons (one per group below), default **Languages**; choosing one shows that group's items with a short, pleasant transition (designer's call; fully off under `prefers-reduced-motion`). Buttons are real buttons with a pressed state (`aria-pressed`), keyboard usable. Without JavaScript, every group is shown. Visual reference: simibharaj.me's "my stack" directory: items grouped by category with a heading per group; each item is a tidy row or tile with the official logo (monochrome or brand color, consistent across all items), the name, and an optional outbound link. Optional one-line note per group in Nik's voice. A search or category filter is allowed only if it stays simple and works without JavaScript showing everything.
 - The stack list (Nik's, 2026-12-20), in this order:
   - AI and automation: Claude, Claude Code, Codex, ChatGPT/OpenAI, Gemini, Antigravity CLI, Cursor, MCP, n8n
-  - Data and APIs: REST APIs, GraphQL, webhooks, API authentication, JSON, PostgreSQL, Postman, cURL
+  - Data and APIs: REST APIs, GraphQL, webhooks, API authentication, JSON, SQL, PostgreSQL, Postman, cURL
   - Languages: JavaScript, Python, Ruby, HTML, CSS, Sass
   - Frameworks: Ruby on Rails, React, React Native, Node.js, Express.js
   - Deployment and tools: GitHub, SemaphoreCI, Docker, Vercel, Netlify, Sentry, Jira
   - Content creation: CapCut, Google Veo, ElevenLabs, Hermes
   - Currently learning: TypeScript, Next.js (its own category; no extra note, Nik 2026-12-20)
-- Every item gets a logo (Nik). Concepts with no official mark (REST APIs, webhooks, API authentication, and any product without a usable official logo) get one consistent designed fallback tile (for example a short text mark, as simibharaj.me does for "SQL"), never an invented logo.
+- Every item gets a logo (Nik). Concepts with no official mark (REST APIs, webhooks, API authentication, SQL, and any product without a usable official logo) get one consistent designed fallback tile (for example a short text mark, as simibharaj.me does for "SQL"), never an invented logo.
 - Logos: Simple Icons (CC0) or each brand's official mark; never redrawn.
 - A "Download PDF" link to `public/Nik-Malhotra-Resume.pdf`: Nik's resume with the phone number redacted (Nik's call, 2026-12-20).
 - Nik reads the CV page before it merges.

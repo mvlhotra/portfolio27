@@ -401,4 +401,13 @@ html.js .stack-list {
   .stack-btn:active {
     transform: none;
   }
+
+  .stack-btn[aria-pressed="true"]::after {
+    background: var(--lead);
+  }
+
+  .stack-ind {
+    display: none;
+    transform: none;
+  }
 }

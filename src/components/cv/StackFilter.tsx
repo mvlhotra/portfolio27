@@ -70,7 +70,6 @@ export default function StackFilter() {
       ?.getAttribute("data-cat");
     return isStackCategoryId(pressed) ? pressed : DEFAULT_STACK_CATEGORY;
   });
-  const [hasSwitched, setHasSwitched] = useState(false);
 
   const filterRef = useRef<StackFilterElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -79,14 +78,37 @@ export default function StackFilter() {
   const buttonRefs = useRef<
     Partial<Record<StackCategoryId, HTMLButtonElement | null>>
   >({});
+  const groupRefs = useRef<
+    Partial<Record<StackCategoryId, HTMLElement | null>>
+  >({});
   const activeCatRef = useRef<StackCategoryId>(activeCat);
   const pendingFromHeightRef = useRef<number | null>(null);
+  const pendingEnterRef = useRef(false);
+  const heightTokenRef = useRef(0);
+  const heightAnimRef = useRef<Animation | null>(null);
+  const heightCleanupListenerRef = useRef<(() => void) | null>(null);
+  const enterTokenRef = useRef(0);
+
+  const clearHeightTracking = useCallback(() => {
+    heightTokenRef.current += 1;
+    heightAnimRef.current = null;
+    heightCleanupListenerRef.current?.();
+    heightCleanupListenerRef.current = null;
+  }, []);
 
   const unsize = useCallback(() => {
+    clearHeightTracking();
     const wrap = wrapRef.current;
     if (!wrap) return;
     wrap.classList.remove("sizing");
     wrap.style.height = "";
+  }, [clearHeightTracking]);
+
+  const clearEnter = useCallback(() => {
+    enterTokenRef.current += 1;
+    for (const group of Object.values(groupRefs.current)) {
+      group?.classList.remove("enter");
+    }
   }, []);
 
   const placeStack = useCallback(() => {
@@ -125,32 +147,78 @@ export default function StackFilter() {
     activeCatRef.current = activeCat;
     placeStack();
 
-    if (!hasSwitched) {
-      let frame1 = 0;
-      let frame2 = 0;
-      frame1 = window.requestAnimationFrame(() => {
-        frame2 = window.requestAnimationFrame(() => {
-          indRef.current?.classList.add("ready");
+    const shouldEnter = pendingEnterRef.current;
+    const from = pendingFromHeightRef.current;
+    pendingEnterRef.current = false;
+    pendingFromHeightRef.current = null;
+
+    if (!shouldEnter && from === null) {
+      clearEnter();
+      unsize();
+      if (!indRef.current?.classList.contains("ready")) {
+        let frame1 = 0;
+        let frame2 = 0;
+        frame1 = window.requestAnimationFrame(() => {
+          frame2 = window.requestAnimationFrame(() => {
+            indRef.current?.classList.add("ready");
+          });
         });
-      });
-      return () => {
-        window.cancelAnimationFrame(frame1);
-        window.cancelAnimationFrame(frame2);
-      };
+        return () => {
+          window.cancelAnimationFrame(frame1);
+          window.cancelAnimationFrame(frame2);
+        };
+      }
+      return;
     }
 
-    const from = pendingFromHeightRef.current;
-    pendingFromHeightRef.current = null;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    clearEnter();
+    if (shouldEnter && !reduced) {
+      const activeGroup = groupRefs.current[activeCat];
+      if (activeGroup) {
+        const enterToken = enterTokenRef.current;
+        activeGroup.classList.add("enter");
+        if (typeof activeGroup.getAnimations === "function") {
+          const anims = activeGroup
+            .getAnimations({ subtree: true })
+            .filter((anim) => anim.playState !== "finished");
+          if (anims.length === 0) {
+            activeGroup.classList.remove("enter");
+          } else {
+            void Promise.allSettled(anims.map((anim) => anim.finished)).then(
+              () => {
+                if (enterTokenRef.current === enterToken) {
+                  activeGroup.classList.remove("enter");
+                }
+              },
+            );
+          }
+        } else {
+          const count = activeGroup.querySelectorAll("li").length;
+          const fallbackMs = Math.max(0, count - 1) * 30 + 260;
+          window.setTimeout(() => {
+            if (enterTokenRef.current === enterToken) {
+              activeGroup.classList.remove("enter");
+            }
+          }, fallbackMs);
+        }
+      }
+    }
+
     const wrap = wrapRef.current;
     if (!wrap) return;
 
-    if (
-      from === null ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (from === null || reduced) {
       unsize();
       return;
     }
+
+    const prevAnim = heightAnimRef.current;
+    clearHeightTracking();
+    const token = heightTokenRef.current;
 
     wrap.classList.remove("sizing");
     wrap.style.height = "";
@@ -160,19 +228,56 @@ export default function StackFilter() {
       void wrap.offsetHeight;
       wrap.classList.add("sizing");
       wrap.style.height = `${to}px`;
+
+      if (typeof wrap.getAnimations === "function") {
+        const anim =
+          wrap
+            .getAnimations()
+            .find(
+              (candidate) =>
+                candidate !== prevAnim &&
+                "transitionProperty" in candidate &&
+                (candidate as CSSTransition).transitionProperty === "height",
+            ) ?? null;
+
+        if (anim) {
+          heightAnimRef.current = anim;
+          const finishHeight = () => {
+            if (
+              heightTokenRef.current === token &&
+              heightAnimRef.current === anim
+            ) {
+              heightAnimRef.current = null;
+              wrap.classList.remove("sizing");
+              wrap.style.height = "";
+            }
+          };
+          void anim.finished.then(finishHeight, finishHeight);
+        } else {
+          wrap.classList.remove("sizing");
+          wrap.style.height = "";
+        }
+      } else {
+        const onDone = (event: TransitionEvent) => {
+          if (event.target === wrap && event.propertyName === "height") {
+            if (heightTokenRef.current === token) {
+              unsize();
+            }
+          }
+        };
+        wrap.addEventListener("transitionend", onDone);
+        wrap.addEventListener("transitioncancel", onDone);
+        heightCleanupListenerRef.current = () => {
+          wrap.removeEventListener("transitionend", onDone);
+          wrap.removeEventListener("transitioncancel", onDone);
+        };
+      }
     }
-  }, [activeCat, hasSwitched, placeStack, unsize]);
+  }, [activeCat, clearEnter, clearHeightTracking, placeStack, unsize]);
 
   useEffect(() => {
-    const wrap = wrapRef.current;
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cancelled = false;
-
-    const onTransitionDone = (event: TransitionEvent) => {
-      if (event.target === wrap && event.propertyName === "height") {
-        unsize();
-      }
-    };
 
     const onResize = () => {
       unsize();
@@ -180,11 +285,11 @@ export default function StackFilter() {
     };
 
     const onReducedChange = () => {
+      clearEnter();
       unsize();
+      placeStack();
     };
 
-    wrap?.addEventListener("transitionend", onTransitionDone);
-    wrap?.addEventListener("transitioncancel", onTransitionDone);
     window.addEventListener("resize", onResize);
     reducedMq.addEventListener("change", onReducedChange);
 
@@ -196,12 +301,12 @@ export default function StackFilter() {
 
     return () => {
       cancelled = true;
-      wrap?.removeEventListener("transitionend", onTransitionDone);
-      wrap?.removeEventListener("transitioncancel", onTransitionDone);
+      clearEnter();
+      unsize();
       window.removeEventListener("resize", onResize);
       reducedMq.removeEventListener("change", onReducedChange);
     };
-  }, [placeStack, unsize]);
+  }, [clearEnter, placeStack, unsize]);
 
   const handleSelect = (cat: StackCategoryId) => {
     if (cat === activeCat) return;
@@ -218,14 +323,16 @@ export default function StackFilter() {
       }
       pendingFromHeightRef.current =
         wrapRef.current?.getBoundingClientRect().height ?? null;
+      pendingEnterRef.current = true;
     } else {
       pendingFromHeightRef.current = null;
+      pendingEnterRef.current = false;
+      clearEnter();
       unsize();
     }
 
     activeCatRef.current = cat;
     setActiveCat(cat);
-    setHasSwitched(true);
   };
 
   return (
@@ -263,9 +370,10 @@ export default function StackFilter() {
           return (
             <section
               key={group.id}
-              className={
-                hasSwitched && isActive ? "stack-group enter" : "stack-group"
-              }
+              ref={(el) => {
+                groupRefs.current[group.id] = el;
+              }}
+              className="stack-group"
               id={`sg-${group.id}`}
               aria-labelledby={`g-${group.id}`}
               data-active={isActive ? "" : undefined}

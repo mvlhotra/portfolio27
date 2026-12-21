@@ -17,7 +17,7 @@ const widths = { 390: 844, 768: 1024, 1440: 900 };
 const variants = [];
 for (const theme of themes) {
   for (const w of [390, 1440]) variants.push({ name: `home-${theme}-${w}-accent2-mark`, q: "accent=mark", theme, w, page: "home" });
-  for (const s of ["errors", "sending", "sent", "failed"])
+  for (const s of ["errors", "sending", "sent", "failed", "limited"])
     for (const w of [390, 1440]) variants.push({ name: `contact-${theme}-${w}-${s}`, q: `form=${s}`, theme, w, page: "contact" });
 }
 variants.push({ name: "home-dark-1440-controls", q: "", theme: "dark", w: 1440, page: "home", controls: true });

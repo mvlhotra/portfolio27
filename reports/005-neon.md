@@ -307,3 +307,97 @@ UNCHANGED 404-light-1440.png (overflow=0px)
 
 ### Open note for CI
 - Because `tests/privacy.spec.ts` now fails when `PRIVACY_EMAIL` is missing or blank, `.github/workflows/checks.yml` (outside brief 005 allowed files) will need `PRIVACY_EMAIL` supplied from a repository secret/env var so GitHub Actions `npm run check` passes.
+
+---
+
+## Fix round 2
+
+Addressed both remaining items from `reviews/005-astra.md` ("Re-review"):
+
+### Changes made
+1. **Reveal navigation tests decoupled from future Home/CV targets (`tests/reveal.spec.ts`):**
+   - Updated the client navigation test (`client navigation cleans up old targets and re-observes on return`) so it no longer assumes Home (`/`) or CV (`/cv`) have zero `.rv` targets. It holds an element handle to the Work `.panel` before leaving `/work` and asserts `.below` is stripped on teardown regardless of whether `/cv` sets `rv-on`, then verifies returning to `/work` re-observes and reveals on scroll.
+   - Added a separate controlled zero-target test (`navigating to a route with zero reveal targets clears rv-on`) that installs a `MutationObserver` on `main` to strip `.rv` from incoming targets on the destination route before `Reveal`'s effect runs, asserts zero visible `.rv` targets, and verifies `rv-on` is removed from `<html>` alongside `.below` cleanup on the old Work target.
+2. **CI privacy secret wiring (`.github/workflows/checks.yml`):**
+   - Passed `PRIVACY_EMAIL: ${{ secrets.PRIVACY_EMAIL }}` in `env:` on the `npm run check` step without weakening `tests/privacy.spec.ts` or putting any address in the repository. A missing or blank secret still fails the privacy test.
+
+### Checks run and real results
+
+#### `npm run check` (`PRIVACY_EMAIL` supplied via environment)
+```text
+> portfolio@0.1.0 check
+> npm run typecheck && npm run lint && npm run build && npm run test:e2e
+
+> portfolio@0.1.0 pretypecheck
+> next typegen
+
+Generating route types...
+✓ Types generated successfully
+
+> portfolio@0.1.0 typecheck
+> tsc --noEmit
+
+> portfolio@0.1.0 lint
+> eslint
+
+> portfolio@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 19ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 87ms
+✓ Finished TypeScript in 777ms
+✓ Collecting page data using 7 workers in 230ms
+✓ Generating static pages using 7 workers (6/6) in 135ms
+✓ Finalizing page optimization in 10ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /contact
+├ ○ /cv
+└ ○ /work
+
+○  (Static)  prerendered as static content
+
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 108 tests using 5 workers
+  108 passed (12.7s)
+```
+
+#### `CODEX_SANDBOX=seatbelt npm run test:e2e`
+```text
+> portfolio@0.1.0 test:e2e
+> playwright test
+
+Running 108 tests using 5 workers
+  108 passed (10.2s)
+```
+
+#### Missing/blank `PRIVACY_EMAIL` negative check (`PRIVACY_EMAIL="" npx playwright test tests/privacy.spec.ts --project=desktop-dark`, exit 1)
+```text
+    Error: PRIVACY_EMAIL must be set and non-blank to run the privacy check
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+  1 failed
+    [desktop-dark] › tests/privacy.spec.ts:53:3 › Privacy › no mailto or private address appears in HTML, RSC payload, DOM, or emitted client JS
+```
+
+#### Simulated briefs 006/007 `.rv` target probe (HTML and RSC responses for `/` and `/cv` rewritten in-memory to add `.rv`)
+```text
+Probe A (Home & CV with .rv): {"homeHasRvOn":true,"cvHasRvTarget":true,"cvHasRvOn":true,"oldWorkPanelStillHasBelow":false}
+Probe B (CV with .rv stripped by observer): {"visibleTargets":0,"htmlHasRvOn":false,"oldWorkPanelStillHasBelow":false}
+```
+
+### Open note for repository settings
+- Ensure the `PRIVACY_EMAIL` repository secret is configured in GitHub Actions before merging so the `Checks` workflow supplies a non-blank value to `npm run check`.
